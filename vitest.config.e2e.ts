@@ -8,7 +8,6 @@ export default defineConfig({
     globals: true,
     root: './',
     setupFiles: ['./test/setup-e2e.ts'],
-    environment: './prisma/prisma-test-environment.ts',
   },
   plugins: [
     tsConfigPaths(),

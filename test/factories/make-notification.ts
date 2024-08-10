@@ -1,17 +1,17 @@
-import { faker } from "@faker-js/faker";
+import { faker } from '@faker-js/faker';
 
-import { UniqueEntityID } from "@/core/entities/unique-entity-id";
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
   Notification,
   NotificationProps,
-} from "@/domain/notification/enterprise/entities/notification";
-import { Injectable } from "@nestjs/common";
-import { PrismaService } from "@/infra/database/prisma/prisma.service";
-import { PrismaNotificationMapper } from "@/infra/database/prisma/mappers/prisma-notification-mapper";
+} from '@/domain/enterprise/entities/notification';
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '@/infra/database/prisma/prisma.service';
+import { PrismaNotificationMapper } from '@/infra/database/prisma/mappers/prisma-notification-mapper';
 
 export function makeNotification(
   override: Partial<NotificationProps> = {},
-  id?: UniqueEntityID
+  id?: UniqueEntityID,
 ) {
   const notification = Notification.create(
     {
@@ -20,7 +20,7 @@ export function makeNotification(
       content: faker.lorem.sentence(10),
       ...override,
     },
-    id
+    id,
   );
 
   return notification;
@@ -31,7 +31,7 @@ export class NotificationFactory {
   constructor(private prisma: PrismaService) {}
 
   async makePrismaNotification(
-    data: Partial<NotificationProps> = {}
+    data: Partial<NotificationProps> = {},
   ): Promise<Notification> {
     const notification = makeNotification(data);
 

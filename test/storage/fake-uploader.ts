@@ -1,8 +1,5 @@
-import {
-  UploadParams,
-  Uploader,
-} from "@/domain/ecommerce/application/storage/uploader";
-import { randomUUID } from "crypto";
+import { UploadParams, Uploader } from '@/domain/application/storage/uploader';
+import { randomUUID } from 'crypto';
 
 interface Upload {
   fileName: string;

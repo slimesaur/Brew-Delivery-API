@@ -1,18 +1,18 @@
-import { Module } from "@nestjs/common";
-import { PrismaService } from "./prisma/prisma.service";
-import { CustomersRepository } from "@/domain/ecommerce/application/repositories/customers-repository";
-import { PrismaCustomersRepository } from "./prisma/repositories/prisma-customers-repository";
-import { PrismaNotificationsRepository } from "./prisma/repositories/prisma-notifications-repository";
-import { NotificationsRepository } from "@/domain/notification/application/repositories/notifications-repository";
-import { CacheModule } from "../cache/cache.module";
+import { Module } from '@nestjs/common';
+import { PrismaService } from './prisma/prisma.service';
+import { UsersRepository } from '@/domain/application/repositories/users-repository';
+import { PrismaUsersRepository } from './prisma/repositories/prisma-users-repository';
+import { PrismaNotificationsRepository } from './prisma/repositories/prisma-notifications-repository';
+import { NotificationsRepository } from '@/domain/application/repositories/notifications-repository';
+import { CacheModule } from '../cache/cache.module';
 
 @Module({
   imports: [CacheModule],
   providers: [
     PrismaService,
     {
-      provide: CustomersRepository,
-      useClass: PrismaCustomersRepository,
+      provide: UsersRepository,
+      useClass: PrismaUsersRepository,
     },
 
     {
@@ -20,6 +20,6 @@ import { CacheModule } from "../cache/cache.module";
       useClass: PrismaNotificationsRepository,
     },
   ],
-  exports: [PrismaService, CustomersRepository, NotificationsRepository],
+  exports: [PrismaService, UsersRepository, NotificationsRepository],
 })
 export class DatabaseModule {}

@@ -7,35 +7,56 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum UserRole {
-  CLIENT
-  STORE
-  ADMIN
-}
-
 model User {
-  id       String   @id @default(uuid())
+  id       String @id @default(uuid())
   name     String
-  email    String   @unique
+  email    String @unique
+  phone    String
+  document String
   password String
-  role     UserRole @default(CLIENT)
 
-  created_at   DateTime       @default(now())
-  updated_at   DateTime       @default(now()) @updatedAt
-  Notification Notification[]
+  is_admin    Boolean? @default(false)
+  is_employee Boolean? @default(false)
+  company_id  String?  @map("company_id")
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @updatedAt
+
+  notifications Notification[]
+  company       Company?       @relation(fields: [company_id], references: [id])
 
   @@map("users")
 }
 
-model Notification {
-  id          String    @id @default(uuid())
-  recipientId String    @map("recipient_id")
-  title       String
-  content     String
-  readAt      DateTime? @map("read_at")
-  createdAt   DateTime  @default(now()) @map("created_at")
+model Company {
+  id          String @id @default(uuid())
+  name        String
+  cnpj        String @unique
+  phone       String
+  email       String
+  address     String
+  city        String
+  state       String
+  country     String
+  postal_code String
 
-  recipient User @relation(fields: [recipientId], references: [id])
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @updatedAt
+  users      User[]
+
+  @@map("companies")
+}
+
+model Notification {
+  id           String    @id @default(uuid())
+  recipient_id String
+  title        String
+  content      String
+  read_at      DateTime?
+
+  created_at DateTime @default(now())
+
+  recipient User @relation(fields: [recipient_id], references: [id])
 
   @@map("notifications")
 }

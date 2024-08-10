@@ -4,12 +4,12 @@ import {
   HttpCode,
   Param,
   Patch,
-} from "@nestjs/common";
-import { ReadNotificationUseCase } from "@/domain/notification/application/use-cases/read-notification";
-import { CurrentUser } from "@/infra/auth/current-user-decorator";
-import { UserPayload } from "@/infra/auth/jwt.strategy";
+} from '@nestjs/common';
+import { ReadNotificationUseCase } from '@/domain/application/use-cases';
+import { CurrentUser } from '@/infra/auth/current-user-decorator';
+import { UserPayload } from '@/infra/auth/jwt.strategy';
 
-@Controller("/notifications/:notificationId/read")
+@Controller('/notifications/:notificationId/read')
 export class ReadNotificationController {
   constructor(private readNotification: ReadNotificationUseCase) {}
 
@@ -17,7 +17,7 @@ export class ReadNotificationController {
   @HttpCode(204)
   async handle(
     @CurrentUser() user: UserPayload,
-    @Param("notificationId") notificationId: string
+    @Param('notificationId') notificationId: string,
   ) {
     const result = await this.readNotification.execute({
       notificationId,

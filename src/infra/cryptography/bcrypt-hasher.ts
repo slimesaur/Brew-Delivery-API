@@ -1,7 +1,7 @@
-import { hash, compare } from "bcryptjs";
+import { hash, compare } from 'bcryptjs';
 
-import { HashComparer } from "@/domain/ecommerce/application/cryptography/hash-comparer";
-import { HashGenerator } from "@/domain/ecommerce/application/cryptography/hash-generator";
+import { HashComparer } from '@/domain/application/cryptography/hash-comparer';
+import { HashGenerator } from '@/domain/application/cryptography/hash-generator';
 
 export class BcryptHasher implements HashGenerator, HashComparer {
   private HASH_SALT_LENGTH = 8;

@@ -1,7 +1,6 @@
-import { Notification as PrismaNotification, Prisma } from "@prisma/client";
-import { UniqueEntityID } from "@/core/entities/unique-entity-id";
-import { Slug } from "@/domain/ecommerce/enterprise/entities/value-objects/slug";
-import { Notification } from "@/domain/notification/enterprise/entities/notification";
+import { Notification as PrismaNotification, Prisma } from '@prisma/client';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { Notification } from '@/domain/enterprise/entities/notification';
 
 export class PrismaNotificationMapper {
   static toDomain(raw: PrismaNotification): Notification {
@@ -9,24 +8,24 @@ export class PrismaNotificationMapper {
       {
         title: raw.title,
         content: raw.content,
-        recipientId: new UniqueEntityID(raw.recipientId),
-        readAt: raw.readAt,
-        createdAt: raw.createdAt,
+        recipientId: new UniqueEntityID(raw.recipient_id),
+        readAt: raw.read_at,
+        createdAt: raw.created_at,
       },
-      new UniqueEntityID(raw.id)
+      new UniqueEntityID(raw.id),
     );
   }
 
   static toPrisma(
-    notification: Notification
+    notification: Notification,
   ): Prisma.NotificationUncheckedCreateInput {
     return {
       id: notification.id.toString(),
-      recipientId: notification.recipientId.toString(),
+      recipient_id: notification.recipientId.toString(),
       title: notification.title,
       content: notification.content,
-      readAt: notification.readAt,
-      createdAt: notification.createdAt,
+      read_at: notification.readAt,
+      created_at: notification.createdAt,
     };
   }
 }

@@ -1,29 +1,27 @@
-version: "3"
+version: '3'
 
 services:
   database:
-    image: "bitnami/postgresql:latest"
-    container_name: "mysql-${APP_NAME}"
+    image: 'bitnami/postgresql:latest'
     ports:
-      - "${DATABASE_PORT:-5432}:5432"
+      - '${DATABASE_PORT:-5432}:5432'
     environment:
-      - POSTGRESQL_USERNAME: brew
-      - POSTGRESQL_PASSWORD: brew
-      - POSTGRESQL_DATABASE: queue
+      POSTGRESQL_USERNAME: brew
+      POSTGRESQL_PASSWORD: brew
+      POSTGRESQL_DATABASE: queue
     volumes:
-      - "postgres_data:/bitnami/mysql"
+      - postgres_data:/bitnami/postgresql
     networks:
       - app-net
 
   redis:
-    image: "bitnami/redis"
-    container_name: "redis-${APP_NAME}"
+    image: 'bitnami/redis'
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - '${REDIS_PORT:-6379}:6379'
     environment:
-      - ALLOW_EMPTY_PASSWORD=yes
+      ALLOW_EMPTY_PASSWORD: yes
     volumes:
-      - "redis_data:/bitnami/redis/data"
+      - redis_data:/bitnami/redis/data
     networks:
       - app-net
 

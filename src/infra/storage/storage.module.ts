@@ -1,7 +1,7 @@
-import { Uploader } from "@/domain/ecommerce/application/storage/uploader";
-import { Module } from "@nestjs/common";
-import { R2Storage } from "./r2-storage";
-import { EnvModule } from "../env/env.module";
+import { Uploader } from '@/domain/application/storage/uploader';
+import { Module } from '@nestjs/common';
+import { R2Storage } from './r2-storage';
+import { EnvModule } from '../env/env.module';
 
 @Module({
   imports: [EnvModule],
