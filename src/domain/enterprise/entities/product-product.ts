@@ -1,0 +1,31 @@
+import { Entity } from '@/core/entities/entity';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { Optional } from '@/core/types/optional';
+
+export interface ProductProductProps {
+  companyId: UniqueEntityID;
+  productTemplateId: UniqueEntityID;
+  price: number;
+  active: boolean;
+  metadata: Record<string, any>;
+  createdAt: Date;
+  updatedAt?: Date | null;
+  deletedAt?: Date | null;
+}
+
+export class ProductProduct extends Entity<ProductProductProps> {
+  static create(
+    props: Optional<ProductProductProps, 'createdAt'>,
+    id?: UniqueEntityID,
+  ) {
+    const product = new ProductProduct(
+      {
+        ...props,
+        createdAt: props.createdAt ?? new Date(),
+      },
+      id,
+    );
+
+    return product;
+  }
+}

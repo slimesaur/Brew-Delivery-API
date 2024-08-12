@@ -19,6 +19,10 @@ model User {
   is_employee Boolean? @default(false)
   company_id  String?  @map("company_id")
 
+  // jsonb used to store additional user data.
+  // For example, the user ids of external systems.
+  meta Json
+
   created_at DateTime @default(now())
   updated_at DateTime @default(now()) @updatedAt
 
@@ -29,9 +33,9 @@ model User {
 }
 
 model Company {
-  id          String @id @default(uuid())
+  id          String  @id @default(uuid())
   name        String
-  cnpj        String @unique
+  cnpj        String  @unique
   phone       String
   email       String
   address     String
@@ -39,12 +43,22 @@ model Company {
   state       String
   country     String
   postal_code String
+  latitude    Decimal
+  longitude   Decimal
 
   created_at DateTime @default(now())
   updated_at DateTime @default(now()) @updatedAt
   users      User[]
 
   @@map("companies")
+}
+
+model Attachment {
+  id    String @id @default(uuid())
+  title String
+  url   String
+
+  @@map("attachments")
 }
 
 model Notification {

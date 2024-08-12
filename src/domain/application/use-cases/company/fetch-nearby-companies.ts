@@ -1,0 +1,34 @@
+import { Either, right } from '@/core/either';
+
+import { Company } from '@/domain/enterprise/entities';
+import { CompaniesRepository } from '../../repositories';
+
+interface FetchNearbyCompaniesUseCaseRequest {
+  userLatitude: number;
+  userLongitude: number;
+}
+
+type FetchNearbyCompaniesUseCaseResponse = Either<
+  null,
+  {
+    companies: Company[];
+  }
+>;
+
+export class FetchNearbyCompaniesUseCase {
+  constructor(private companiesRepository: CompaniesRepository) {}
+
+  async execute({
+    userLatitude,
+    userLongitude,
+  }: FetchNearbyCompaniesUseCaseRequest): Promise<FetchNearbyCompaniesUseCaseResponse> {
+    const companies = await this.companiesRepository.findManyNearby({
+      latitude: userLatitude,
+      longitude: userLongitude,
+    });
+
+    return right({
+      companies,
+    });
+  }
+}

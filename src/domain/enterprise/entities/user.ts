@@ -10,6 +10,7 @@ export interface UserProps {
   document: string;
   createdAt: Date;
   updatedAt?: Date | null;
+  deletedAt?: Date | null;
   companyId?: UniqueEntityID | null;
   isAdmin?: boolean | null;
   isEmployee?: boolean | null;

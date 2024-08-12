@@ -1,0 +1,37 @@
+import { Amount } from '@/core/entities/amount';
+import { Entity } from '@/core/entities/entity';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { Optional } from '@/core/types/optional';
+
+export interface OrderLineProps {
+  orderId: UniqueEntityID;
+  productId: UniqueEntityID;
+  couponId?: UniqueEntityID;
+  sku: string;
+  name: string;
+  quantity: number;
+  unitPrice: Amount;
+  subtotal: Amount;
+  fixedDiscount: Amount;
+  percentageDiscount: number;
+  totalDiscount: Amount;
+  total: Amount;
+  createdAt: Date;
+}
+
+export class OrderLine extends Entity<OrderLineProps> {
+  static create(
+    props: Optional<OrderLineProps, 'createdAt'>,
+    id?: UniqueEntityID,
+  ) {
+    const line = new OrderLine(
+      {
+        ...props,
+        createdAt: props.createdAt ?? new Date(),
+      },
+      id,
+    );
+
+    return line;
+  }
+}
