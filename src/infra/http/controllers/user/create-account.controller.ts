@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
 import { RegisterUserUseCase } from '@/domain/application/use-cases';
 import { Public } from '@/infra/auth/public';
-import { UserAlreadyExistsError } from '@/core/errors';
+import { AlreadyExistsError } from '@/core/errors';
 
 const createAccountBodySchema = z.object({
   name: z.string(),
@@ -46,7 +46,7 @@ export class CreateAccountController {
       const error = result.value;
 
       switch (error.constructor) {
-        case UserAlreadyExistsError:
+        case AlreadyExistsError:
           throw new ConflictException(error.message);
         default:
           throw new BadRequestException(error.message);

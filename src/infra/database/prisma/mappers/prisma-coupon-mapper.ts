@@ -1,0 +1,58 @@
+import { Coupon as PrismaCoupon, Prisma } from '@prisma/client';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { Coupon } from '@/domain/enterprise/entities';
+import { Amount } from '@/core/entities/amount';
+
+export class PrismaCouponMapper {
+  static toDomain(raw: PrismaCoupon): Coupon {
+    return Coupon.create(
+      {
+        name: raw.name,
+        code: raw.code,
+        active: raw.active,
+        type: raw.type,
+        description: raw.description,
+        fixedValue: new Amount({ amount: raw.fixed_value }),
+        percentageValue: raw.percentage_value,
+        isPercentage: raw.is_percentage,
+        isFixed: raw.is_fixed,
+        isSingleUse: raw.is_single_use,
+        limitOfUses: raw.limit_of_uses,
+        totalOfUsed: raw.total_of_used,
+        minimumOrderValue: new Amount({ amount: raw.minimum_order_value }),
+        minimumOrders: raw.minimum_orders,
+        maxDiscount: new Amount({ amount: raw.max_discount }),
+        expiresAt: raw.expires_at,
+        createdAt: raw.created_at,
+        updatedAt: raw.updated_at,
+        deletedAt: raw.deleted_at,
+      },
+      new UniqueEntityID(raw.id),
+    );
+  }
+
+  static toPrisma(coupon: Coupon): Prisma.CouponUncheckedCreateInput {
+    return {
+      id: coupon.id.toString(),
+      name: coupon.name,
+      code: coupon.code,
+      active: coupon.active,
+      type: coupon.type,
+      description: coupon.description,
+      fixed_value: coupon.fixedValue.integer,
+      percentage_value: coupon.percentageValue,
+      is_percentage: coupon.isPercentage,
+      is_fixed: coupon.isFixed,
+      is_single_use: coupon.isSingleUse,
+      limit_of_uses: coupon.limitOfUses,
+      total_of_used: coupon.totalOfUsed,
+      minimum_order_value: coupon.minimumOrderValue.integer,
+      minimum_orders: coupon.minimumOrders,
+      max_discount: coupon.maxDiscount.integer,
+      expires_at: coupon.expiresAt,
+      created_at: coupon.createdAt,
+      updated_at: coupon.updatedAt,
+      deleted_at: coupon.deletedAt,
+    };
+  }
+}

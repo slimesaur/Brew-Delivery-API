@@ -5,13 +5,20 @@ import { Optional } from '@/core/types/optional';
 export interface CategoryProps {
   name: string;
   createdAt: Date;
+  description?: string | null;
+  sequence?: number | null;
   updatedAt?: Date;
   deletedAt?: Date | null;
-  parentId?: UniqueEntityID;
-  attachmentId: UniqueEntityID;
+  parentId?: UniqueEntityID | null;
+  attachmentId?: UniqueEntityID | null;
 }
 
 export class Category extends Entity<CategoryProps> {
+  set name(value) {
+    this.touch();
+    this.props.name = value;
+  }
+
   get name() {
     return this.props.name;
   }
@@ -24,12 +31,53 @@ export class Category extends Entity<CategoryProps> {
     return this.props.updatedAt;
   }
 
+  get deletedAt() {
+    return this.props.deletedAt;
+  }
+
+  get sequence() {
+    return this.props.sequence;
+  }
+
+  set sequence(value) {
+    this.touch();
+    this.props.sequence = value;
+  }
+
   get parentId() {
     return this.props.parentId;
   }
 
+  set parentId(value) {
+    this.touch();
+    this.props.parentId = value;
+  }
+
   get attachmentId() {
     return this.props.attachmentId;
+  }
+
+  set attachmentId(value) {
+    this.touch();
+    this.props.attachmentId = value;
+  }
+
+  get description() {
+    return this.props.description;
+  }
+
+  set description(value) {
+    this.touch();
+    this.props.description = value;
+  }
+
+  private touch() {
+    this.props.updatedAt = new Date();
+  }
+
+  public toggle() {
+    this.props.deletedAt = this.props.deletedAt ? null : new Date();
+    this.touch();
   }
 
   static create(

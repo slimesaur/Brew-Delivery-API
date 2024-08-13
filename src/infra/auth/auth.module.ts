@@ -7,6 +7,7 @@ import { Authenticator } from '@/domain/application/auth';
 
 import { EnvService } from '../env/env.service';
 import { EnvModule } from '../env/env.module';
+import { CacheModule } from '../cache/cache.module';
 
 import { JwtStrategy } from './jwt.strategy';
 import { JwtAuthGuard } from './jwt-auth.guard';
@@ -30,6 +31,7 @@ import { AuthService } from './auth.service';
         };
       },
     }),
+    CacheModule,
   ],
   providers: [
     JwtStrategy,

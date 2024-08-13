@@ -1,22 +1,18 @@
 import { Injectable } from '@nestjs/common';
 
 import { Either, left, right } from '@/core/either';
-import { Company, Email } from '@/domain/enterprise/entities';
+import { Company } from '@/domain/enterprise/entities';
 
 import { CompaniesRepository } from '../../repositories';
 
-import {
-  CompanyAlreadyExistsError,
-  EmailBadFormattedError,
-  ResourceNotFoundError,
-} from '@/core/errors';
+import { ResourceNotFoundError } from '@/core/errors';
 
 interface ToggleCompanyUseCaseRequest {
   companyId: string;
 }
 
 type ToggleCompanyUseCaseResponse = Either<
-  CompanyAlreadyExistsError | EmailBadFormattedError | ResourceNotFoundError,
+  ResourceNotFoundError,
   {
     company: Company;
   }

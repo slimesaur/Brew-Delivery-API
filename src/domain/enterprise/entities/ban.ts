@@ -3,7 +3,7 @@ import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
 
 export interface BanProps {
-  type: 'email' | 'phone' | 'document';
+  type: 'EMAIL' | 'PHONE' | 'DOCUMENT';
   value: string;
   createdBy: UniqueEntityID;
   createdAt: Date;

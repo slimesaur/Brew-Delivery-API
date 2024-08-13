@@ -5,10 +5,7 @@ import { Company, Email } from '@/domain/enterprise/entities';
 
 import { CompaniesRepository } from '../../repositories';
 
-import {
-  CompanyAlreadyExistsError,
-  EmailBadFormattedError,
-} from '@/core/errors';
+import { AlreadyExistsError, EmailBadFormattedError } from '@/core/errors';
 
 interface RegisterCompanyUseCaseRequest {
   name: string;
@@ -25,7 +22,7 @@ interface RegisterCompanyUseCaseRequest {
 }
 
 type RegisterCompanyUseCaseResponse = Either<
-  CompanyAlreadyExistsError | EmailBadFormattedError,
+  AlreadyExistsError | EmailBadFormattedError,
   {
     company: Company;
   }
@@ -51,7 +48,7 @@ export class RegisterCompanyUseCase {
     const companyWithCnpj = await this.companiesRepository.findByCnpj(cnpj);
 
     if (companyWithCnpj) {
-      return left(new CompanyAlreadyExistsError(cnpj));
+      return left(new AlreadyExistsError('Company', cnpj));
     }
 
     const emailParsed = Email.create(email);

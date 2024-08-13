@@ -1,9 +1,6 @@
 import { RegisterCompanyUseCase } from './register-company';
 import { InMemoryCompaniesRepository } from 'test/repositories/in-memory-companies-repository';
-import {
-  CompanyAlreadyExistsError,
-  EmailBadFormattedError,
-} from '@/core/errors';
+import { AlreadyExistsError, EmailBadFormattedError } from '@/core/errors';
 import { makeCompany } from 'test/factories/make-company';
 
 let inMemoryCompaniesRepository: InMemoryCompaniesRepository;
@@ -44,6 +41,6 @@ describe('Register Company', () => {
     const result = await sut.execute(company);
 
     expect(result.isLeft()).toBe(true);
-    expect(result.value).toBeInstanceOf(CompanyAlreadyExistsError);
+    expect(result.value).toBeInstanceOf(AlreadyExistsError);
   });
 });

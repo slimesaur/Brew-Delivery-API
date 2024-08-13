@@ -8,7 +8,7 @@ import { UsersRepository } from '../../repositories/users-repository';
 import { HashGenerator } from '../../cryptography/hash-generator';
 import { DocumentValidator } from '../../validator/document-validator';
 
-import { UserAlreadyExistsError, UserWithDocumentInvalid } from '@/core/errors';
+import { AlreadyExistsError, UserWithDocumentInvalid } from '@/core/errors';
 
 interface RegisterUserUseCaseRequest {
   name: string;
@@ -19,7 +19,7 @@ interface RegisterUserUseCaseRequest {
 }
 
 type RegisterUserUseCaseResponse = Either<
-  UserAlreadyExistsError | UserWithDocumentInvalid,
+  AlreadyExistsError | UserWithDocumentInvalid,
   {
     user: User;
   }
@@ -43,7 +43,7 @@ export class RegisterUserUseCase {
     const userWithSameEmail = await this.usersRepository.findByEmail(email);
 
     if (userWithSameEmail) {
-      return left(new UserAlreadyExistsError(email));
+      return left(new AlreadyExistsError('User', email));
     }
 
     const emailParsed = Email.create(email);

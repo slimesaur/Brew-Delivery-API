@@ -21,13 +21,21 @@ model User {
 
   // jsonb used to store additional user data.
   // For example, the user ids of external systems.
-  meta Json
+  meta Json?
 
   created_at DateTime @default(now())
   updated_at DateTime @default(now()) @updatedAt
 
-  notifications Notification[]
-  company       Company?       @relation(fields: [company_id], references: [id])
+  notifications   Notification[]
+  company         Company?       @relation(fields: [company_id], references: [id])
+  coupons         Coupon[]
+  cards           Card[]
+  orders          Order[]
+  createdOrders   Order[]        @relation("CreatedBy")
+  approvedOrders  Order[]        @relation("ApprovedBy")
+  rejectedOrders  Order[]        @relation("RejectedBy")
+  cancelledOrders Order[]        @relation("CancelledBy")
+  bans            Ban[]
 
   @@map("users")
 }
@@ -46,19 +54,15 @@ model Company {
   latitude    Decimal
   longitude   Decimal
 
-  created_at DateTime @default(now())
-  updated_at DateTime @default(now()) @updatedAt
+  created_at DateTime         @default(now())
+  updated_at DateTime         @default(now()) @updatedAt
   users      User[]
+  products   ProductProduct[]
+  orders     Order[]
+  lines      OrderLine[]
+  payments   Payment[]
 
   @@map("companies")
-}
-
-model Attachment {
-  id    String @id @default(uuid())
-  title String
-  url   String
-
-  @@map("attachments")
 }
 
 model Notification {
@@ -73,4 +77,313 @@ model Notification {
   recipient User @relation(fields: [recipient_id], references: [id])
 
   @@map("notifications")
+}
+
+model Attachment {
+  id         String   @id @default(uuid())
+  title      String
+  url        String
+  created_at DateTime @default(now())
+
+  category Category[]
+  banner   Banner[]
+  product  ProductTemplate[]
+
+  @@map("attachments")
+}
+
+enum BanType {
+  EMAIL
+  PHONE
+  DOCUMENT
+}
+
+model Ban {
+  id         String   @id @default(uuid())
+  type       BanType
+  value      String
+  created_at DateTime @default(now())
+  created_by String
+
+  createdBy User @relation(fields: [created_by], references: [id])
+
+  @@index([type, value])
+  @@map("bans")
+}
+
+model Category {
+  id            String    @id @default(uuid())
+  name          String
+  sequence      Int?
+  description   String?
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @default(now()) @updatedAt
+  deleted_at    DateTime?
+  parent_id     String?
+  attachment_id String?
+
+  attachment            Attachment?       @relation(fields: [attachment_id], references: [id])
+  parent                Category?         @relation("CategoryToSubcategory", fields: [parent_id], references: [id])
+  subcategories         Category[]        @relation("CategoryToSubcategory")
+  banners_categories    Banner[]          @relation("CategoryToBanner")
+  banners_subcategories Banner[]          @relation("SubcategoryToBanner")
+  product_categories    ProductTemplate[] @relation("ProductToCategory")
+  product_subcategories ProductTemplate[] @relation("ProductToSubcategory")
+  coupons               Coupon[]
+
+  @@map("categories")
+}
+
+model Banner {
+  id             String   @id @default(uuid())
+  name           String
+  sequence       Int
+  category_id    String?
+  subcategory_id String?
+  created_at     DateTime @default(now())
+  attachment_id  String?
+
+  attachment  Attachment? @relation(fields: [attachment_id], references: [id])
+  category    Category?   @relation("CategoryToBanner", fields: [category_id], references: [id])
+  subcategory Category?   @relation("SubcategoryToBanner", fields: [subcategory_id], references: [id])
+
+  @@map("banners")
+}
+
+model ProductTemplate {
+  id             String    @id @default(uuid())
+  name           String
+  sku            String?
+  description    String?
+  sequence       Int?
+  standard_price Int
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @default(now()) @updatedAt
+  deleted_at     DateTime?
+  attachment_id  String?
+  category_id    String?
+  subcategory_id String?
+
+  // jsonb used to store additional user data.
+  // For example, the user ids of external systems.
+  meta Json?
+
+  attachment  Attachment?      @relation(fields: [attachment_id], references: [id])
+  category    Category?        @relation("ProductToCategory", fields: [category_id], references: [id])
+  subcategory Category?        @relation("ProductToSubcategory", fields: [subcategory_id], references: [id])
+  products    ProductProduct[]
+  coupons     Coupon[]
+  lines       OrderLine[]
+
+  @@map("product_templates")
+}
+
+model ProductProduct {
+  id         String    @id @default(uuid())
+  company_id String
+  product_id String
+  active     Boolean?  @default(false)
+  price      Int
+  created_at DateTime  @default(now())
+  updated_at DateTime  @default(now()) @updatedAt
+  deleted_at DateTime?
+
+  company Company         @relation(fields: [company_id], references: [id])
+  product ProductTemplate @relation(fields: [product_id], references: [id])
+
+  @@unique([company_id, product_id])
+  @@map("product_products")
+}
+
+enum CouponType {
+  FIXED
+  PERCENTAGE
+  FREE_SHIPPING
+  PERCENT_SHIPPING
+  FIXED_SHIPPING
+}
+
+model Coupon {
+  id                  String     @id @default(uuid())
+  code                String     @unique
+  active              Boolean    @default(false)
+  type                CouponType
+  name                String
+  description         String
+  fixed_value         Int
+  percentage_value    Int
+  is_percentage       Boolean
+  is_fixed            Boolean
+  is_single_use       Boolean
+  limit_of_uses       Int
+  total_of_used       Int
+  minimum_order_value Int
+  minimum_orders      Int
+  max_discount        Int
+  created_at          DateTime   @default(now())
+  updated_at          DateTime   @default(now()) @updatedAt
+  deleted_at          DateTime?
+  expires_at          DateTime
+
+  products   ProductTemplate[]
+  categories Category[]
+  users      User[]
+  lines      OrderLine[]
+  orders     Order[]
+
+  @@map("coupons")
+}
+
+enum OrderStatus {
+  DRAFT // This status is used to represent an order that is being created but not yet submitted.
+  PENDING_PAYMENT // This status is used to represent an order that is waiting for payment.
+  PROCESSING_PAYMENT // This status is used to represent an order that is being processed by the payment gateway.
+  PENDING // This status is used to represent an order that is waiting for approval.
+  APPROVED // This status is used to represent an order that has been approved.
+  REJECTED // This status is used to represent an order that has been rejected.
+  CANCELLED // This status is used to represent an order that has been cancelled.
+  DELIVERING // This status is used to represent an order that is being delivered.
+  FINISHED // This status is used to represent an order that has been delivered and finished.
+}
+
+model Order {
+  id           String      @id @default(uuid())
+  status       OrderStatus
+  created_at   DateTime    @default(now())
+  updated_at   DateTime    @default(now()) @updatedAt
+  approved_at  DateTime?
+  rejected_at  DateTime?
+  cancelled_at DateTime?
+  delivered_at DateTime?
+  finished_at  DateTime?
+
+  rejected_reason  String?
+  cancelled_reason String?
+
+  company_id   String
+  client_id    String
+  created_by   String
+  approved_by  String?
+  rejected_by  String?
+  cancelled_by String?
+
+  latitude              Decimal
+  longitude             Decimal
+  delivery_address      String
+  delivery_number       String
+  delivery_postal_code  String
+  delivery_complement   String?
+  delivery_instructions String?
+
+  client_name   String
+  contact_phone String
+
+  recipient_name     String
+  recipient_phone    String
+  recipient_document String
+
+  observation String?
+  app_version String?
+
+  delivery_fee Int
+  discount     Int
+  subtotal     Int
+  total        Int
+
+  // jsonb used to store additional user data.
+  // For example, the user ids of external systems.
+  meta Json?
+
+  company     Company     @relation(fields: [company_id], references: [id])
+  client      User        @relation(fields: [client_id], references: [id])
+  createdBy   User        @relation("CreatedBy", fields: [created_by], references: [id])
+  approvedBy  User?       @relation("ApprovedBy", fields: [approved_by], references: [id])
+  rejectedBy  User?       @relation("RejectedBy", fields: [rejected_by], references: [id])
+  cancelledBy User?       @relation("CancelledBy", fields: [cancelled_by], references: [id])
+  lines       OrderLine[]
+  payments    Payment[]
+  coupons     Coupon[]
+
+  @@map("orders")
+}
+
+model OrderLine {
+  id                  String   @id @default(uuid())
+  order_id            String
+  product_id          String
+  company_id          String
+  coupon_id           String?
+  name                String
+  sku                 String
+  quantity            Int
+  unit_price          Int
+  subtotal            Int
+  fixed_discount      Int
+  percentage_discount Int
+  discount            Int
+  total               Int
+  created_at          DateTime @default(now())
+
+  order   Order           @relation(fields: [order_id], references: [id])
+  product ProductTemplate @relation(fields: [product_id], references: [id])
+  company Company         @relation(fields: [company_id], references: [id])
+  coupon  Coupon?         @relation(fields: [coupon_id], references: [id])
+
+  @@map("order_lines")
+}
+
+model Card {
+  id      String @id @default(uuid())
+  user_id String
+  name    String
+  last4   String
+  gateway String
+  card_id String
+
+  created_at DateTime  @default(now())
+  deleted_at DateTime?
+
+  // jsonb used to store additional user data.
+  // For example, the user ids of external systems.
+  meta Json?
+
+  user User @relation(fields: [user_id], references: [id])
+
+  @@map("cards")
+}
+
+enum PaymentStatus {
+  PENDING
+  FINISHED
+  CANCELLED
+  FAILED
+}
+
+enum PaymentMethod {
+  CREDIT_CARD
+  PIX
+  ON_DELIVERY
+}
+
+model Payment {
+  id         String        @id @default(uuid())
+  order_id   String
+  company_id String
+  payment_id String?
+  amount     Int
+  status     PaymentStatus
+  method     PaymentMethod
+  card_id    String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @updatedAt
+
+  // jsonb used to store additional user data.
+  // For example, the user ids of external systems.
+  meta Json?
+
+  order   Order   @relation(fields: [order_id], references: [id])
+  company Company @relation(fields: [company_id], references: [id])
+
+  @@map("payments")
 }

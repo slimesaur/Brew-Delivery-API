@@ -1,0 +1,27 @@
+import { Attachment as PrismaAttachment, Prisma } from '@prisma/client';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { Attachment } from '@/domain/enterprise/entities';
+
+export class PrismaAttachmentMapper {
+  static toDomain(raw: PrismaAttachment): Attachment {
+    return Attachment.create(
+      {
+        title: raw.title,
+        url: raw.url,
+        createdAt: raw.created_at,
+      },
+      new UniqueEntityID(raw.id),
+    );
+  }
+
+  static toPrisma(
+    attachment: Attachment,
+  ): Prisma.AttachmentUncheckedCreateInput {
+    return {
+      id: attachment.id.toString(),
+      title: attachment.title,
+      url: attachment.url,
+      created_at: attachment.createdAt,
+    };
+  }
+}

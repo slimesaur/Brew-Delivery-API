@@ -5,9 +5,9 @@ import { Optional } from '@/core/types/optional';
 export interface BannerProps {
   name: string;
   sequence: number;
-  attachmentId: UniqueEntityID;
-  categoryId?: UniqueEntityID;
-  subCategoryId?: UniqueEntityID;
+  attachmentId?: UniqueEntityID | null;
+  categoryId?: UniqueEntityID | null;
+  subCategoryId?: UniqueEntityID | null;
   createdAt: Date;
 }
 
@@ -30,6 +30,10 @@ export class Banner extends Entity<BannerProps> {
 
   get createdAt() {
     return this.props.createdAt;
+  }
+
+  get sequence() {
+    return this.props.sequence;
   }
 
   static create(

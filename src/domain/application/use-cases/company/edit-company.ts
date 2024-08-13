@@ -6,7 +6,7 @@ import { Company, Email } from '@/domain/enterprise/entities';
 import { CompaniesRepository } from '../../repositories';
 
 import {
-  CompanyAlreadyExistsError,
+  AlreadyExistsError,
   EmailBadFormattedError,
   ResourceNotFoundError,
 } from '@/core/errors';
@@ -28,7 +28,7 @@ interface EditCompanyUseCaseRequest {
 }
 
 type EditCompanyUseCaseResponse = Either<
-  CompanyAlreadyExistsError | EmailBadFormattedError | ResourceNotFoundError,
+  AlreadyExistsError | EmailBadFormattedError | ResourceNotFoundError,
   {
     company: Company;
   }
@@ -69,7 +69,7 @@ export class EditCompanyUseCase {
       const companyWithCnpj = await this.companiesRepository.findByCnpj(cnpj);
 
       if (companyWithCnpj && companyWithCnpj.id !== company.id) {
-        return left(new CompanyAlreadyExistsError(cnpj));
+        return left(new AlreadyExistsError('Company', cnpj));
       }
     }
 
