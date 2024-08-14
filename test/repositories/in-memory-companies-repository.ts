@@ -4,7 +4,7 @@ import {
   CompaniesRepository,
   FindManyNearbyParams,
   PaginationCompanyParams,
-} from '@/domain/application/repositories';
+} from '@/domain/application/repositories/';
 import { Company } from '@/domain/enterprise/entities';
 import { getDistanceBetweenCoordinates } from 'test/utils/get-distance-between-coordinates';
 

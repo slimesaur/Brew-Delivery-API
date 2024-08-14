@@ -3,7 +3,7 @@ import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
   CategoriesRepository,
   PaginationCategoryParams,
-} from '@/domain/application/repositories';
+} from '@/domain/application/repositories/categories-repository';
 import { Category } from '@/domain/enterprise/entities';
 
 export class InMemoryCategoriesRepository implements CategoriesRepository {
