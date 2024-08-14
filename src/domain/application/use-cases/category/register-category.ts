@@ -11,7 +11,8 @@ interface RegisterCategoryUseCaseRequest {
   description?: string;
   sequence?: number;
   parentId?: string;
-  attachmentId?: string;
+  imageId?: string;
+  selectedImageId?: string;
 }
 
 type RegisterCategoryUseCaseResponse = Either<
@@ -27,12 +28,16 @@ export class RegisterCategoryUseCase {
 
   async execute({
     name,
-    attachmentId,
+    imageId,
+    selectedImageId,
     parentId,
   }: RegisterCategoryUseCaseRequest): Promise<RegisterCategoryUseCaseResponse> {
     const category = Category.create({
       name,
-      attachmentId: new UniqueEntityID(attachmentId),
+      imageId: imageId ? new UniqueEntityID(imageId) : undefined,
+      selectedImageId: selectedImageId
+        ? new UniqueEntityID(selectedImageId)
+        : undefined,
       parentId: parentId ? new UniqueEntityID(parentId) : undefined,
     });
 

@@ -10,7 +10,8 @@ export interface CategoryProps {
   updatedAt?: Date;
   deletedAt?: Date | null;
   parentId?: UniqueEntityID | null;
-  attachmentId?: UniqueEntityID | null;
+  imageId?: UniqueEntityID | null;
+  selectedImageId?: UniqueEntityID | null;
 }
 
 export class Category extends Entity<CategoryProps> {
@@ -53,13 +54,22 @@ export class Category extends Entity<CategoryProps> {
     this.props.parentId = value;
   }
 
-  get attachmentId() {
-    return this.props.attachmentId;
+  get imageId() {
+    return this.props.imageId;
   }
 
-  set attachmentId(value) {
+  set imageId(value) {
     this.touch();
-    this.props.attachmentId = value;
+    this.props.imageId = value;
+  }
+
+  get selectedImageId() {
+    return this.props.selectedImageId;
+  }
+
+  set selectedImageId(value) {
+    this.touch();
+    this.props.selectedImageId = value;
   }
 
   get description() {

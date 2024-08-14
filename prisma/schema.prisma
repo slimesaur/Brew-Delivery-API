@@ -85,9 +85,10 @@ model Attachment {
   url        String
   created_at DateTime @default(now())
 
-  category Category[]
-  banner   Banner[]
-  product  ProductTemplate[]
+  banners                    Banner[]
+  products                   ProductTemplate[]
+  categories_images          Category[]        @relation("ImageToAttachmnt")
+  categories_selected_images Category[]        @relation("SelectedImageToAttachment")
 
   @@map("attachments")
 }
@@ -112,17 +113,19 @@ model Ban {
 }
 
 model Category {
-  id            String    @id @default(uuid())
-  name          String
-  sequence      Int?
-  description   String?
-  created_at    DateTime  @default(now())
-  updated_at    DateTime  @default(now()) @updatedAt
-  deleted_at    DateTime?
-  parent_id     String?
-  attachment_id String?
+  id                String    @id @default(uuid())
+  name              String
+  sequence          Int?
+  description       String?
+  created_at        DateTime  @default(now())
+  updated_at        DateTime  @default(now()) @updatedAt
+  deleted_at        DateTime?
+  parent_id         String?
+  image_id          String?
+  selected_image_id String?
 
-  attachment            Attachment?       @relation(fields: [attachment_id], references: [id])
+  image                 Attachment?       @relation("ImageToAttachmnt", fields: [image_id], references: [id])
+  selected_image        Attachment?       @relation("SelectedImageToAttachment", fields: [selected_image_id], references: [id])
   parent                Category?         @relation("CategoryToSubcategory", fields: [parent_id], references: [id])
   subcategories         Category[]        @relation("CategoryToSubcategory")
   banners_categories    Banner[]          @relation("CategoryToBanner")

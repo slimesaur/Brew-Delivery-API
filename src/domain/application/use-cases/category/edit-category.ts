@@ -14,7 +14,8 @@ interface EditCategoryUseCaseRequest {
   description?: string;
   sequence?: number;
   parentId?: string;
-  attachmentId?: string;
+  imageId?: string;
+  selectedImageId?: string;
 }
 
 type EditCategoryUseCaseResponse = Either<
@@ -31,7 +32,8 @@ export class EditCategoryUseCase {
   async execute({
     categoryId,
     name,
-    attachmentId,
+    imageId,
+    selectedImageId,
     description,
     parentId,
     sequence,
@@ -43,13 +45,14 @@ export class EditCategoryUseCase {
     }
 
     category.name = name || category.name;
-    category.attachmentId = new UniqueEntityID(
-      attachmentId || category.attachmentId?.toString(),
-    );
+    category.imageId = imageId ? new UniqueEntityID(imageId) : category.imageId;
+    category.selectedImageId = selectedImageId
+      ? new UniqueEntityID(selectedImageId)
+      : category.selectedImageId;
     category.description = description || category.description;
-    category.parentId = new UniqueEntityID(
-      parentId || category.parentId?.toString(),
-    );
+    category.parentId = parentId
+      ? new UniqueEntityID(parentId)
+      : category.parentId;
     category.sequence = sequence || category.sequence;
 
     await this.categoriesRepository.save(category);
