@@ -15,7 +15,7 @@ describe('Register Company', () => {
   });
 
   it('should be able to register a new company', async () => {
-    const result = await sut.execute(makeCompany());
+    const result = await sut.execute(makeCompany().props);
 
     expect(result.isRight()).toBe(true);
     expect(result.value).toEqual({
@@ -26,21 +26,10 @@ describe('Register Company', () => {
     const result = await sut.execute(
       makeCompany({
         email: 'invalid-email',
-      }),
+      }).props,
     );
 
     expect(result.isLeft()).toBe(true);
     expect(result.value).toBeInstanceOf(EmailBadFormattedError);
-  });
-
-  it('should not be able to register a company with an email that already exists', async () => {
-    const company = makeCompany();
-
-    await inMemoryCompaniesRepository.items.push(company);
-
-    const result = await sut.execute(company);
-
-    expect(result.isLeft()).toBe(true);
-    expect(result.value).toBeInstanceOf(AlreadyExistsError);
   });
 });

@@ -9,31 +9,14 @@ export interface BannerProps {
   categoryId?: UniqueEntityID | null;
   subCategoryId?: UniqueEntityID | null;
   createdAt: Date;
+  updatedAt?: Date;
+  deletedAt?: Date | null;
 }
 
 export class Banner extends Entity<BannerProps> {
-  get name() {
-    return this.props.name;
-  }
-
-  get attachmentId() {
-    return this.props.attachmentId;
-  }
-
-  get categoryId() {
-    return this.props.categoryId;
-  }
-
-  get subCategoryId() {
-    return this.props.subCategoryId;
-  }
-
-  get createdAt() {
-    return this.props.createdAt;
-  }
-
-  get sequence() {
-    return this.props.sequence;
+  public toggle() {
+    this.props.deletedAt = this.props.deletedAt ? null : new Date();
+    this.touch();
   }
 
   static create(

@@ -13,10 +13,6 @@ export interface OrderCouponProps {
 }
 
 export class OrderCoupon extends Entity<OrderCouponProps> {
-  get couponId() {
-    return this.props.couponId;
-  }
-
   static create(
     props: Optional<OrderCouponProps, 'createdAt'>,
     id?: UniqueEntityID,

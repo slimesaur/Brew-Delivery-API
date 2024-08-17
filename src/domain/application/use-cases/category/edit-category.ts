@@ -44,16 +44,18 @@ export class EditCategoryUseCase {
       return left(new ResourceNotFoundError());
     }
 
-    category.name = name || category.name;
-    category.imageId = imageId ? new UniqueEntityID(imageId) : category.imageId;
-    category.selectedImageId = selectedImageId
-      ? new UniqueEntityID(selectedImageId)
-      : category.selectedImageId;
-    category.description = description || category.description;
-    category.parentId = parentId
-      ? new UniqueEntityID(parentId)
-      : category.parentId;
-    category.sequence = sequence || category.sequence;
+    category.update({
+      name: name || category.get('name'),
+      imageId: imageId ? new UniqueEntityID(imageId) : category.get('imageId'),
+      selectedImageId: selectedImageId
+        ? new UniqueEntityID(selectedImageId)
+        : category.get('selectedImageId'),
+      description: description || category.get('description'),
+      parentId: parentId
+        ? new UniqueEntityID(parentId)
+        : category.get('parentId'),
+      sequence: sequence || category.get('sequence'),
+    });
 
     await this.categoriesRepository.save(category);
 

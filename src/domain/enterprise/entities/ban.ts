@@ -10,22 +10,6 @@ export interface BanProps {
 }
 
 export class Ban extends Entity<BanProps> {
-  get type() {
-    return this.props.type;
-  }
-
-  get value() {
-    return this.props.value;
-  }
-
-  get createdBy() {
-    return this.props.createdBy;
-  }
-
-  get createdAt() {
-    return this.props.createdAt;
-  }
-
   static create(
     props: Optional<BanProps, 'createdAt'>,
     id?: UniqueEntityID,

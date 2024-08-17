@@ -3,6 +3,6 @@ import { CouponCategory } from './coupon-category';
 
 export class CouponCategoryList extends WatchedList<CouponCategory> {
   compareItems(a: CouponCategory, b: CouponCategory): boolean {
-    return a.categoryId.equals(b.categoryId);
+    return a.props.categoryId.equals(b.props.categoryId);
   }
 }

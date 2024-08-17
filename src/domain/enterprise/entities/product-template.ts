@@ -19,59 +19,11 @@ export interface ProductTemplateProps {
 }
 
 export class ProductTemplate extends Entity<ProductTemplateProps> {
-  get name() {
-    return this.props.name;
-  }
-
-  get sku() {
-    return this.props.sku;
-  }
-
-  get description() {
-    return this.props.description;
-  }
-
-  get sequence() {
-    return this.props.sequence;
-  }
-
-  get attachmentId() {
-    return this.props.attachmentId;
-  }
-
-  get categoryId() {
-    return this.props.categoryId;
-  }
-
-  get subCategoryId() {
-    return this.props.subCategoryId;
-  }
-
-  get standardPrice() {
-    return this.props.standardPrice;
-  }
-
-  get metadata() {
-    return this.props.metadata;
-  }
-
-  get createdAt() {
-    return this.props.createdAt;
-  }
-
-  get updatedAt() {
-    return this.props.updatedAt;
-  }
-
-  get deletedAt() {
-    return this.props.deletedAt;
-  }
-
   static create(
     props: Optional<ProductTemplateProps, 'createdAt'>,
     id?: UniqueEntityID,
   ) {
-    const producttemplate = new ProductTemplate(
+    const template = new ProductTemplate(
       {
         ...props,
         createdAt: props.createdAt ?? new Date(),
@@ -79,6 +31,6 @@ export class ProductTemplate extends Entity<ProductTemplateProps> {
       id,
     );
 
-    return producttemplate;
+    return template;
   }
 }

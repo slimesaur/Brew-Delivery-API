@@ -31,7 +31,7 @@ describe('Register User', () => {
         email: 'johndoe@example.com',
         phone: '123456789',
         password: '123456',
-      }),
+      }).props,
     );
 
     expect(result.isRight()).toBe(true);
@@ -47,20 +47,22 @@ describe('Register User', () => {
         email: 'johndoe@example.com',
         phone: '123456789',
         password: '123456',
-      }),
+      }).props,
     );
 
     const hashedPassword = await fakeHasher.hash('123456');
 
     expect(result.isRight()).toBe(true);
-    expect(inMemoryUsersRepository.items[0].password).toEqual(hashedPassword);
+    expect(inMemoryUsersRepository.items[0].get('password')).toEqual(
+      hashedPassword,
+    );
   });
 
   it('should not be able to register a user with an invalid document', async () => {
     const result = await sut.execute(
       makeUser({
         document: '444',
-      }),
+      }).props,
     );
 
     expect(result.isLeft()).toBe(true);
@@ -71,7 +73,7 @@ describe('Register User', () => {
     const result = await sut.execute(
       makeUser({
         email: 'invalid-email',
-      }),
+      }).props,
     );
 
     expect(result.isLeft()).toBe(true);

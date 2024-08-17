@@ -20,46 +20,6 @@ export interface PaymentProps {
 }
 
 export class Payment extends Entity<PaymentProps> {
-  get status() {
-    return this.props.status;
-  }
-
-  get method() {
-    return this.props.method;
-  }
-
-  get paymentId() {
-    return this.props.paymentId;
-  }
-
-  get orderId() {
-    return this.props.orderId;
-  }
-
-  get companyId() {
-    return this.props.companyId;
-  }
-
-  get cardId() {
-    return this.props.cardId;
-  }
-
-  get metadata() {
-    return this.props.metadata;
-  }
-
-  get createdAt() {
-    return this.props.createdAt;
-  }
-
-  get amount() {
-    return this.props.amount;
-  }
-
-  get updatedAt() {
-    return this.props.updatedAt;
-  }
-
   static create(
     props: Optional<PaymentProps, 'createdAt'>,
     id?: UniqueEntityID,

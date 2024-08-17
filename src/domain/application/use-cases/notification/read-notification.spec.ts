@@ -21,12 +21,12 @@ describe('Send Notification', () => {
     inMemoryNotificationsRepository.create(notification);
 
     const result = await sut.execute({
-      recipientId: notification.recipientId.toString(),
+      recipientId: notification.props.recipientId.toString(),
       notificationId: notification.id.toString(),
     });
 
     expect(result.isRight()).toBe(true);
-    expect(inMemoryNotificationsRepository.items[0].readAt).toEqual(
+    expect(inMemoryNotificationsRepository.items[0].props.readAt).toEqual(
       expect.any(Date),
     );
   });

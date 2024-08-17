@@ -27,7 +27,7 @@ describe('Toggle Category', () => {
     }
 
     expect(result.isRight()).toBe(true);
-    expect(result.value.category.deletedAt).toBeDefined();
+    expect(result.value.category.props.deletedAt).toBeDefined();
   });
 
   it('should be able to active a category', async () => {
@@ -49,6 +49,6 @@ describe('Toggle Category', () => {
     }
 
     expect(result.isRight()).toBe(true);
-    expect(result.value.category.deletedAt).toBeNull();
+    expect(result.value.category.props.deletedAt).toBeNull();
   });
 });

@@ -7,14 +7,6 @@ export interface CouponProductProps {
 }
 
 export class CouponProduct extends Entity<CouponProductProps> {
-  get couponId() {
-    return this.props.couponId;
-  }
-
-  get productId() {
-    return this.props.productId;
-  }
-
   static create(props: CouponProductProps, id?: UniqueEntityID) {
     const model = new CouponProduct(
       {

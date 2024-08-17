@@ -33,7 +33,7 @@ export class ReadNotificationUseCase {
       return left(new ResourceNotFoundError());
     }
 
-    if (recipientId !== notification.recipientId.toString()) {
+    if (recipientId !== notification.get('recipientId').toString()) {
       return left(new NotAllowedError());
     }
 

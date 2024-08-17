@@ -27,7 +27,7 @@ describe('Toggle Company', () => {
     }
 
     expect(result.isRight()).toBe(true);
-    expect(result.value.company.deletedAt).toBeDefined();
+    expect(result.value.company.props.deletedAt).toBeDefined();
   });
 
   it('should be able to active a company', async () => {
@@ -49,6 +49,6 @@ describe('Toggle Company', () => {
     }
 
     expect(result.isRight()).toBe(true);
-    expect(result.value.company.deletedAt).toBeNull();
+    expect(result.value.company.props.deletedAt).toBeNull();
   });
 });

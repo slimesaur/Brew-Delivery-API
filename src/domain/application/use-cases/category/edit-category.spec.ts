@@ -17,7 +17,7 @@ describe('Edit Category', () => {
 
     await categorysRepository.create(category);
 
-    const name = category.name + ' updated';
+    const name = category.props.name + ' updated';
 
     const result = await sut.execute({
       categoryId: category.id.toValue(),
@@ -30,6 +30,6 @@ describe('Edit Category', () => {
     }
 
     expect(result.isRight()).toBe(true);
-    expect(result.value?.category?.name).toBe(name);
+    expect(result.value?.category?.props.name).toBe(name);
   });
 });

@@ -6,7 +6,7 @@ export class InMemoryUsersRepository implements UsersRepository {
   public items: User[] = [];
 
   async findByEmail(email: string) {
-    const user = this.items.find((item) => item.email === email);
+    const user = this.items.find((item) => item.props.email === email);
 
     if (!user) {
       return null;

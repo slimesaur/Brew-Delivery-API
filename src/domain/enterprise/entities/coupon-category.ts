@@ -7,14 +7,6 @@ export interface CouponCategoryProps {
 }
 
 export class CouponCategory extends Entity<CouponCategoryProps> {
-  get couponId() {
-    return this.props.couponId;
-  }
-
-  get categoryId() {
-    return this.props.categoryId;
-  }
-
   static create(props: CouponCategoryProps, id?: UniqueEntityID) {
     const model = new CouponCategory(
       {

@@ -37,7 +37,7 @@ describe('Fetch Nearby Companies', () => {
     expect(result.isRight()).toBe(true);
     expect(result.value?.companies).toHaveLength(1);
     expect(result.value?.companies).toEqual([
-      expect.objectContaining({ name: nearCompany.name }),
+      expect.objectContaining({ id: nearCompany.id }),
     ]);
   });
 });

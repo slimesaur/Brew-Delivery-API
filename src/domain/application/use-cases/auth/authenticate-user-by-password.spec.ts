@@ -31,7 +31,7 @@ describe('Authenticate User by Password', () => {
     inMemoryUsersRepository.items.push(user);
 
     const result = await sut.execute({
-      email: user.email,
+      email: user.get('email'),
       password: '123456',
     });
 

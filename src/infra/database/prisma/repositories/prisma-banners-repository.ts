@@ -1,0 +1,69 @@
+import { Injectable } from '@nestjs/common';
+import { PaginatedResult } from '@/core/repositories/paginated-result';
+
+import {
+  BannersRepository,
+  PaginationBannerParams,
+} from '@/domain/application/repositories/banners-repository';
+
+import { Banner } from '@/domain/enterprise/entities/banner';
+
+import { PrismaBannerMapper } from '../mappers/prisma-banner-mapper';
+import { PrismaService } from '../prisma.service';
+
+@Injectable()
+export class PrismaBannersRepository implements BannersRepository {
+  constructor(private prisma: PrismaService) {}
+
+  async findById(id: string): Promise<Banner | null> {
+    const banner = await this.prisma.banner.findUnique({
+      where: {
+        id,
+      },
+    });
+
+    if (!banner) {
+      return null;
+    }
+
+    return PrismaBannerMapper.toDomain(banner);
+  }
+
+  async findMany({ limit, page }: PaginationBannerParams) {
+    const banners = await this.prisma.banner.findMany();
+
+    return new PaginatedResult({
+      data: banners.map(PrismaBannerMapper.toDomain),
+      total: 1,
+      limit: limit,
+      page: page,
+    });
+  }
+
+  async save(banner: Banner): Promise<void> {
+    const data = PrismaBannerMapper.toPrisma(banner);
+
+    await this.prisma.banner.update({
+      where: {
+        id: banner.id.toString(),
+      },
+      data,
+    });
+  }
+
+  async delete(banner: Banner): Promise<void> {
+    await this.prisma.banner.delete({
+      where: {
+        id: banner.id.toString(),
+      },
+    });
+  }
+
+  async create(banner: Banner): Promise<void> {
+    const data = PrismaBannerMapper.toPrisma(banner);
+
+    await this.prisma.banner.create({
+      data,
+    });
+  }
+}

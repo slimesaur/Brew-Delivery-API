@@ -1,0 +1,69 @@
+import { Injectable } from '@nestjs/common';
+import { PaginatedResult } from '@/core/repositories/paginated-result';
+
+import {
+  BansRepository,
+  PaginationBanParams,
+} from '@/domain/application/repositories/bans-repository';
+
+import { Ban } from '@/domain/enterprise/entities/ban';
+
+import { PrismaBanMapper } from '../mappers/prisma-ban-mapper';
+import { PrismaService } from '../prisma.service';
+
+@Injectable()
+export class PrismaBansRepository implements BansRepository {
+  constructor(private prisma: PrismaService) {}
+
+  async findById(id: string): Promise<Ban | null> {
+    const ban = await this.prisma.ban.findUnique({
+      where: {
+        id,
+      },
+    });
+
+    if (!ban) {
+      return null;
+    }
+
+    return PrismaBanMapper.toDomain(ban);
+  }
+
+  async findMany({ limit, page }: PaginationBanParams) {
+    const bans = await this.prisma.ban.findMany();
+
+    return new PaginatedResult({
+      data: bans.map(PrismaBanMapper.toDomain),
+      total: 1,
+      limit: limit,
+      page: page,
+    });
+  }
+
+  async save(ban: Ban): Promise<void> {
+    const data = PrismaBanMapper.toPrisma(ban);
+
+    await this.prisma.ban.update({
+      where: {
+        id: ban.id.toString(),
+      },
+      data,
+    });
+  }
+
+  async delete(ban: Ban): Promise<void> {
+    await this.prisma.ban.delete({
+      where: {
+        id: ban.id.toString(),
+      },
+    });
+  }
+
+  async create(ban: Ban): Promise<void> {
+    const data = PrismaBanMapper.toPrisma(ban);
+
+    await this.prisma.ban.create({
+      data,
+    });
+  }
+}

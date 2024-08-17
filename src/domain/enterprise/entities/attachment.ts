@@ -9,18 +9,6 @@ export interface AttachmentProps {
 }
 
 export class Attachment extends Entity<AttachmentProps> {
-  get title() {
-    return this.props.title;
-  }
-
-  get url() {
-    return this.props.url;
-  }
-
-  get createdAt() {
-    return this.props.createdAt;
-  }
-
   static create(
     props: Optional<AttachmentProps, 'createdAt'>,
     id?: UniqueEntityID,

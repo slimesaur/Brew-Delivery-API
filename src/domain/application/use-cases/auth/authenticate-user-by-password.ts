@@ -39,7 +39,7 @@ export class AuthenticateUserByPasswordUseCase {
 
     const isPasswordValid = await this.hashComparer.compare(
       password,
-      user.password,
+      user.get('password'),
     );
 
     if (!isPasswordValid) {

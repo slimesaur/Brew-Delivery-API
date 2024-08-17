@@ -14,9 +14,9 @@ export function makeUser(
   const user = User.create(
     {
       name: faker.person.fullName(),
-      phone: faker.phone.number(),
       email: faker.internet.email(),
       password: faker.internet.password(),
+      phone: faker.phone.number(),
       document: cpf.generate(),
       ...override,
     },

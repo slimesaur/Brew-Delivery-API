@@ -16,8 +16,8 @@ export class InMemoryCompaniesRepository implements CompaniesRepository {
       const distance = getDistanceBetweenCoordinates(
         { latitude: params.latitude, longitude: params.longitude },
         {
-          latitude: item.latitude,
-          longitude: item.longitude,
+          latitude: item.props.latitude,
+          longitude: item.props.longitude,
         },
       );
 
@@ -39,7 +39,7 @@ export class InMemoryCompaniesRepository implements CompaniesRepository {
   }
 
   async findByCnpj(cnpj: string) {
-    const company = this.items.find((item) => item.cnpj === cnpj);
+    const company = this.items.find((item) => item.props.cnpj === cnpj);
 
     if (!company) {
       return null;

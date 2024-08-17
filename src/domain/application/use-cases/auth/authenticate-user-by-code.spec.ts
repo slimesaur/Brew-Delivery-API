@@ -35,7 +35,7 @@ describe('Authenticate User by Code', () => {
     fakeAuthenticator.codes.push({ user, code });
 
     const result = await sut.execute({
-      email: user.email,
+      email: user.get('email'),
       code: code,
     });
 
@@ -51,7 +51,7 @@ describe('Authenticate User by Code', () => {
     inMemoryUsersRepository.items.push(user);
 
     const result = await sut.execute({
-      email: user.email,
+      email: user.get('email'),
       code: 'invalid-code',
     });
 
@@ -81,7 +81,7 @@ describe('Authenticate User by Code', () => {
     fakeAuthenticator.codes.push({ user: anotherUser, code });
 
     const result = await sut.execute({
-      email: user.email,
+      email: user.get('email'),
       code: code,
     });
 

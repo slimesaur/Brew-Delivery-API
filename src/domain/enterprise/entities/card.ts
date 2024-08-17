@@ -17,38 +17,6 @@ export interface CardProps {
 }
 
 export class Card extends Entity<CardProps> {
-  get name() {
-    return this.props.name;
-  }
-
-  get gateway() {
-    return this.props.gateway;
-  }
-
-  get lastFourDigits() {
-    return this.props.lastFourDigits;
-  }
-
-  get cardId() {
-    return this.props.cardId;
-  }
-
-  get userId() {
-    return this.props.userId;
-  }
-
-  get metadata() {
-    return this.props.metadata;
-  }
-
-  get createdAt() {
-    return this.props.createdAt;
-  }
-
-  get deletedAt() {
-    return this.props.deletedAt;
-  }
-
   static create(props: Optional<CardProps, 'createdAt'>, id?: UniqueEntityID) {
     const card = new Card(
       {

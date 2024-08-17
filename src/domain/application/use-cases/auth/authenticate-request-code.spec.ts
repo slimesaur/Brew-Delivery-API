@@ -27,7 +27,7 @@ describe('Authenticate Request Code', () => {
     inMemoryUsersRepository.items.push(user);
 
     const result = await sut.execute({
-      email: user.email,
+      email: user.get('email'),
       mode: 'email',
     });
 
@@ -51,7 +51,7 @@ describe('Authenticate Request Code', () => {
     inMemoryUsersRepository.items.push(user);
 
     const result = await sut.execute({
-      email: user.email,
+      email: user.get('email'),
       mode: 'invalid-mode' as 'email',
     });
 

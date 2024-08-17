@@ -21,62 +21,6 @@ export interface OrderLineProps {
 }
 
 export class OrderLine extends Entity<OrderLineProps> {
-  get companyId() {
-    return this.props.companyId;
-  }
-
-  get orderId() {
-    return this.props.orderId;
-  }
-
-  get productId() {
-    return this.props.productId;
-  }
-
-  get couponId() {
-    return this.props.couponId;
-  }
-
-  get sku() {
-    return this.props.sku;
-  }
-
-  get name() {
-    return this.props.name;
-  }
-
-  get quantity() {
-    return this.props.quantity;
-  }
-
-  get unitPrice() {
-    return this.props.unitPrice;
-  }
-
-  get subtotal() {
-    return this.props.subtotal;
-  }
-
-  get fixedDiscount() {
-    return this.props.fixedDiscount;
-  }
-
-  get percentageDiscount() {
-    return this.props.percentageDiscount;
-  }
-
-  get discount() {
-    return this.props.discount;
-  }
-
-  get total() {
-    return this.props.total;
-  }
-
-  get createdAt() {
-    return this.props.createdAt;
-  }
-
   static create(
     props: Optional<OrderLineProps, 'createdAt'>,
     id?: UniqueEntityID,

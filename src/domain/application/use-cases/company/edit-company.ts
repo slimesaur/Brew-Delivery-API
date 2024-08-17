@@ -59,7 +59,7 @@ export class EditCompanyUseCase {
       return left(new ResourceNotFoundError());
     }
 
-    const emailParsed = Email.create(email || company.email);
+    const emailParsed = Email.create(email || company.get('email'));
 
     if (emailParsed.isLeft()) {
       return left(emailParsed.value);
@@ -73,18 +73,20 @@ export class EditCompanyUseCase {
       }
     }
 
-    company.name = name || company.name;
-    company.cnpj = cnpj || company.cnpj;
-    company.phone = phone || company.phone;
-    company.email = emailParsed.value.value;
-    company.address = address || company.address;
-    company.city = city || company.city;
-    company.state = state || company.state;
-    company.country = country || company.country;
-    company.postalCode = postalCode || company.postalCode;
-    company.latitude = latitude || company.latitude;
-    company.longitude = longitude || company.longitude;
-    company.isOpen = isOpen ?? company.isOpen;
+    company.update({
+      name: name || company.get('name'),
+      cnpj: cnpj || company.get('cnpj'),
+      phone: phone || company.get('phone'),
+      email: emailParsed.value.value,
+      address: address || company.get('address'),
+      city: city || company.get('city'),
+      state: state || company.get('state'),
+      country: country || company.get('country'),
+      postalCode: postalCode || company.get('postalCode'),
+      latitude: latitude || company.get('latitude'),
+      longitude: longitude || company.get('longitude'),
+      isOpen: isOpen ?? company.get('isOpen'),
+    });
 
     await this.companiesRepository.save(company);
 
