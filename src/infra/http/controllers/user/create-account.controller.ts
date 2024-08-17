@@ -5,13 +5,18 @@ import {
   Controller,
   HttpCode,
   Post,
-  UsePipes,
+  Request,
 } from '@nestjs/common';
 import { z } from 'zod';
+
 import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
 import { RegisterUserUseCase } from '@/domain/application/use-cases';
-import { Public } from '@/infra/auth/public';
 import { AlreadyExistsError } from '@/core/errors';
+
+import { Public } from '@/infra/auth/public';
+import { CurrentUser } from '@/infra/auth/current-user-decorator';
+import { UserPayload } from '@/infra/auth/jwt.strategy';
+import { AppError } from '@/core/errors/app-error';
 
 const createAccountBodySchema = z.object({
   name: z.string(),
@@ -19,7 +24,11 @@ const createAccountBodySchema = z.object({
   password: z.string(),
   phone: z.string(),
   document: z.string(),
+  companyId: z.string().optional().nullable(),
+  isAdmin: z.boolean().optional(),
 });
+
+const bodyValidationPipe = new ZodValidationPipe(createAccountBodySchema);
 
 type CreateAccountBodySchema = z.infer<typeof createAccountBodySchema>;
 
@@ -30,9 +39,12 @@ export class CreateAccountController {
 
   @Post()
   @HttpCode(201)
-  @UsePipes(new ZodValidationPipe(createAccountBodySchema))
-  async handle(@Body() body: CreateAccountBodySchema) {
-    const { name, email, password, phone, document } = body;
+  async handle(
+    @Body(bodyValidationPipe) body: CreateAccountBodySchema,
+    @CurrentUser() user: UserPayload | undefined,
+  ) {
+    console.log('Request not found', user);
+    const { name, email, password, phone, document, companyId, isAdmin } = body;
 
     const result = await this.registerUser.execute({
       name,
@@ -40,17 +52,19 @@ export class CreateAccountController {
       password,
       phone,
       document,
+      createdBy: user?.sub,
+      companyId,
+      isAdmin,
     });
 
     if (result.isLeft()) {
       const error = result.value;
 
-      switch (error.constructor) {
-        case AlreadyExistsError:
-          throw new ConflictException(error.message);
-        default:
-          throw new BadRequestException(error.message);
+      if (error instanceof AppError) {
+        throw error;
       }
+
+      throw error;
     }
   }
 }

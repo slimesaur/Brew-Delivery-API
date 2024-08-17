@@ -3,6 +3,6 @@ import { CouponUser } from './coupon-user';
 
 export class CouponUserList extends WatchedList<CouponUser> {
   compareItems(a: CouponUser, b: CouponUser): boolean {
-    return a.userId.equals(b.userId);
+    return a.get('userId').equals(b.get('userId'));
   }
 }

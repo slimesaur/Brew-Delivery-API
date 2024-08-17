@@ -24,6 +24,8 @@ export class AuthService extends Authenticator {
 
     await this.sendCode();
 
+    console.log(`Code for ${user.get('email')}: ${code}`);
+
     return true;
   }
 

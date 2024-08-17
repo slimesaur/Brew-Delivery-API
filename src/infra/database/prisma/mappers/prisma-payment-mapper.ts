@@ -25,16 +25,16 @@ export class PrismaPaymentMapper {
   static toPrisma(payment: Payment): Prisma.PaymentUncheckedCreateInput {
     return {
       id: payment.id.toString(),
-      status: payment.status,
-      method: payment.method,
-      company_id: payment.companyId.toString(),
-      payment_id: payment.paymentId?.toString(),
-      order_id: payment.orderId?.toString(),
-      card_id: payment.cardId?.toString(),
-      meta: payment.metadata,
-      amount: payment.amount.integer,
-      created_at: payment.createdAt,
-      updated_at: payment.updatedAt,
+      status: payment.get('status'),
+      method: payment.get('method'),
+      company_id: payment.get('companyId').toString(),
+      payment_id: payment.get('paymentId')?.toString(),
+      order_id: payment.get('orderId')?.toString(),
+      card_id: payment.get('cardId')?.toString(),
+      meta: payment.get('metadata'),
+      amount: payment.get('amount').integer,
+      created_at: payment.get('createdAt'),
+      updated_at: payment.get('updatedAt'),
     };
   }
 }

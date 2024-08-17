@@ -15,12 +15,14 @@ export class Email {
   }
 
   static create(email: string): Either<EmailBadFormattedError, Email> {
-    const isValidEmail = this.validate(email);
+    const lowercasedEmail = email.toLocaleLowerCase().trim();
+
+    const isValidEmail = this.validate(lowercasedEmail);
 
     if (!isValidEmail) {
-      return left(new EmailBadFormattedError(email));
+      return left(new EmailBadFormattedError(lowercasedEmail));
     }
 
-    return right(new Email(email));
+    return right(new Email(lowercasedEmail));
   }
 }

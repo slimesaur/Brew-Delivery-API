@@ -46,6 +46,7 @@ export class AuthenticateByCodeCodeUseCase {
     const accessToken = await this.encrypter.encrypt({
       sub: user.id.toString(),
       roles: user.roles,
+      company_id: user.get('companyId')?.toString(),
     });
 
     return right({

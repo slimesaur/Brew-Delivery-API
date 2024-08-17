@@ -24,16 +24,16 @@ export class PrismaUserMapper {
   static toPrisma(user: User): Prisma.UserUncheckedCreateInput {
     return {
       id: user.id.toString(),
-      name: user.name,
-      email: user.email,
-      password: user.password,
-      document: user.document,
-      phone: user.phone,
-      company_id: user.companyId?.toString(),
-      is_admin: user.isAdmin,
-      is_employee: user.isEmployee,
-      created_at: user.createdAt,
-      updated_at: user.updatedAt || undefined,
+      name: user.get('name'),
+      email: user.get('email'),
+      password: user.get('password'),
+      document: user.get('document'),
+      phone: user.get('phone'),
+      company_id: user.get('companyId')?.toString(),
+      is_admin: user.get('isAdmin'),
+      is_employee: user.get('isEmployee'),
+      created_at: user.get('createdAt'),
+      updated_at: user.get('updatedAt') || undefined,
     };
   }
 }

@@ -26,12 +26,12 @@ export class PrismaBannerMapper {
   static toPrisma(banner: Banner): Prisma.BannerUncheckedCreateInput {
     return {
       id: banner.id.toString(),
-      name: banner.name,
-      created_at: banner.createdAt,
-      sequence: banner.sequence,
-      attachment_id: banner.attachmentId?.toString(),
-      category_id: banner.categoryId?.toString(),
-      subcategory_id: banner.subCategoryId?.toString(),
+      name: banner.get('name'),
+      created_at: banner.get('createdAt'),
+      sequence: banner.get('sequence'),
+      attachment_id: banner.get('attachmentId')?.toString(),
+      category_id: banner.get('categoryId')?.toString(),
+      subcategory_id: banner.get('subCategoryId')?.toString(),
     };
   }
 }

@@ -4,15 +4,23 @@ import { Either, left, right } from '@/core/either';
 import { User } from '@/domain/enterprise/entities/user';
 import { Email } from '@/domain/enterprise/entities/value-objects/email';
 
-import { UsersRepository, BansRepository } from '../../repositories';
+import {
+  UsersRepository,
+  BansRepository,
+  CompaniesRepository,
+} from '../../repositories';
 import { HashGenerator } from '../../cryptography/hash-generator';
 import { DocumentValidator } from '../../validator/document-validator';
 
 import {
   AlreadyExistsError,
+  EmailBadFormattedError,
+  NotAllowedError,
   UserWithDataBannedError,
   UserWithDocumentInvalid,
+  UserWithoutPermissionError,
 } from '@/core/errors';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 
 interface RegisterUserUseCaseRequest {
   name: string;
@@ -20,10 +28,17 @@ interface RegisterUserUseCaseRequest {
   password: string;
   phone: string;
   document: string;
+  createdBy?: string | null;
+  companyId?: string | null;
+  isAdmin?: boolean;
 }
 
 type RegisterUserUseCaseResponse = Either<
-  AlreadyExistsError | UserWithDocumentInvalid,
+  | AlreadyExistsError
+  | UserWithDocumentInvalid
+  | UserWithoutPermissionError
+  | UserWithDataBannedError
+  | EmailBadFormattedError,
   {
     user: User;
   }
@@ -34,6 +49,7 @@ export class RegisterUserUseCase {
   constructor(
     private usersRepository: UsersRepository,
     private bansRepository: BansRepository,
+    private companiesRepository: CompaniesRepository,
     private hashGenerator: HashGenerator,
     private documentValidator: DocumentValidator,
   ) {}
@@ -44,7 +60,32 @@ export class RegisterUserUseCase {
     password,
     phone,
     document,
+    createdBy,
+    companyId,
+    isAdmin,
   }: RegisterUserUseCaseRequest): Promise<RegisterUserUseCaseResponse> {
+    if (createdBy) {
+      const user = await this.usersRepository.findById(createdBy);
+
+      if (!user) {
+        return left(new UserWithoutPermissionError());
+      }
+
+      if (!user.get('isAdmin')) {
+        return left(new UserWithoutPermissionError());
+      }
+    } else if (isAdmin || companyId) {
+      return left(new UserWithoutPermissionError());
+    }
+
+    if (companyId) {
+      const company = await this.companiesRepository.findById(companyId);
+
+      if (!company) {
+        return left(new UserWithoutPermissionError());
+      }
+    }
+
     const userWithSameEmail = await this.usersRepository.findByEmail(email);
 
     if (userWithSameEmail) {
@@ -77,6 +118,9 @@ export class RegisterUserUseCase {
       phone,
       password: hashedPassword,
       document,
+      companyId: createdBy && companyId ? new UniqueEntityID(companyId) : null,
+      isEmployee: createdBy && companyId ? true : false,
+      isAdmin: createdBy && isAdmin ? isAdmin : false,
     });
 
     await this.usersRepository.create(user);

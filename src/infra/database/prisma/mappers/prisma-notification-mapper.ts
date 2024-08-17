@@ -21,11 +21,11 @@ export class PrismaNotificationMapper {
   ): Prisma.NotificationUncheckedCreateInput {
     return {
       id: notification.id.toString(),
-      recipient_id: notification.recipientId.toString(),
-      title: notification.title,
-      content: notification.content,
-      read_at: notification.readAt,
-      created_at: notification.createdAt,
+      recipient_id: notification.get('recipientId').toString(),
+      title: notification.get('title'),
+      content: notification.get('content'),
+      read_at: notification.get('readAt'),
+      created_at: notification.get('createdAt'),
     };
   }
 }

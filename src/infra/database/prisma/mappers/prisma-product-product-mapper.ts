@@ -24,13 +24,13 @@ export class PrismaProductProductMapper {
   ): Prisma.ProductProductUncheckedCreateInput {
     return {
       id: product.id.toString(),
-      company_id: product.companyId.toString(),
-      product_id: product.productTemplateId.toString(),
-      price: product.price.integer,
-      active: Boolean(product.active),
-      deleted_at: product.deletedAt,
-      created_at: product.createdAt,
-      updated_at: product.updatedAt,
+      company_id: product.get('companyId').toString(),
+      product_id: product.get('productTemplateId').toString(),
+      price: product.get('price').integer,
+      active: Boolean(product.get('active')),
+      deleted_at: product.get('deletedAt'),
+      created_at: product.get('createdAt'),
+      updated_at: product.get('updatedAt'),
     };
   }
 }

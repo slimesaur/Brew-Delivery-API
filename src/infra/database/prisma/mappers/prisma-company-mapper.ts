@@ -27,19 +27,19 @@ export class PrismaCompanyMapper {
   static toPrisma(company: Company): Prisma.CompanyUncheckedCreateInput {
     return {
       id: company.id.toString(),
-      name: company.name,
-      phone: company.phone,
-      email: company.email,
-      cnpj: company.cnpj,
-      address: company.address,
-      city: company.city,
-      country: company.country,
-      latitude: company.latitude,
-      longitude: company.longitude,
-      postal_code: company.postalCode,
-      state: company.state,
-      created_at: company.createdAt,
-      updated_at: company.updatedAt || undefined,
+      name: company.get('name'),
+      phone: company.get('phone'),
+      email: company.get('email'),
+      cnpj: company.get('cnpj'),
+      address: company.get('address'),
+      city: company.get('city'),
+      country: company.get('country'),
+      latitude: company.get('latitude'),
+      longitude: company.get('longitude'),
+      postal_code: company.get('postalCode'),
+      state: company.get('state'),
+      created_at: company.get('createdAt'),
+      updated_at: company.get('updatedAt') || undefined,
     };
   }
 }

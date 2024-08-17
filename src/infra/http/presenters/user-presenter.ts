@@ -4,14 +4,14 @@ export class UserPresenter {
   static toHTTP(user: User) {
     return {
       id: user.id.toString(),
-      name: user.name,
-      email: user.email,
-      phone: user.phone,
-      document: user.document,
-      isAdmin: user.isAdmin,
-      companyId: user.companyId,
-      createdAt: user.createdAt,
-      updatedAt: user.updatedAt,
+      name: user.get('name'),
+      email: user.get('email'),
+      phone: user.get('phone'),
+      document: user.get('document'),
+      isAdmin: user.get('isAdmin'),
+      companyId: user.get('companyId'),
+      createdAt: user.get('createdAt'),
+      updatedAt: user.get('updatedAt'),
     };
   }
 }

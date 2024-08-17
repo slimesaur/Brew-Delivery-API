@@ -5,12 +5,13 @@ import { LoggerErrorInterceptor } from 'nestjs-pino';
 
 import { LoggerService } from './logger/logger.service';
 import { EnvService } from './env/env.service';
+import { AppErrorFilter } from './errors/app-error-filter';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
-    // logger: false,
+    logger: false,
   });
 
   app.enableCors({
@@ -26,6 +27,7 @@ async function bootstrap() {
   app.useLogger(LoggerServiceInstance);
   app.useGlobalInterceptors(new LoggerErrorInterceptor());
   app.useGlobalPipes(new ValidationPipe());
+  app.useGlobalFilters(new AppErrorFilter());
 
   app.enableShutdownHooks();
 

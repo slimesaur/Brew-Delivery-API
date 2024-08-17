@@ -10,13 +10,19 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     super();
   }
 
-  canActivate(context: ExecutionContext) {
+  async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
     ]);
 
     if (isPublic) {
+      try {
+        await super.canActivate(context);
+      } catch {
+        return true;
+      }
+
       return true;
     }
 
@@ -33,6 +39,6 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       }
     }
 
-    return super.canActivate(context);
+    return super.canActivate(context) as Promise<boolean>;
   }
 }

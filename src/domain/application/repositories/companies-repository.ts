@@ -8,6 +8,7 @@ export type PaginatedCompanyResult = PaginatedResult<Company>;
 export interface FindManyNearbyParams {
   latitude: number;
   longitude: number;
+  radius?: number;
 }
 
 export abstract class CompaniesRepository {
@@ -19,5 +20,4 @@ export abstract class CompaniesRepository {
   ): Promise<PaginatedCompanyResult>;
   abstract create(company: Company): Promise<void>;
   abstract save(company: Company): Promise<void>;
-  abstract delete(company: Company): Promise<void>;
 }

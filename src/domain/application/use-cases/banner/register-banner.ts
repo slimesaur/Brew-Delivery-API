@@ -8,11 +8,10 @@ import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 
 interface RegisterBannerUseCaseRequest {
   name: string;
-  description?: string;
-  sequence?: number;
-  parentId?: string;
-  imageId?: string;
-  selectedImageId?: string;
+  sequence: number;
+  attachmentId?: string;
+  categoryId?: string;
+  subCategoryId?: string;
 }
 
 type RegisterBannerUseCaseResponse = Either<
@@ -28,17 +27,19 @@ export class RegisterBannerUseCase {
 
   async execute({
     name,
-    imageId,
-    selectedImageId,
-    parentId,
+    sequence,
+    attachmentId,
+    categoryId,
+    subCategoryId,
   }: RegisterBannerUseCaseRequest): Promise<RegisterBannerUseCaseResponse> {
     const banner = Banner.create({
       name,
-      imageId: imageId ? new UniqueEntityID(imageId) : undefined,
-      selectedImageId: selectedImageId
-        ? new UniqueEntityID(selectedImageId)
+      sequence,
+      attachmentId: attachmentId ? new UniqueEntityID(attachmentId) : undefined,
+      categoryId: categoryId ? new UniqueEntityID(categoryId) : undefined,
+      subCategoryId: subCategoryId
+        ? new UniqueEntityID(subCategoryId)
         : undefined,
-      parentId: parentId ? new UniqueEntityID(parentId) : undefined,
     });
 
     await this.bannersRepository.create(banner);

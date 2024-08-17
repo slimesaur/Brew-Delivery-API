@@ -41,18 +41,18 @@ export class PrismaProductTemplateMapper {
   ): Prisma.ProductTemplateUncheckedCreateInput {
     return {
       id: producttemplate.id.toString(),
-      name: producttemplate.name,
-      sku: producttemplate.sku,
-      description: producttemplate.description,
-      sequence: producttemplate.sequence,
-      attachment_id: producttemplate.attachmentId?.toString(),
-      category_id: producttemplate.categoryId?.toString(),
-      subcategory_id: producttemplate.subCategoryId?.toString(),
-      standard_price: producttemplate.standardPrice.integer,
-      meta: producttemplate.metadata,
-      deleted_at: producttemplate.deletedAt,
-      created_at: producttemplate.createdAt,
-      updated_at: producttemplate.updatedAt,
+      name: producttemplate.get('name'),
+      sku: producttemplate.get('sku'),
+      description: producttemplate.get('description'),
+      sequence: producttemplate.get('sequence'),
+      attachment_id: producttemplate.get('attachmentId')?.toString(),
+      category_id: producttemplate.get('categoryId')?.toString(),
+      subcategory_id: producttemplate.get('subCategoryId')?.toString(),
+      standard_price: producttemplate.get('standardPrice').integer,
+      meta: producttemplate.get('metadata'),
+      deleted_at: producttemplate.get('deletedAt'),
+      created_at: producttemplate.get('createdAt'),
+      updated_at: producttemplate.get('updatedAt'),
     };
   }
 }

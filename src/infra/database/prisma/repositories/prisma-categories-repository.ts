@@ -32,9 +32,11 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
   async findMany({ limit, page }: PaginationCategoryParams) {
     const categories = await this.prisma.category.findMany();
 
+    const total = await this.prisma.category.count();
+
     return new PaginatedResult({
+      total,
       data: categories.map(PrismaCategoryMapper.toDomain),
-      total: 1,
       limit: limit,
       page: page,
     });

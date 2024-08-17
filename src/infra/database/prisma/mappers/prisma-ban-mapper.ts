@@ -18,10 +18,10 @@ export class PrismaBanMapper {
   static toPrisma(ban: Ban): Prisma.BanUncheckedCreateInput {
     return {
       id: ban.id.toString(),
-      created_by: ban.createdBy.toString(),
-      type: ban.type,
-      value: ban.value,
-      created_at: ban.createdAt,
+      created_by: ban.get('createdBy').toString(),
+      type: ban.get('type'),
+      value: ban.get('value'),
+      created_at: ban.get('createdAt'),
     };
   }
 }

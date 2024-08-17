@@ -14,13 +14,7 @@ import { StorageModule } from '../storage/storage.module';
 import { ValidatorModule } from '../validator/validator.module';
 import { AuthModule } from '../auth/auth.module';
 
-import {
-  AuthenticatePasswordController,
-  AuthenticateCodeController,
-  AuthenticateRequestCodeController,
-  CreateAccountController,
-  ReadNotificationController,
-} from './controllers';
+import * as Controllers from './controllers';
 
 @Module({
   imports: [
@@ -30,13 +24,7 @@ import {
     ValidatorModule,
     AuthModule,
   ],
-  controllers: [
-    AuthenticatePasswordController,
-    AuthenticateCodeController,
-    AuthenticateRequestCodeController,
-    CreateAccountController,
-    ReadNotificationController,
-  ],
+  controllers: [...Object.values(Controllers)],
   providers: [
     RegisterUserUseCase,
     AuthenticateUserByPasswordUseCase,

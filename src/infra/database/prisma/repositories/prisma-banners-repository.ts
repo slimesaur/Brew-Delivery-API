@@ -32,9 +32,11 @@ export class PrismaBannersRepository implements BannersRepository {
   async findMany({ limit, page }: PaginationBannerParams) {
     const banners = await this.prisma.banner.findMany();
 
+    const total = await this.prisma.banner.count();
+
     return new PaginatedResult({
+      total,
       data: banners.map(PrismaBannerMapper.toDomain),
-      total: 1,
       limit: limit,
       page: page,
     });

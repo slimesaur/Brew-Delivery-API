@@ -19,9 +19,9 @@ export class PrismaAttachmentMapper {
   ): Prisma.AttachmentUncheckedCreateInput {
     return {
       id: attachment.id.toString(),
-      title: attachment.title,
-      url: attachment.url,
-      created_at: attachment.createdAt,
+      title: attachment.get('title'),
+      url: attachment.get('url'),
+      created_at: attachment.get('createdAt'),
     };
   }
 }

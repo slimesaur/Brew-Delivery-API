@@ -1,17 +1,11 @@
-import {
-  BadRequestException,
-  Body,
-  Controller,
-  Post,
-  UnauthorizedException,
-  UsePipes,
-} from '@nestjs/common';
-import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
+import { Body, Controller, Post, UsePipes } from '@nestjs/common';
 import { z } from 'zod';
 
+import { AppError } from '@/core/errors/app-error';
 import { AuthenticateUserByPasswordUseCase } from '@/domain/application/use-cases';
+
 import { Public } from '@/infra/auth/public';
-import { WrongCredentialsError } from '@/core/errors';
+import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
 
 const authenticateBodySchema = z.object({
   email: z.string().email(),
@@ -38,12 +32,11 @@ export class AuthenticatePasswordController {
     if (result.isLeft()) {
       const error = result.value;
 
-      switch (error.constructor) {
-        case WrongCredentialsError:
-          throw new UnauthorizedException(error.message);
-        default:
-          throw new BadRequestException(error.message);
+      if (error instanceof AppError) {
+        throw error;
       }
+
+      throw error;
     }
 
     const { accessToken } = result.value;

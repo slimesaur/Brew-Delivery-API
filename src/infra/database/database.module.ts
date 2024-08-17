@@ -1,25 +1,38 @@
-import { Module } from '@nestjs/common';
+import { ClassProvider, Module } from '@nestjs/common';
 import { PrismaService } from './prisma/prisma.service';
-import { UsersRepository } from '@/domain/application/repositories/users-repository';
-import { PrismaUsersRepository } from './prisma/repositories/prisma-users-repository';
-import { PrismaNotificationsRepository } from './prisma/repositories/prisma-notifications-repository';
-import { NotificationsRepository } from '@/domain/application/repositories/notifications-repository';
 import { CacheModule } from '../cache/cache.module';
+
+import {
+  BannersRepository,
+  UsersRepository,
+  NotificationsRepository,
+  BansRepository,
+  CategoriesRepository,
+  CompaniesRepository,
+} from '@/domain/application/repositories';
+
+import { PrismaNotificationsRepository } from './prisma/repositories/prisma-notifications-repository';
+import { PrismaUsersRepository } from './prisma/repositories/prisma-users-repository';
+import { PrismaBannersRepository } from './prisma/repositories/prisma-banners-repository';
+import { PrismaCategoriesRepository } from './prisma/repositories/prisma-categories-repository';
+import { PrismaCompaniesRepository } from './prisma/repositories/prisma-companies-repository';
+import { PrismaBansRepository } from './prisma/repositories/prisma-bans-repository';
+
+const providers: ClassProvider[] = [
+  { provide: UsersRepository, useClass: PrismaUsersRepository },
+  {
+    provide: NotificationsRepository,
+    useClass: PrismaNotificationsRepository,
+  },
+  { provide: BannersRepository, useClass: PrismaBannersRepository },
+  { provide: BansRepository, useClass: PrismaBansRepository },
+  { provide: CategoriesRepository, useClass: PrismaCategoriesRepository },
+  { provide: CompaniesRepository, useClass: PrismaCompaniesRepository },
+];
 
 @Module({
   imports: [CacheModule],
-  providers: [
-    PrismaService,
-    {
-      provide: UsersRepository,
-      useClass: PrismaUsersRepository,
-    },
-
-    {
-      provide: NotificationsRepository,
-      useClass: PrismaNotificationsRepository,
-    },
-  ],
-  exports: [PrismaService, UsersRepository, NotificationsRepository],
+  providers: [PrismaService, ...providers],
+  exports: [PrismaService, ...providers.map((provider) => provider.provide)],
 })
 export class DatabaseModule {}

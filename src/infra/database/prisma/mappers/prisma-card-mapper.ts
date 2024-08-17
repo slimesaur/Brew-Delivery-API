@@ -22,14 +22,14 @@ export class PrismaCardMapper {
   static toPrisma(card: Card): Prisma.CardUncheckedCreateInput {
     return {
       id: card.id.toString(),
-      name: card.name,
-      card_id: card.cardId.toString(),
-      gateway: card.gateway,
-      last4: card.lastFourDigits,
-      user_id: card.userId.toString(),
-      meta: card.metadata,
-      created_at: card.createdAt,
-      deleted_at: card.deletedAt,
+      name: card.get('name'),
+      card_id: card.get('cardId').toString(),
+      gateway: card.get('gateway'),
+      last4: card.get('lastFourDigits'),
+      user_id: card.get('userId').toString(),
+      meta: card.get('metadata'),
+      created_at: card.get('createdAt'),
+      deleted_at: card.get('deletedAt'),
     };
   }
 }

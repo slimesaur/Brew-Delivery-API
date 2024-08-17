@@ -29,9 +29,6 @@ export interface CouponProps {
   minimumOrderValue: Amount;
   minimumOrders: number;
   maxDiscount: Amount;
-  userIds?: UniqueEntityID[];
-  categoryIds?: UniqueEntityID[];
-  productIds?: UniqueEntityID;
   expiresAt: Date;
   createdAt: Date;
   updatedAt?: Date;
@@ -43,13 +40,19 @@ export interface CouponProps {
 
 export class Coupon extends AggregateRoot<CouponProps> {
   static create(
-    props: Optional<CouponProps, 'createdAt'>,
+    props: Optional<
+      CouponProps,
+      'createdAt' | 'users' | 'categories' | 'products'
+    >,
     id?: UniqueEntityID,
   ): Coupon {
     const coupon = new Coupon(
       {
         ...props,
         createdAt: props.createdAt ?? new Date(),
+        users: props.users ?? new CouponUserList(),
+        categories: props.categories ?? new CouponCategoryList(),
+        products: props.products ?? new CouponProductList(),
       },
       id,
     );

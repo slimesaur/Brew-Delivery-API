@@ -9,8 +9,9 @@ export class PrismaCategoryMapper {
         name: raw.name,
         sequence: raw.sequence,
         description: raw.description,
-        attachmentId: raw.attachment_id
-          ? new UniqueEntityID(raw.attachment_id)
+        imageId: raw.image_id ? new UniqueEntityID(raw.image_id) : null,
+        selectedImageId: raw.selected_image_id
+          ? new UniqueEntityID(raw.selected_image_id)
           : null,
         parentId: raw.parent_id ? new UniqueEntityID(raw.parent_id) : null,
         createdAt: raw.created_at,
@@ -24,14 +25,15 @@ export class PrismaCategoryMapper {
   static toPrisma(category: Category): Prisma.CategoryUncheckedCreateInput {
     return {
       id: category.id.toString(),
-      name: category.name,
-      sequence: category.sequence,
-      description: category.description,
-      parent_id: category.parentId?.toString(),
-      attachment_id: category.attachmentId?.toString(),
-      created_at: category.createdAt,
-      updated_at: category.updatedAt,
-      deleted_at: category.deletedAt,
+      name: category.get('name'),
+      sequence: category.get('sequence'),
+      description: category.get('description'),
+      parent_id: category.get('parentId')?.toString(),
+      image_id: category.get('imageId')?.toString(),
+      selected_image_id: category.get('selectedImageId')?.toString(),
+      created_at: category.get('createdAt'),
+      updated_at: category.get('updatedAt'),
+      deleted_at: category.get('deletedAt'),
     };
   }
 }

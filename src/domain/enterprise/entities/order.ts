@@ -65,11 +65,16 @@ export interface OrderProps {
 }
 
 export class Order extends AggregateRoot<OrderProps> {
-  static create(props: Optional<OrderProps, 'createdAt'>, id?: UniqueEntityID) {
+  static create(
+    props: Optional<OrderProps, 'createdAt' | 'lines' | 'coupons'>,
+    id?: UniqueEntityID,
+  ) {
     const order = new Order(
       {
         ...props,
         createdAt: props.createdAt ?? new Date(),
+        lines: props.lines ?? new OrderLineList(),
+        coupons: props.coupons ?? new OrderCouponList(),
       },
       id,
     );
