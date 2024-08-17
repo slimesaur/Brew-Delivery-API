@@ -74,18 +74,18 @@ export class EditCompanyUseCase {
     }
 
     company.update({
-      name: name || company.get('name'),
-      cnpj: cnpj || company.get('cnpj'),
-      phone: phone || company.get('phone'),
+      name: name,
+      cnpj: cnpj,
+      phone: phone,
       email: emailParsed.value.value,
-      address: address || company.get('address'),
-      city: city || company.get('city'),
-      state: state || company.get('state'),
-      country: country || company.get('country'),
-      postalCode: postalCode || company.get('postalCode'),
-      latitude: latitude || company.get('latitude'),
-      longitude: longitude || company.get('longitude'),
-      isOpen: isOpen ?? company.get('isOpen'),
+      address: address,
+      city: city,
+      state: state,
+      country: country,
+      postalCode: postalCode,
+      latitude: latitude,
+      longitude: longitude,
+      isOpen: isOpen,
     });
 
     await this.companiesRepository.save(company);

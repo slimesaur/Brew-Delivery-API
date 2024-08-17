@@ -3,7 +3,10 @@ import { UniqueEntityID } from './unique-entity-id';
 export abstract class Entity<
   Props extends {},
   ReadableProps extends keyof Props = keyof Props,
+  UpdateableProps extends keyof Props = keyof Props,
 > {
+  protected readonly READABLE_PROPS: ReadableProps[] | null = null;
+  protected readonly UPDATEABLE_PROPS: UpdateableProps[] | null = null;
   protected readonly _id: UniqueEntityID;
   public readonly props: Props;
 
@@ -17,19 +20,49 @@ export abstract class Entity<
   }
 
   public get<Key extends ReadableProps>(key: Key): Props[Key] {
+    if (this.READABLE_PROPS && !this.READABLE_PROPS.includes(key as any)) {
+      throw new Error(`Property "${key.toString()}" is not readable.`);
+    }
+
     return this.props[key];
   }
 
-  public update(props: Partial<Props>) {
-    Object.keys(props).forEach((key) => {
-      if (key in this) {
-        this[key] = props[key];
-      } else {
-        this.props[key] = props[key];
-      }
+  /**
+   * Updates the entity with the given properties.
+   * Only the properties that are present in the entity will be updated.
+   * The properties `createdAt`, `updatedAt` and `deletedAt` will be ignored.
+   * `undefined` values properties will also be ignored.
+   * @param props - The properties to update.
+   */
+  public update(props: Partial<Pick<Props, UpdateableProps>>) {
+    let changed = false;
+    Object.keys(props)
+      .filter(
+        (key) =>
+          (!this.UPDATEABLE_PROPS ||
+            this.UPDATEABLE_PROPS?.includes(key as any)) &&
+          key !== 'updatedAt' &&
+          key !== 'createdAt' &&
+          key !== 'deletedAt',
+      )
+      .forEach((key) => {
+        const property = Object.getOwnPropertyDescriptor(
+          Object.getPrototypeOf(this),
+          key,
+        );
 
+        if (property && typeof property.set === 'function') {
+          this[key] = props[key];
+        } else {
+          this.props[key] = props[key];
+        }
+
+        changed = true;
+      });
+
+    if (changed) {
       this.touch();
-    });
+    }
   }
 
   protected touch() {

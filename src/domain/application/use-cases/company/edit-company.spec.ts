@@ -17,11 +17,12 @@ describe('Edit Company', () => {
 
     await companysRepository.create(company);
 
-    company.props.name += ' updated';
+    const name = company.props.name + ' updated';
 
     const result = await sut.execute({
       companyId: company.id.toValue(),
-      name: company.props.name,
+      name: name,
+      city: company.props.city,
     });
 
     if (result.isLeft()) {
@@ -30,6 +31,6 @@ describe('Edit Company', () => {
     }
 
     expect(result.isRight()).toBe(true);
-    expect(result.value?.company?.props.name).toBe(company.props.name);
+    expect(result.value?.company?.props.name).toBe(name);
   });
 });

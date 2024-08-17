@@ -12,9 +12,9 @@ interface EditBannerUseCaseRequest {
   bannerId: string;
   name?: string;
   sequence?: number;
-  attachmentId?: UniqueEntityID | null;
-  categoryId?: UniqueEntityID | null;
-  subCategoryId?: UniqueEntityID | null;
+  attachmentId?: string | null;
+  categoryId?: string | null;
+  subCategoryId?: string | null;
 }
 
 type EditBannerUseCaseResponse = Either<
@@ -43,11 +43,12 @@ export class EditBannerUseCase {
     }
 
     banner.update({
-      name: name || banner.get('name'),
+      name,
+      sequence,
       attachmentId:
         typeof attachmentId === 'string'
           ? new UniqueEntityID(attachmentId)
-          : banner.get('attachmentId'),
+          : attachmentId,
       categoryId:
         typeof categoryId === 'string'
           ? new UniqueEntityID(categoryId)
@@ -56,7 +57,6 @@ export class EditBannerUseCase {
         typeof subCategoryId === 'string'
           ? new UniqueEntityID(subCategoryId)
           : banner.get('subCategoryId'),
-      sequence: sequence || banner.get('sequence'),
     });
 
     await this.bannersRepository.save(banner);

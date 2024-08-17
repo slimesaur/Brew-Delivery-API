@@ -45,16 +45,16 @@ export class EditCategoryUseCase {
     }
 
     category.update({
-      name: name || category.get('name'),
+      name,
+      description,
+      sequence,
       imageId: imageId ? new UniqueEntityID(imageId) : category.get('imageId'),
       selectedImageId: selectedImageId
         ? new UniqueEntityID(selectedImageId)
         : category.get('selectedImageId'),
-      description: description || category.get('description'),
       parentId: parentId
         ? new UniqueEntityID(parentId)
         : category.get('parentId'),
-      sequence: sequence || category.get('sequence'),
     });
 
     await this.categoriesRepository.save(category);

@@ -28,6 +28,8 @@ export class Company extends Entity<CompanyProps> {
   public toggle() {
     this.props.isOpen = false;
     this.props.deletedAt = this.isDeleted ? null : new Date();
+
+    this.touch();
   }
 
   static create(
