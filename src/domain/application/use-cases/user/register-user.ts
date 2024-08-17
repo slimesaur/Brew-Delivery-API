@@ -4,11 +4,15 @@ import { Either, left, right } from '@/core/either';
 import { User } from '@/domain/enterprise/entities/user';
 import { Email } from '@/domain/enterprise/entities/value-objects/email';
 
-import { UsersRepository } from '../../repositories/users-repository';
+import { UsersRepository, BansRepository } from '../../repositories';
 import { HashGenerator } from '../../cryptography/hash-generator';
 import { DocumentValidator } from '../../validator/document-validator';
 
-import { AlreadyExistsError, UserWithDocumentInvalid } from '@/core/errors';
+import {
+  AlreadyExistsError,
+  UserWithDataBannedError,
+  UserWithDocumentInvalid,
+} from '@/core/errors';
 
 interface RegisterUserUseCaseRequest {
   name: string;
@@ -29,6 +33,7 @@ type RegisterUserUseCaseResponse = Either<
 export class RegisterUserUseCase {
   constructor(
     private usersRepository: UsersRepository,
+    private bansRepository: BansRepository,
     private hashGenerator: HashGenerator,
     private documentValidator: DocumentValidator,
   ) {}
@@ -56,6 +61,12 @@ export class RegisterUserUseCase {
 
     if (!documentValidation.success) {
       return left(new UserWithDocumentInvalid(document));
+    }
+
+    const isBanned = await this.bansRepository.isBanned(email, document, phone);
+
+    if (isBanned) {
+      return left(new UserWithDataBannedError());
     }
 
     const hashedPassword = await this.hashGenerator.hash(password);

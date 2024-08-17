@@ -1,11 +1,20 @@
 import { RegisterUserUseCase } from './register-user';
+
+import {
+  EmailBadFormattedError,
+  UserWithDataBannedError,
+  UserWithDocumentInvalid,
+} from '@/core/errors';
+
 import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository';
-import { FakeHasher } from 'test/cryptography/fake-hasher';
+import { InMemoryBansRepository } from 'test/repositories/in-memory-bans-repository';
 import { FakeDocumentValidator } from 'test/validator/fake-document-validator';
+import { FakeHasher } from 'test/cryptography/fake-hasher';
 import { makeUser } from 'test/factories/make-user';
-import { EmailBadFormattedError, UserWithDocumentInvalid } from '@/core/errors';
+import { makeBan } from 'test/factories/make-ban';
 
 let inMemoryUsersRepository: InMemoryUsersRepository;
+let inMemoryBansRepository: InMemoryBansRepository;
 let fakeHasher: FakeHasher;
 let fakeDocumentValidator: FakeDocumentValidator;
 
@@ -14,11 +23,13 @@ let sut: RegisterUserUseCase;
 describe('Register User', () => {
   beforeEach(() => {
     inMemoryUsersRepository = new InMemoryUsersRepository();
+    inMemoryBansRepository = new InMemoryBansRepository();
     fakeHasher = new FakeHasher();
     fakeDocumentValidator = new FakeDocumentValidator();
 
     sut = new RegisterUserUseCase(
       inMemoryUsersRepository,
+      inMemoryBansRepository,
       fakeHasher,
       fakeDocumentValidator,
     );
@@ -78,5 +89,20 @@ describe('Register User', () => {
 
     expect(result.isLeft()).toBe(true);
     expect(result.value).toBeInstanceOf(EmailBadFormattedError);
+  });
+
+  it('should not be able to register a user with a banned document', async () => {
+    const ban = makeBan({ type: 'DOCUMENT' });
+
+    inMemoryBansRepository.items.push(ban);
+
+    const result = await sut.execute(
+      makeUser({
+        document: ban.props.value,
+      }).props,
+    );
+
+    expect(result.isLeft()).toBe(true);
+    expect(result.value).toBeInstanceOf(UserWithDataBannedError);
   });
 });

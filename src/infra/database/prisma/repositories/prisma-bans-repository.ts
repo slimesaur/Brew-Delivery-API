@@ -66,4 +66,16 @@ export class PrismaBansRepository implements BansRepository {
       data,
     });
   }
+
+  async isBanned(...params: string[]): Promise<boolean> {
+    const count = await this.prisma.ban.count({
+      where: {
+        value: {
+          in: params,
+        },
+      },
+    });
+
+    return count > 0;
+  }
 }

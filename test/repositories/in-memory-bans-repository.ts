@@ -9,6 +9,10 @@ import { Ban } from '@/domain/enterprise/entities';
 export class InMemoryBansRepository implements BansRepository {
   public items: Ban[] = [];
 
+  async isBanned(...params: string[]): Promise<boolean> {
+    return this.items.some((item) => params.includes(item.props.value));
+  }
+
   async findMany({ limit, page }: PaginationBanParams) {
     const start = (page - 1) * limit;
     const end = start + limit;

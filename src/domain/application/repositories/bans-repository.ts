@@ -6,10 +6,9 @@ export type PaginationBanParams = PaginationParamsOptions<{}>;
 export type PaginatedBanResult = PaginatedResult<Ban>;
 
 export abstract class BansRepository {
+  abstract isBanned(...params: string[]): Promise<boolean>;
   abstract findById(id: string): Promise<Ban | null>;
-  abstract findMany(
-    params: PaginationBanParams,
-  ): Promise<PaginatedBanResult>;
+  abstract findMany(params: PaginationBanParams): Promise<PaginatedBanResult>;
   abstract create(ban: Ban): Promise<void>;
   abstract save(ban: Ban): Promise<void>;
   abstract delete(ban: Ban): Promise<void>;
