@@ -105,4 +105,34 @@ describe('Register User', () => {
     expect(result.isLeft()).toBe(true);
     expect(result.value).toBeInstanceOf(UserWithDataBannedError);
   });
+
+  it('should not be able to register a user with a banned email', async () => {
+    const ban = makeBan({ type: 'EMAIL' });
+
+    inMemoryBansRepository.items.push(ban);
+
+    const result = await sut.execute(
+      makeUser({
+        email: ban.props.value,
+      }).props,
+    );
+
+    expect(result.isLeft()).toBe(true);
+    expect(result.value).toBeInstanceOf(UserWithDataBannedError);
+  });
+
+  it('should not be able to register a user with a banned phone', async () => {
+    const ban = makeBan({ type: 'PHONE' });
+
+    inMemoryBansRepository.items.push(ban);
+
+    const result = await sut.execute(
+      makeUser({
+        phone: ban.props.value,
+      }).props,
+    );
+
+    expect(result.isLeft()).toBe(true);
+    expect(result.value).toBeInstanceOf(UserWithDataBannedError);
+  });
 });
