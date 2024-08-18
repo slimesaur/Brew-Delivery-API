@@ -9,6 +9,7 @@ import {
   BansRepository,
   CategoriesRepository,
   CompaniesRepository,
+  AttachmentsRepository,
 } from '@/domain/application/repositories';
 
 import { PrismaNotificationsRepository } from './prisma/repositories/prisma-notifications-repository';
@@ -17,6 +18,7 @@ import { PrismaBannersRepository } from './prisma/repositories/prisma-banners-re
 import { PrismaCategoriesRepository } from './prisma/repositories/prisma-categories-repository';
 import { PrismaCompaniesRepository } from './prisma/repositories/prisma-companies-repository';
 import { PrismaBansRepository } from './prisma/repositories/prisma-bans-repository';
+import { PrismaAttachmentsRepository } from './prisma/repositories/prisma-attachments-repository';
 
 const providers: ClassProvider[] = [
   { provide: UsersRepository, useClass: PrismaUsersRepository },
@@ -28,6 +30,7 @@ const providers: ClassProvider[] = [
   { provide: BansRepository, useClass: PrismaBansRepository },
   { provide: CategoriesRepository, useClass: PrismaCategoriesRepository },
   { provide: CompaniesRepository, useClass: PrismaCompaniesRepository },
+  { provide: AttachmentsRepository, useClass: PrismaAttachmentsRepository },
 ];
 
 @Module({

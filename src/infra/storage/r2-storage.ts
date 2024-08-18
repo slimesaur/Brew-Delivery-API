@@ -8,16 +8,35 @@ import { randomUUID } from 'node:crypto';
 @Injectable()
 export class R2Storage implements Uploader {
   private client: S3Client;
+  private bucketName: string;
 
   constructor(private envService: EnvService) {
     const accountId = envService.get('CLOUDFLARE_ACCOUNT_ID');
+    const accessKeyId = envService.get('AWS_ACCESS_KEY_ID');
+    const secretAccessKey = envService.get('AWS_SECRET_ACCESS_KEY');
+    const bucketName = envService.get('AWS_BUCKET_NAME');
+
+    if (!accountId) {
+      throw new Error('CLOUDFLARE_ACCOUNT_ID is required');
+    }
+    if (!accessKeyId) {
+      throw new Error('AWS_ACCESS_KEY_ID is required');
+    }
+    if (!secretAccessKey) {
+      throw new Error('AWS_SECRET_ACCESS_KEY is required');
+    }
+    if (!bucketName) {
+      throw new Error('AWS_BUCKET_NAME is required');
+    }
+
+    this.bucketName = bucketName;
 
     this.client = new S3Client({
       endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
       region: 'auto',
       credentials: {
-        accessKeyId: envService.get('AWS_ACCESS_KEY_ID'),
-        secretAccessKey: envService.get('AWS_SECRET_ACCESS_KEY'),
+        accessKeyId,
+        secretAccessKey,
       },
     });
   }
@@ -32,7 +51,7 @@ export class R2Storage implements Uploader {
 
     await this.client.send(
       new PutObjectCommand({
-        Bucket: this.envService.get('AWS_BUCKET_NAME'),
+        Bucket: this.bucketName,
         Key: uniqueFileName,
         ContentType: fileType,
         Body: body,

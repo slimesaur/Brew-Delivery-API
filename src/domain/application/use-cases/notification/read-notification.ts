@@ -30,7 +30,7 @@ export class ReadNotificationUseCase {
       await this.notificationsRepository.findById(notificationId);
 
     if (!notification) {
-      return left(new ResourceNotFoundError());
+      return left(new ResourceNotFoundError('id', notificationId));
     }
 
     if (recipientId !== notification.get('recipientId').toString()) {

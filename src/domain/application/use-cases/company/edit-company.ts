@@ -56,7 +56,7 @@ export class EditCompanyUseCase {
     const company = await this.companiesRepository.findById(companyId);
 
     if (!company) {
-      return left(new ResourceNotFoundError());
+      return left(new ResourceNotFoundError('id', companyId));
     }
 
     const emailParsed = Email.create(email || company.get('email'));

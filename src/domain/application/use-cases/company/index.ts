@@ -1,5 +1,5 @@
-export * from './register-company';
-export * from './fetch-nearby-companies';
-export * from './edit-company';
-export * from './get-companies';
-export * from './toggle-company';
+export { RegisterCompanyUseCase } from './register-company';
+export { FetchNearbyCompaniesUseCase } from './fetch-nearby-companies';
+export { EditCompanyUseCase } from './edit-company';
+export { GetCompaniesUseCase } from './get-companies';
+export { ToggleCompanyUseCase } from './toggle-company';

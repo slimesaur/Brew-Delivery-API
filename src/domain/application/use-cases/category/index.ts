@@ -1,4 +1,4 @@
-export * from './register-category';
-export * from './edit-category';
-export * from './get-categories';
-export * from './toggle-category';
+export { RegisterCategoryUseCase } from './register-category';
+export { EditCategoryUseCase } from './edit-category';
+export { GetCategoriesUseCase } from './get-categories';
+export { ToggleCategoryUseCase } from './toggle-category';

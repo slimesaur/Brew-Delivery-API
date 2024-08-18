@@ -1,2 +1,2 @@
-export * from './read-notification';
+export { ReadNotificationUseCase } from './read-notification';
 export { SendNotificationUseCase } from './send-notification';

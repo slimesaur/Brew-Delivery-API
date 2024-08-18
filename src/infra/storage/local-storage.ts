@@ -1,0 +1,42 @@
+import { UploadParams, Uploader } from '@/domain/application/storage/uploader';
+
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import fs from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+
+import { EnvService } from '../env/env.service';
+
+@Injectable()
+export class LocalStorage implements Uploader {
+  private tmpDir: string;
+
+  constructor(private envService: EnvService) {
+    let tmp = this.envService.get('STORAGE_LOCAL_PATH');
+
+    if (tmp) {
+      tmp = resolve(tmp);
+    } else {
+      tmp = resolve(__dirname, '..', '..', '..', 'tmp');
+    }
+
+    this.tmpDir = tmp;
+  }
+
+  async upload({
+    fileName,
+    fileType,
+    body,
+  }: UploadParams): Promise<{ url: string }> {
+    const uploadId = randomUUID();
+    const uniqueFileName = `${uploadId}-${fileName}`;
+
+    const filePath = join(this.tmpDir, uniqueFileName);
+
+    await fs.writeFile(filePath, body);
+
+    return {
+      url: uniqueFileName,
+    };
+  }
+}

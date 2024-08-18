@@ -1,14 +1,16 @@
 import { Uploader } from '@/domain/application/storage/uploader';
 import { Module } from '@nestjs/common';
-import { R2Storage } from './r2-storage';
 import { EnvModule } from '../env/env.module';
+
+import { R2Storage } from './r2-storage';
+import { LocalStorage } from './local-storage';
 
 @Module({
   imports: [EnvModule],
   providers: [
     {
       provide: Uploader,
-      useClass: R2Storage,
+      useClass: LocalStorage,
     },
   ],
   exports: [Uploader],

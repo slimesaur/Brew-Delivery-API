@@ -1,4 +1,4 @@
-export * from './register-banner';
-export * from './edit-banner';
-export * from './get-banners';
-export * from './toggle-banner';
+export { RegisterBannerUseCase } from './register-banner';
+export { EditBannerUseCase } from './edit-banner';
+export { GetBannersUseCase } from './get-banners';
+export { ToggleBannerUseCase } from './toggle-banner';

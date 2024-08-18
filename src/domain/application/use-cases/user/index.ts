@@ -1,1 +1,1 @@
-export * from './register-user';
+export { RegisterUserUseCase } from './register-user';

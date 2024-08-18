@@ -28,7 +28,7 @@ export class ToggleCategoryUseCase {
     const category = await this.categoriesRepository.findById(categoryId);
 
     if (!category) {
-      return left(new ResourceNotFoundError());
+      return left(new ResourceNotFoundError('id', categoryId));
     }
 
     category.toggle();

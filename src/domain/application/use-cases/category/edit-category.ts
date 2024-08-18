@@ -41,7 +41,7 @@ export class EditCategoryUseCase {
     const category = await this.categoriesRepository.findById(categoryId);
 
     if (!category) {
-      return left(new ResourceNotFoundError());
+      return left(new ResourceNotFoundError('id', categoryId));
     }
 
     category.update({

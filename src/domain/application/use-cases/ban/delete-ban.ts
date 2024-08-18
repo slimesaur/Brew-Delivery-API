@@ -28,7 +28,7 @@ export class DeleteBanUseCase {
     const ban = await this.bansRepository.findById(banId);
 
     if (!ban) {
-      return left(new ResourceNotFoundError());
+      return left(new ResourceNotFoundError('id', banId));
     }
 
     await this.bansRepository.delete(ban);

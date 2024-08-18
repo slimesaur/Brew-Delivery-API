@@ -49,3 +49,6 @@ data
 !.yarn/sdks
 !.yarn/versions
 scaffold.sh
+
+tmp/*
+!tmp/.gitkeep

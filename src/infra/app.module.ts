@@ -1,12 +1,12 @@
-import { Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
+import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 
-import { envSchema } from "./env/env";
-import { AuthModule } from "./auth/auth.module";
-import { HttpModule } from "./http/http.module";
-import { EnvModule } from "./env/env.module";
-import { EventsModule } from "./events/events.module";
-import { LoggerModule } from "./logger/logger.module";
+import { envSchema } from './env/env';
+import { AuthModule } from './auth/auth.module';
+import { HttpModule } from './http/http.module';
+import { EnvModule } from './env/env.module';
+import { EventsModule } from './events/events.module';
+import { LoggerModule } from './logger/logger.module';
 
 @Module({
   imports: [

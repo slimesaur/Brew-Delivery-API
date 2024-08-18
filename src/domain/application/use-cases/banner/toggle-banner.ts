@@ -28,7 +28,7 @@ export class ToggleBannerUseCase {
     const banner = await this.bannersRepository.findById(bannerId);
 
     if (!banner) {
-      return left(new ResourceNotFoundError());
+      return left(new ResourceNotFoundError('id', bannerId));
     }
 
     banner.toggle();

@@ -5,7 +5,6 @@ import request from 'supertest';
 import { AppModule } from '@/infra/app.module';
 import { DatabaseModule } from '@/infra/database/database.module';
 import { AppErrorFilter } from '@/infra/errors/app-error-filter';
-import { CryptographyModule } from '@/infra/cryptography/cryptography.module';
 import { Encrypter } from '@/domain/application/cryptography';
 
 import { UserFactory } from 'test/factories/make-user';

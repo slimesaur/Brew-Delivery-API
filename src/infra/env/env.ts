@@ -23,10 +23,12 @@ export const envSchema = z.object({
   JWT_REFRESH_EXPIRES_IN_HOURS: z.coerce.number().optional().default(336),
 
   // storage
-  CLOUDFLARE_ACCOUNT_ID: z.string(),
-  AWS_BUCKET_NAME: z.string(),
-  AWS_ACCESS_KEY_ID: z.string(),
-  AWS_SECRET_ACCESS_KEY: z.string(),
+  STORAGE_PROVIDER: z.string().optional().default('local'),
+  STORAGE_LOCAL_PATH: z.string().optional(),
+  CLOUDFLARE_ACCOUNT_ID: z.string().optional(),
+  AWS_BUCKET_NAME: z.string().optional(),
+  AWS_ACCESS_KEY_ID: z.string().optional(),
+  AWS_SECRET_ACCESS_KEY: z.string().optional(),
 
   // redis
   REDIS_HOST: z.string().optional().default('127.0.0.1'),

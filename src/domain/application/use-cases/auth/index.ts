@@ -1,4 +1,4 @@
-export * from './authenticate-user-by-password';
-export * from './authenticate-request-code';
-export * from './authenticate-user-by-code';
-export * from './authenticate-refresh-token';
+export { AuthenticateUserByPasswordUseCase } from './authenticate-user-by-password';
+export { AuthenticateRequestCodeUseCase } from './authenticate-request-code';
+export { AuthenticateByCodeCodeUseCase } from './authenticate-user-by-code';
+export { AuthenticateRefreshTokenUseCase } from './authenticate-refresh-token';
