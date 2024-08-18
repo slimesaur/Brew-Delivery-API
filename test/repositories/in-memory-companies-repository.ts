@@ -6,7 +6,7 @@ import {
   PaginationCompanyParams,
 } from '@/domain/application/repositories/';
 import { Company } from '@/domain/enterprise/entities';
-import { getDistanceBetweenCoordinates } from 'test/utils/get-distance-between-coordinates';
+import { getDistanceBetweenCoordinates } from '@/utils/get-distance-between-coordinates';
 
 export class InMemoryCompaniesRepository implements CompaniesRepository {
   public items: Company[] = [];
