@@ -21,11 +21,12 @@ import { AuthService } from './auth.service';
       inject: [EnvService],
       global: true,
       useFactory(env: EnvService) {
-        const privateKey = env.get('JWT_PRIVATE_KEY');
-        const publicKey = env.get('JWT_PUBLIC_KEY');
+        const privateKey = env.get('JWT_ACCESS_PRIVATE_KEY');
+        const publicKey = env.get('JWT_ACCESS_PUBLIC_KEY');
+        const expiresIn = env.get('JWT_ACCESS_EXPIRES_IN_HOURS');
 
         return {
-          signOptions: { algorithm: 'RS256' },
+          signOptions: { algorithm: 'RS256', expiresIn: `${expiresIn}h` },
           privateKey: Buffer.from(privateKey, 'base64'),
           publicKey: Buffer.from(publicKey, 'base64'),
         };

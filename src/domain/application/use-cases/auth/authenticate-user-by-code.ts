@@ -16,6 +16,7 @@ type AuthenticateByCodeCodeUseCaseResponse = Either<
   WrongCredentialsError,
   {
     accessToken: string;
+    refreshToken: string;
   }
 >;
 
@@ -37,20 +38,28 @@ export class AuthenticateByCodeCodeUseCase {
       return left(new WrongCredentialsError());
     }
 
+    if (user.isInactive) {
+      return left(new WrongCredentialsError());
+    }
+
     const codeSent = await this.authenticator.validateCode(user, code);
 
     if (!codeSent) {
       return left(new WrongCredentialsError());
     }
 
-    const accessToken = await this.encrypter.encrypt({
+    const payload = {
       sub: user.id.toString(),
       roles: user.roles,
-      company_id: user.get('companyId')?.toString(),
-    });
+      company_id: user.get('companyId')?.toString,
+    };
+
+    const accessToken = await this.encrypter.encrypt(payload, 'access');
+    const refreshToken = await this.encrypter.encrypt(payload, 'refresh');
 
     return right({
       accessToken,
+      refreshToken,
     });
   }
 }

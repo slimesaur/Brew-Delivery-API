@@ -14,6 +14,7 @@ export interface UserProps {
   companyId?: UniqueEntityID | null;
   isAdmin?: boolean | null;
   isEmployee?: boolean | null;
+  isBlocked?: boolean | null;
 }
 
 export class User extends Entity<UserProps> {
@@ -22,6 +23,10 @@ export class User extends Entity<UserProps> {
     ADMIN: 'admin',
     EMPLOYEE: 'employee',
   };
+
+  get isInactive() {
+    return Boolean(!!this.props.deletedAt || this.props.isBlocked);
+  }
 
   get roles() {
     let roles = [User.ROLES.USER];

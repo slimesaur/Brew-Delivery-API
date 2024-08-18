@@ -15,6 +15,7 @@ model User {
   document String
   password String
 
+  is_blocked  Boolean? @default(false)
   is_admin    Boolean? @default(false)
   is_employee Boolean? @default(false)
   company_id  String?  @map("company_id")

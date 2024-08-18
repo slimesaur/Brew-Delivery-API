@@ -1,13 +1,5 @@
 import { Module } from '@nestjs/common';
 
-import {
-  RegisterUserUseCase,
-  AuthenticateUserByPasswordUseCase,
-  AuthenticateByCodeCodeUseCase,
-  AuthenticateRequestCodeUseCase,
-} from '@/domain/application/use-cases';
-import { ReadNotificationUseCase } from '@/domain/application/use-cases';
-
 import { DatabaseModule } from '../database/database.module';
 import { CryptographyModule } from '../cryptography/cryptography.module';
 import { StorageModule } from '../storage/storage.module';
@@ -15,6 +7,7 @@ import { ValidatorModule } from '../validator/validator.module';
 import { AuthModule } from '../auth/auth.module';
 
 import * as Controllers from './controllers';
+import * as UseCases from '@/domain/application/use-cases';
 
 @Module({
   imports: [
@@ -25,12 +18,6 @@ import * as Controllers from './controllers';
     AuthModule,
   ],
   controllers: [...Object.values(Controllers)],
-  providers: [
-    RegisterUserUseCase,
-    AuthenticateUserByPasswordUseCase,
-    ReadNotificationUseCase,
-    AuthenticateByCodeCodeUseCase,
-    AuthenticateRequestCodeUseCase,
-  ],
+  providers: [...Object.values(UseCases)],
 })
 export class HttpModule {}

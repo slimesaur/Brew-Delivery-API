@@ -7,7 +7,11 @@ import { HashGenerator } from '@/domain/application/cryptography/hash-generator'
 import { JwtEncrypter } from './jwt-encrypter';
 import { BcryptHasher } from './bcrypt-hasher';
 
+import { CacheModule } from '../cache/cache.module';
+import { EnvModule } from '../env/env.module';
+
 @Module({
+  imports: [CacheModule, EnvModule],
   providers: [
     { provide: Encrypter, useClass: JwtEncrypter },
     { provide: HashComparer, useClass: BcryptHasher },

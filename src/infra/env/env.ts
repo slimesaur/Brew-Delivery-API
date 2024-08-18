@@ -5,6 +5,7 @@ export const envSchema = z.object({
   PORT: z.coerce.number().optional().default(3333),
   APP_NAME: z.string().optional().default('brew'),
   APP_VERSION: z.string().optional().default('0.0.1'),
+
   // database
   DATABASE_URL: z.string(),
   DATABASE_HOST: z.string().optional(),
@@ -12,18 +13,26 @@ export const envSchema = z.object({
   DATABASE_USER: z.string().optional(),
   DATABASE_PASS: z.string().optional(),
   DATABASE_NAME: z.string().optional(),
+
   // auth
-  JWT_PRIVATE_KEY: z.string(),
-  JWT_PUBLIC_KEY: z.string(),
+  JWT_ACCESS_PRIVATE_KEY: z.string(),
+  JWT_ACCESS_PUBLIC_KEY: z.string(),
+  JWT_ACCESS_EXPIRES_IN_HOURS: z.coerce.number().optional().default(1),
+  JWT_REFRESH_PRIVATE_KEY: z.string(),
+  JWT_REFRESH_PUBLIC_KEY: z.string(),
+  JWT_REFRESH_EXPIRES_IN_HOURS: z.coerce.number().optional().default(336),
+
   // storage
   CLOUDFLARE_ACCOUNT_ID: z.string(),
   AWS_BUCKET_NAME: z.string(),
   AWS_ACCESS_KEY_ID: z.string(),
   AWS_SECRET_ACCESS_KEY: z.string(),
+
   // redis
   REDIS_HOST: z.string().optional().default('127.0.0.1'),
   REDIS_PORT: z.coerce.number().optional().default(6379),
   REDIS_DB: z.coerce.number().optional().default(0),
+
   // mail
   MAIL_HOST: z.string(),
   MAIL_PORT: z.coerce.number(),

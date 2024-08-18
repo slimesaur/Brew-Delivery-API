@@ -1,10 +1,13 @@
-import { AppModule } from '@/infra/app.module';
-import { DatabaseModule } from '@/infra/database/database.module';
-import { PrismaService } from '@/infra/database/prisma/prisma.service';
 import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+
+import { AppModule } from '@/infra/app.module';
+import { DatabaseModule } from '@/infra/database/database.module';
+import { PrismaService } from '@/infra/database/prisma/prisma.service';
+import { AppErrorFilter } from '@/infra/errors/app-error-filter';
+
 import { NotificationFactory } from 'test/factories/make-notification';
 import { UserFactory } from 'test/factories/make-user';
 
@@ -22,6 +25,9 @@ describe('Read notification (E2E)', () => {
     }).compile();
 
     app = moduleRef.createNestApplication();
+
+    app.useGlobalFilters(new AppErrorFilter());
+
     prisma = moduleRef.get(PrismaService);
     userFactory = moduleRef.get(UserFactory);
     notificationFactory = moduleRef.get(NotificationFactory);

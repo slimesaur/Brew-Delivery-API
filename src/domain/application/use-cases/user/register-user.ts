@@ -16,6 +16,7 @@ import {
   AlreadyExistsError,
   EmailBadFormattedError,
   NotAllowedError,
+  ResourceNotFoundError,
   UserWithDataBannedError,
   UserWithDocumentInvalid,
   UserWithoutPermissionError,
@@ -38,7 +39,8 @@ type RegisterUserUseCaseResponse = Either<
   | UserWithDocumentInvalid
   | UserWithoutPermissionError
   | UserWithDataBannedError
-  | EmailBadFormattedError,
+  | EmailBadFormattedError
+  | ResourceNotFoundError,
   {
     user: User;
   }
@@ -68,7 +70,7 @@ export class RegisterUserUseCase {
       const user = await this.usersRepository.findById(createdBy);
 
       if (!user) {
-        return left(new UserWithoutPermissionError());
+        return left(new ResourceNotFoundError('created_by', createdBy));
       }
 
       if (!user.get('isAdmin')) {
@@ -82,7 +84,7 @@ export class RegisterUserUseCase {
       const company = await this.companiesRepository.findById(companyId);
 
       if (!company) {
-        return left(new UserWithoutPermissionError());
+        return left(new ResourceNotFoundError('company_id', companyId));
       }
     }
 

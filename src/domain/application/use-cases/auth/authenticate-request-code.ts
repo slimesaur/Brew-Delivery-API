@@ -33,6 +33,10 @@ export class AuthenticateRequestCodeUseCase {
       return left(new WrongCredentialsError());
     }
 
+    if (user.isInactive) {
+      return left(new WrongCredentialsError());
+    }
+
     const codeSent = await this.authenticator.createCode(user, mode);
 
     if (!codeSent) {

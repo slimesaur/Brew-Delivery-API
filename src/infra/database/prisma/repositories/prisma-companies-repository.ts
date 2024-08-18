@@ -1,13 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma.service';
+import { Company as PrismaCompany } from '@prisma/client';
+
 import {
   CompaniesRepository,
   FindManyNearbyParams,
   PaginationCompanyParams,
 } from '@/domain/application/repositories/companies-repository';
+
 import { Company } from '@/domain/enterprise/entities/company';
-import { PrismaCompanyMapper } from '../mappers/prisma-company-mapper';
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+
+import { PrismaCompanyMapper } from '../mappers/prisma-company-mapper';
+import { PrismaService } from '../prisma.service';
 
 @Injectable()
 export class PrismaCompaniesRepository implements CompaniesRepository {
@@ -33,26 +37,12 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
     return PrismaCompanyMapper.toDomain(company);
   }
   async findManyNearby(params: FindManyNearbyParams): Promise<Company[]> {
-    const radius = params.radius || 0.1;
+    const radius = params.radius || 10;
 
-    const companies = await this.prisma.company.findMany({
-      where: {
-        AND: [
-          {
-            latitude: {
-              gte: params.latitude - radius,
-              lte: params.latitude + radius,
-            },
-          },
-          {
-            longitude: {
-              gte: params.longitude - radius,
-              lte: params.longitude + radius,
-            },
-          },
-        ],
-      },
-    });
+    const companies = await this.prisma.$queryRaw<PrismaCompany[]>`
+      SELECT * from gyms
+      WHERE ( 6371 * acos( cos( radians(${params.latitude}) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians(${params.longitude}) ) + sin( radians(${params.latitude}) ) * sin( radians( latitude ) ) ) ) <= ${radius}
+    `;
 
     return companies.map(PrismaCompanyMapper.toDomain);
   }

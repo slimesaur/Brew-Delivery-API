@@ -39,10 +39,11 @@ export class AuthenticateCodeController {
       throw error;
     }
 
-    const { accessToken } = result.value;
+    const { accessToken, refreshToken } = result.value;
 
     return {
       access_token: accessToken,
+      refresh_token: refreshToken,
     };
   }
 }

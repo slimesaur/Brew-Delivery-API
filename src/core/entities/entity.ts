@@ -66,12 +66,19 @@ export abstract class Entity<
   }
 
   protected touch() {
-    if ('updatedAt' in this.props) {
+    const updatedAt = Object.getOwnPropertyDescriptor(
+      Object.getPrototypeOf(this),
+      'updatedAt',
+    );
+
+    if (updatedAt && typeof updatedAt.set === 'function') {
+      this['updatedAt'] = new Date();
+    } else {
       this.props['updatedAt'] = new Date();
     }
   }
 
-  public equals(entity: Entity<{}>) {
+  public equals(entity: Entity<Props, ReadableProps, UpdateableProps>) {
     if (entity === null || entity === undefined) {
       return false;
     }

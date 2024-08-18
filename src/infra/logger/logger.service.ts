@@ -1,6 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { Params } from 'nestjs-pino';
-import { Logger, PARAMS_PROVIDER_TOKEN, PinoLogger } from 'nestjs-pino';
+import { Logger, PARAMS_PROVIDER_TOKEN, PinoLogger, Params } from 'nestjs-pino';
 
 @Injectable()
 export class LoggerService extends Logger {

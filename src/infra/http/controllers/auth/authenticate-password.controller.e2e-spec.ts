@@ -1,9 +1,12 @@
-import { AppModule } from '@/infra/app.module';
-import { DatabaseModule } from '@/infra/database/database.module';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { hash } from 'bcryptjs';
 import request from 'supertest';
+
+import { AppModule } from '@/infra/app.module';
+import { DatabaseModule } from '@/infra/database/database.module';
+import { AppErrorFilter } from '@/infra/errors/app-error-filter';
+
 import { UserFactory } from 'test/factories/make-user';
 
 describe('Authenticate (E2E)', () => {
@@ -17,6 +20,8 @@ describe('Authenticate (E2E)', () => {
     }).compile();
 
     app = moduleRef.createNestApplication();
+
+    app.useGlobalFilters(new AppErrorFilter());
 
     userFactory = moduleRef.get(UserFactory);
 
@@ -39,6 +44,7 @@ describe('Authenticate (E2E)', () => {
     expect(response.statusCode).toBe(201);
     expect(response.body).toEqual({
       access_token: expect.any(String),
+      refresh_token: expect.any(String),
     });
   });
 
@@ -51,10 +57,7 @@ describe('Authenticate (E2E)', () => {
       });
 
     expect(response.statusCode).toBe(401);
-    expect(response.body).toEqual({
-      statusCode: 401,
-      error: 'Unauthorized',
-      message: 'Credentials are not valid.',
-    });
+    expect(response.body?.statusCode).toBe(401);
+    expect(response.body?.error?.name).toBe('WrongCredentialsError');
   });
 });

@@ -8,6 +8,9 @@ export default defineConfig({
     globals: true,
     root: './',
     setupFiles: ['./test/setup-e2e.ts'],
+    env: {
+      NODE_ENV: 'test',
+    },
   },
   plugins: [
     tsConfigPaths(),

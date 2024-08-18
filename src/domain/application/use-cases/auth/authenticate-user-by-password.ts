@@ -16,6 +16,7 @@ type AuthenticateUserByPasswordUseCaseResponse = Either<
   WrongCredentialsError,
   {
     accessToken: string;
+    refreshToken: string;
   }
 >;
 
@@ -37,6 +38,10 @@ export class AuthenticateUserByPasswordUseCase {
       return left(new WrongCredentialsError());
     }
 
+    if (user.isInactive) {
+      return left(new WrongCredentialsError());
+    }
+
     const isPasswordValid = await this.hashComparer.compare(
       password,
       user.get('password'),
@@ -46,13 +51,18 @@ export class AuthenticateUserByPasswordUseCase {
       return left(new WrongCredentialsError());
     }
 
-    const accessToken = await this.encrypter.encrypt({
+    const payload = {
       sub: user.id.toString(),
       roles: user.roles,
-    });
+      company_id: user.get('companyId')?.toString,
+    };
+
+    const accessToken = await this.encrypter.encrypt(payload, 'access');
+    const refreshToken = await this.encrypter.encrypt(payload, 'refresh');
 
     return right({
       accessToken,
+      refreshToken,
     });
   }
 }

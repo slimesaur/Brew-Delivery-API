@@ -3,6 +3,7 @@ import { FakeHasher } from 'test/cryptography/fake-hasher';
 import { FakeEncrypter } from 'test/cryptography/fake-encrypter';
 import { AuthenticateUserByPasswordUseCase } from './authenticate-user-by-password';
 import { makeUser } from 'test/factories/make-user';
+import { WrongCredentialsError } from '@/core/errors';
 
 let inMemoryUsersRepository: InMemoryUsersRepository;
 let fakeHasher: FakeHasher;
@@ -38,6 +39,50 @@ describe('Authenticate User by Password', () => {
     expect(result.isRight()).toBe(true);
     expect(result.value).toEqual({
       accessToken: expect.any(String),
+      refreshToken: expect.any(String),
     });
+  });
+
+  it('should not be able to authenticate a user with an invalid password', async () => {
+    const user = makeUser({
+      password: await fakeHasher.hash('123456'),
+    });
+
+    inMemoryUsersRepository.items.push(user);
+
+    const result = await sut.execute({
+      email: user.get('email'),
+      password: 'invalid-password',
+    });
+
+    expect(result.isLeft()).toBe(true);
+    expect(result.value).toBeInstanceOf(WrongCredentialsError);
+  });
+
+  it('should not be able to authenticate a non-existent user', async () => {
+    const result = await sut.execute({
+      email: 'invalid-email',
+      password: 'password',
+    });
+
+    expect(result.isLeft()).toBe(true);
+    expect(result.value).toBeInstanceOf(WrongCredentialsError);
+  });
+
+  it('should not be able to authenticate an inactive user', async () => {
+    const user = makeUser({
+      password: await fakeHasher.hash('123456'),
+      isBlocked: true,
+    });
+
+    inMemoryUsersRepository.items.push(user);
+
+    const result = await sut.execute({
+      email: user.get('email'),
+      password: '123456',
+    });
+
+    expect(result.isLeft()).toBe(true);
+    expect(result.value).toBeInstanceOf(WrongCredentialsError);
   });
 });

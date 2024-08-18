@@ -24,8 +24,8 @@ const createAccountBodySchema = z.object({
   password: z.string(),
   phone: z.string(),
   document: z.string(),
-  companyId: z.string().optional().nullable(),
-  isAdmin: z.boolean().optional(),
+  company_id: z.string().optional().nullable(),
+  is_admin: z.boolean().optional(),
 });
 
 const bodyValidationPipe = new ZodValidationPipe(createAccountBodySchema);
@@ -43,8 +43,8 @@ export class CreateAccountController {
     @Body(bodyValidationPipe) body: CreateAccountBodySchema,
     @CurrentUser() user: UserPayload | undefined,
   ) {
-    console.log('Request not found', user);
-    const { name, email, password, phone, document, companyId, isAdmin } = body;
+    const { name, email, password, phone, document, company_id, is_admin } =
+      body;
 
     const result = await this.registerUser.execute({
       name,
@@ -53,8 +53,8 @@ export class CreateAccountController {
       phone,
       document,
       createdBy: user?.sub,
-      companyId,
-      isAdmin,
+      companyId: company_id,
+      isAdmin: is_admin,
     });
 
     if (result.isLeft()) {

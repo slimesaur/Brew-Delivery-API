@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 import { Request } from 'express';
-import { ServerResponse } from 'http';
 import { LoggerModule as PinoLoggerModule } from 'nestjs-pino';
 
 import { LoggerService } from './logger.service';
@@ -63,12 +62,24 @@ const statusText: Record<string, string> = {
   '305': 'Use Proxy',
 };
 
+const level = () => {
+  if (process.env.NODE_ENV === 'test') {
+    return 'error';
+  }
+
+  if (process.env.NODE_ENV !== 'production') {
+    return 'debug';
+  }
+
+  return 'info';
+};
+
 @Module({
   imports: [
     PinoLoggerModule.forRoot({
       pinoHttp: {
         name: `${process.env.APP_NAME || 'backend'}-logger`,
-        level: process.env.NODE_ENV !== 'production' ? 'debug' : 'info',
+        level: level(),
         customLogLevel: (req, res, err) => {
           if (res.statusCode >= 400 && res.statusCode < 500) {
             return 'warn';

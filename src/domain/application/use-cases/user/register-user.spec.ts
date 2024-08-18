@@ -3,9 +3,10 @@ import { RegisterUserUseCase } from './register-user';
 import {
   AlreadyExistsError,
   EmailBadFormattedError,
-  NotAllowedError,
+  ResourceNotFoundError,
   UserWithDataBannedError,
   UserWithDocumentInvalid,
+  UserWithoutPermissionError,
 } from '@/core/errors';
 
 import { InMemoryCompaniesRepository } from 'test/repositories/in-memory-companies-repository';
@@ -240,7 +241,7 @@ describe('Register User', () => {
     });
 
     expect(result.isLeft()).toBe(true);
-    expect(result.value).toBeInstanceOf(NotAllowedError);
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError);
   });
 
   it('should not be able to register a employee user with an invalid admin', async () => {
@@ -260,7 +261,7 @@ describe('Register User', () => {
     });
 
     expect(result.isLeft()).toBe(true);
-    expect(result.value).toBeInstanceOf(NotAllowedError);
+    expect(result.value).toBeInstanceOf(UserWithoutPermissionError);
   });
 
   it('should not be able to register a employee user with an inexistent admin', async () => {
@@ -277,6 +278,6 @@ describe('Register User', () => {
     });
 
     expect(result.isLeft()).toBe(true);
-    expect(result.value).toBeInstanceOf(NotAllowedError);
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError);
   });
 });

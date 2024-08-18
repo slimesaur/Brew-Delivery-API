@@ -15,7 +15,7 @@ export type UserPayload = z.infer<typeof tokenPayloadSchema>;
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(config: EnvService) {
-    const publicKey = config.get('JWT_PUBLIC_KEY');
+    const publicKey = config.get('JWT_ACCESS_PUBLIC_KEY');
 
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),

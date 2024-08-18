@@ -1,12 +1,11 @@
 import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository';
 import { AuthenticateRequestCodeUseCase } from './authenticate-request-code';
 import { makeUser } from 'test/factories/make-user';
-import { Authenticator } from '../../auth';
 import { FakeAuthenticator } from 'test/auth/fake-authenticator';
 import { NotPossibleSendCodeError, WrongCredentialsError } from '@/core/errors';
 
 let inMemoryUsersRepository: InMemoryUsersRepository;
-let fakeAuthenticator: Authenticator;
+let fakeAuthenticator: FakeAuthenticator;
 
 let sut: AuthenticateRequestCodeUseCase;
 
@@ -57,5 +56,19 @@ describe('Authenticate Request Code', () => {
 
     expect(result.isLeft()).toBe(true);
     expect(result.value).toBeInstanceOf(NotPossibleSendCodeError);
+  });
+
+  it('should not be able to request a code with an inactive user', async () => {
+    const user = makeUser({ isBlocked: true });
+
+    inMemoryUsersRepository.items.push(user);
+
+    const result = await sut.execute({
+      email: user.get('email'),
+      mode: 'email',
+    });
+
+    expect(result.isLeft()).toBe(true);
+    expect(result.value).toBeInstanceOf(WrongCredentialsError);
   });
 });

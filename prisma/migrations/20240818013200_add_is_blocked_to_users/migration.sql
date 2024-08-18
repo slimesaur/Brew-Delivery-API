@@ -1,0 +1,5 @@
+-- AlterTable
+ALTER TABLE
+  "users"
+ADD
+  COLUMN "is_blocked" BOOLEAN DEFAULT false;

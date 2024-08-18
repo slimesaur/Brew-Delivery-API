@@ -19,7 +19,7 @@ export class Amount {
   ) {
     this.input = amount;
     this.amount = amount;
-    this.places = places ?? 2;
+    this.places = places;
     this.isInteger = isInteger;
 
     if (!isInteger) {
@@ -109,7 +109,7 @@ export class Amount {
       percent = this.percentage(value);
     } else {
       percent = new Amount(
-        typeof value === 'number' ? { amount: value } : value,
+        typeof value === 'number' ? { amount: value, places: 15 } : value,
       );
     }
 

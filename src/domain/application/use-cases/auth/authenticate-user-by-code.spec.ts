@@ -42,6 +42,7 @@ describe('Authenticate User by Code', () => {
     expect(result.isRight()).toBe(true);
     expect(result.value).toEqual({
       accessToken: expect.any(String),
+      refreshToken: expect.any(String),
     });
   });
 
@@ -79,6 +80,26 @@ describe('Authenticate User by Code', () => {
 
     inMemoryUsersRepository.items.push(user);
     fakeAuthenticator.codes.push({ user: anotherUser, code });
+
+    const result = await sut.execute({
+      email: user.get('email'),
+      code: code,
+    });
+
+    expect(result.isLeft()).toBe(true);
+    expect(result.value).toBeInstanceOf(WrongCredentialsError);
+  });
+
+  it('should not be able to authenticate a user with an inactive user', async () => {
+    const user = makeUser({ isBlocked: true });
+
+    inMemoryUsersRepository.items.push(user);
+
+    const code = Math.floor(Math.random() * 1000000)
+      .toString()
+      .padStart(6, '0');
+
+    fakeAuthenticator.codes.push({ user, code });
 
     const result = await sut.execute({
       email: user.get('email'),
