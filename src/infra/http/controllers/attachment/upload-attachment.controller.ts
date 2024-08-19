@@ -1,4 +1,5 @@
 import { UploadAndCreateAttachmentUseCase } from '@/domain/application/use-cases';
+import { Roles } from '@/infra/auth/roles';
 import {
   Controller,
   FileTypeValidator,
@@ -11,6 +12,7 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 
 @Controller('/attachments')
+@Roles(['admin'])
 export class UploadAttachmentController {
   constructor(
     private uploadAndCreateAttachment: UploadAndCreateAttachmentUseCase,
