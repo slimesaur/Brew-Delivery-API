@@ -1,1 +1,2 @@
-export { UploadAndCreateAttachmentUseCase } from './upload-and-create-attachment';
+export { UploadAttachmentUseCase } from './upload-attachment';
+export { DeleteAttachmentUseCase } from './delete-attachment';

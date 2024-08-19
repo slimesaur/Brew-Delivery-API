@@ -7,6 +7,10 @@ import { CategoriesRepository } from '../../repositories';
 
 import { ResourceNotFoundError } from '@/core/errors';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import {
+  DeleteAttachmentUseCase,
+  UploadAttachmentUseCase,
+} from '../attachment';
 
 interface EditCategoryUseCaseRequest {
   categoryId: string;
@@ -14,8 +18,18 @@ interface EditCategoryUseCaseRequest {
   description?: string;
   sequence?: number;
   parentId?: string;
-  imageId?: string;
-  selectedImageId?: string;
+  imageId?: null;
+  image?: {
+    fileName: string;
+    fileType: string;
+    file: Buffer;
+  };
+  selectedImageId?: null;
+  selectedImage?: {
+    fileName: string;
+    fileType: string;
+    file: Buffer;
+  };
 }
 
 type EditCategoryUseCaseResponse = Either<
@@ -27,13 +41,19 @@ type EditCategoryUseCaseResponse = Either<
 
 @Injectable()
 export class EditCategoryUseCase {
-  constructor(private categoriesRepository: CategoriesRepository) {}
+  constructor(
+    private categoriesRepository: CategoriesRepository,
+    private uploadAttachment: UploadAttachmentUseCase,
+    private deleteAttachment: DeleteAttachmentUseCase,
+  ) {}
 
   async execute({
     categoryId,
     name,
     imageId,
+    image,
     selectedImageId,
+    selectedImage,
     description,
     parentId,
     sequence,
@@ -44,14 +64,66 @@ export class EditCategoryUseCase {
       return left(new ResourceNotFoundError('id', categoryId));
     }
 
+    if (image) {
+      const attachment = await this.uploadAttachment.execute({
+        attachmentId: category.get('imageId')?.toString(),
+        fileName: image.fileName,
+        fileType: image.fileType,
+        body: image.file,
+      });
+
+      if (attachment.isLeft()) {
+        return left(attachment.value);
+      }
+
+      category.update({
+        imageId: attachment.value.attachment.id,
+      });
+    } else if (typeof imageId !== 'undefined') {
+      const currentImage = category.get('imageId');
+
+      if (currentImage) {
+        await this.deleteAttachment.execute({
+          attachmentId: currentImage.toString(),
+        });
+      }
+      category.update({
+        imageId: null,
+      });
+    }
+
+    if (selectedImage) {
+      const attachment = await this.uploadAttachment.execute({
+        attachmentId: category.get('selectedImageId')?.toString(),
+        fileName: selectedImage.fileName,
+        fileType: selectedImage.fileType,
+        body: selectedImage.file,
+      });
+
+      if (attachment.isLeft()) {
+        return left(attachment.value);
+      }
+
+      category.update({
+        selectedImageId: attachment.value.attachment.id,
+      });
+    } else if (typeof selectedImageId !== 'undefined') {
+      const currentselectedImage = category.get('selectedImageId');
+
+      if (currentselectedImage) {
+        await this.deleteAttachment.execute({
+          attachmentId: currentselectedImage.toString(),
+        });
+      }
+      category.update({
+        selectedImageId: null,
+      });
+    }
+
     category.update({
       name,
       description,
       sequence,
-      imageId: imageId ? new UniqueEntityID(imageId) : category.get('imageId'),
-      selectedImageId: selectedImageId
-        ? new UniqueEntityID(selectedImageId)
-        : category.get('selectedImageId'),
       parentId: parentId
         ? new UniqueEntityID(parentId)
         : category.get('parentId'),

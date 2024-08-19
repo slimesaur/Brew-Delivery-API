@@ -1,6 +1,10 @@
 import { UploadParams, Uploader } from '@/domain/application/storage/uploader';
 
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  PutObjectCommand,
+  DeleteObjectCommand,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { Injectable } from '@nestjs/common';
 import { EnvService } from '../env/env.service';
 import { randomUUID } from 'node:crypto';
@@ -61,5 +65,14 @@ export class R2Storage implements Uploader {
     return {
       url: uniqueFileName,
     };
+  }
+
+  async delete(url: string): Promise<void> {
+    await this.client.send(
+      new DeleteObjectCommand({
+        Bucket: this.bucketName,
+        Key: url,
+      }),
+    );
   }
 }

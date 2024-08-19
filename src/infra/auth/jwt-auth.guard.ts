@@ -31,6 +31,8 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       [context.getHandler(), context.getClass()],
     );
 
+    await super.canActivate(context);
+
     if (requiredRoles) {
       const { user } = context.switchToHttp().getRequest();
 
@@ -39,6 +41,6 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       }
     }
 
-    return super.canActivate(context) as Promise<boolean>;
+    return true;
   }
 }

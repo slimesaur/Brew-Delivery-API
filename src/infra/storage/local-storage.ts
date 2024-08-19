@@ -39,4 +39,16 @@ export class LocalStorage implements Uploader {
       url: uniqueFileName,
     };
   }
+
+  async delete(url: string): Promise<void> {
+    const filePath = join(this.tmpDir, url);
+
+    try {
+      await fs.access(filePath);
+    } catch (error) {
+      return;
+    }
+
+    await fs.unlink(filePath);
+  }
 }

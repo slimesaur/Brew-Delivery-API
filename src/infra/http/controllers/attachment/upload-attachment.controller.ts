@@ -1,9 +1,10 @@
-import { UploadAndCreateAttachmentUseCase } from '@/domain/application/use-cases';
+import { UploadAttachmentUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
 import {
   Controller,
   FileTypeValidator,
   MaxFileSizeValidator,
+  Param,
   ParseFilePipe,
   Post,
   UploadedFile,
@@ -11,12 +12,10 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 
-@Controller('/attachments')
+@Controller('/attachments/:attachmentId')
 @Roles(['admin'])
 export class UploadAttachmentController {
-  constructor(
-    private uploadAndCreateAttachment: UploadAndCreateAttachmentUseCase,
-  ) {}
+  constructor(private uploadAttachmentUseCase: UploadAttachmentUseCase) {}
 
   @Post()
   @UseInterceptors(FileInterceptor('file'))
@@ -34,11 +33,14 @@ export class UploadAttachmentController {
       }),
     )
     file: Express.Multer.File,
+    @Param('attachmentId') attachmentId: string,
   ) {
-    const result = await this.uploadAndCreateAttachment.execute({
+    const result = await this.uploadAttachmentUseCase.execute({
+      attachmentId,
       fileName: file.originalname,
       fileType: file.mimetype,
       body: file.buffer,
+      createNotExists: false,
     });
 
     if (result.isLeft()) {

@@ -7,14 +7,21 @@ import { BannersRepository } from '../../repositories';
 
 import { ResourceNotFoundError } from '@/core/errors';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import {
+  UploadAttachmentUseCase,
+  DeleteAttachmentUseCase,
+} from '../attachment';
 
 interface EditBannerUseCaseRequest {
   bannerId: string;
   name?: string;
   sequence?: number;
-  attachmentId?: string | null;
   categoryId?: string | null;
   subCategoryId?: string | null;
+  attachmentId?: null;
+  fileName?: string;
+  fileType?: string;
+  file?: Buffer;
 }
 
 type EditBannerUseCaseResponse = Either<
@@ -26,15 +33,20 @@ type EditBannerUseCaseResponse = Either<
 
 @Injectable()
 export class EditBannerUseCase {
-  constructor(private bannersRepository: BannersRepository) {}
+  constructor(
+    private bannersRepository: BannersRepository,
+    private uploadAttachment: UploadAttachmentUseCase,
+    private deleteAttachment: DeleteAttachmentUseCase,
+  ) {}
 
   async execute({
     bannerId,
     name,
-    attachmentId,
     categoryId,
     subCategoryId,
     sequence,
+    attachmentId,
+    ...file
   }: EditBannerUseCaseRequest): Promise<EditBannerUseCaseResponse> {
     const banner = await this.bannersRepository.findById(bannerId);
 
@@ -42,13 +54,38 @@ export class EditBannerUseCase {
       return left(new ResourceNotFoundError('id', bannerId));
     }
 
+    if (file.file && file.fileName && file.fileType) {
+      const attachment = await this.uploadAttachment.execute({
+        attachmentId: banner.get('attachmentId')?.toString(),
+        fileName: file.fileName,
+        fileType: file.fileType,
+        body: file.file,
+      });
+
+      if (attachment.isLeft()) {
+        return left(attachment.value);
+      }
+
+      banner.update({
+        attachmentId: attachment.value.attachment.id,
+      });
+    } else if (typeof attachmentId !== 'undefined') {
+      const attachment = banner.get('attachmentId');
+
+      if (attachment) {
+        await this.deleteAttachment.execute({
+          attachmentId: attachment.toString(),
+        });
+
+        banner.update({
+          attachmentId: null,
+        });
+      }
+    }
+
     banner.update({
       name,
       sequence,
-      attachmentId:
-        typeof attachmentId === 'string'
-          ? new UniqueEntityID(attachmentId)
-          : attachmentId,
       categoryId:
         typeof categoryId === 'string'
           ? new UniqueEntityID(categoryId)
