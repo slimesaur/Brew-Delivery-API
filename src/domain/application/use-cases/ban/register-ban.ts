@@ -34,6 +34,14 @@ export class RegisterBanUseCase {
       createdBy: new UniqueEntityID(createdBy),
     });
 
+    const existingBan = await this.bansRepository.findByValue(value);
+
+    if (existingBan) {
+      return right({
+        ban: existingBan,
+      });
+    }
+
     await this.bansRepository.create(ban);
 
     return right({

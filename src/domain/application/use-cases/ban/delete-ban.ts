@@ -8,7 +8,8 @@ import { BansRepository } from '../../repositories';
 import { ResourceNotFoundError } from '@/core/errors';
 
 interface DeleteBanUseCaseRequest {
-  banId: string;
+  banId?: string;
+  banValue?: string;
 }
 
 type DeleteBanUseCaseResponse = Either<
@@ -24,11 +25,24 @@ export class DeleteBanUseCase {
 
   async execute({
     banId,
+    banValue,
   }: DeleteBanUseCaseRequest): Promise<DeleteBanUseCaseResponse> {
-    const ban = await this.bansRepository.findById(banId);
+    let ban: Ban | null = null;
+
+    if (banId) {
+      ban = await this.bansRepository.findById(banId);
+    } else if (banValue) {
+      ban = await this.bansRepository.findByValue(banValue);
+    }
 
     if (!ban) {
-      return left(new ResourceNotFoundError('id', banId));
+      if (banId) {
+        return left(new ResourceNotFoundError('id', banId));
+      } else if (banValue) {
+        return left(new ResourceNotFoundError('value', banValue));
+      }
+
+      return left(new ResourceNotFoundError('', ''));
     }
 
     await this.bansRepository.delete(ban);

@@ -2,12 +2,19 @@ import { Injectable } from '@nestjs/common';
 
 import { Authenticator } from '@/domain/application/auth';
 import { User } from '@/domain/enterprise/entities/user';
+import { AuthenticationCodeMailer } from '@/domain/application/mail';
+import { AuthenticationCodeSms } from '@/domain/application/sms';
+
 import { CacheRepository } from '@/infra/cache/cache-repository';
 
 @Injectable()
 export class AuthService extends Authenticator {
   private static CACHE_KEY = '__auth';
-  constructor(private cache: CacheRepository) {
+  constructor(
+    private cache: CacheRepository,
+    private mail: AuthenticationCodeMailer,
+    private sms: AuthenticationCodeSms,
+  ) {
     super();
   }
 
@@ -22,7 +29,7 @@ export class AuthService extends Authenticator {
 
     await this.cache.set(key, code, 60 * 3);
 
-    await this.sendCode();
+    await this.sendCode(user, code, mode);
 
     return true;
   }
@@ -49,7 +56,19 @@ export class AuthService extends Authenticator {
       .padStart(6, '0');
   }
 
-  private async sendCode() {
-    // TODO
+  private async sendCode(user: User, code: string, mode: 'email' | 'sms') {
+    if (mode === 'email') {
+      await this.mail.send({
+        code,
+        name: user.get('name'),
+        to: user.get('email'),
+      });
+    } else {
+      await this.sms.send({
+        code,
+        name: user.get('name'),
+        to: user.get('phone'),
+      });
+    }
   }
 }

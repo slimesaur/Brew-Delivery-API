@@ -1,14 +1,12 @@
 import { Injectable } from '@nestjs/common';
-import { MailService } from '../../mail.service';
+import { MailService } from '../mail.service';
 import {
   AuthenticationCodeMailer,
   AuthenticationCodeMailerProps,
 } from '@/domain/application/mail/authentication-code-mailer';
 
 @Injectable()
-export class NodemailerAuthenticationCodeMailer
-  implements AuthenticationCodeMailer
-{
+export class MailerAuthenticationCode implements AuthenticationCodeMailer {
   constructor(private mail: MailService) {}
 
   async send({
@@ -19,10 +17,11 @@ export class NodemailerAuthenticationCodeMailer
     return this.mail.send({
       to: to,
       subject: 'Código de validação',
-      template: __dirname + '/template.hbs',
+      template: 'authentication-code-mailer.hbs',
       context: {
         code,
         name,
+        email: to,
       },
     });
   }

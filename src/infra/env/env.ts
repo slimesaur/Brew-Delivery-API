@@ -44,6 +44,11 @@ export const envSchema = z.object({
   MAIL_TLS: z.coerce.boolean().optional().default(true),
   MAIL_SECURE: z.coerce.boolean().optional().default(false),
   MAIL_PREVIEW: z.coerce.boolean().optional().default(false),
+
+  // sms
+  CLICKSEND_USERNAME: z.string(),
+  CLICKSEND_KEY: z.string(),
+  CLICKSEND_HOST: z.string(),
 });
 
 export type Env = z.infer<typeof envSchema>;

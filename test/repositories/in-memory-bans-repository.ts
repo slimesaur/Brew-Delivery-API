@@ -31,15 +31,17 @@ export class InMemoryBansRepository implements BansRepository {
   }
 
   async delete(ban: Ban): Promise<void> {
-    this.items = this.items.map((item) =>
-      item.id.equals(ban.id) ? ban : item,
-    );
+    this.items = this.items.filter((item) => !item.id.equals(ban.id));
   }
 
   async findById(id: string): Promise<Ban | null> {
     return (
       this.items.find((item) => item.id.equals(new UniqueEntityID(id))) || null
     );
+  }
+
+  async findByValue(value: string): Promise<Ban | null> {
+    return this.items.find((item) => item.props.value === value) || null;
   }
 
   async save(ban: Ban): Promise<void> {

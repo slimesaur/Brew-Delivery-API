@@ -15,9 +15,9 @@ export function makeBan(override: Partial<BanProps> = {}, id?: UniqueEntityID) {
 
   if (!value) {
     if (valueType === 'EMAIL') {
-      value = faker.internet.email();
+      value = faker.internet.email().toLocaleLowerCase();
     } else if (valueType === 'PHONE') {
-      value = faker.phone.number();
+      value = faker.helpers.fromRegExp('+[0-9]{11,13}');
     } else {
       value = cpf.generate();
     }

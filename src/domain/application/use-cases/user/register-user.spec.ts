@@ -3,6 +3,7 @@ import { RegisterUserUseCase } from './register-user';
 import {
   AlreadyExistsError,
   EmailBadFormattedError,
+  PhoneBadFormattedError,
   ResourceNotFoundError,
   UserWithDataBannedError,
   UserWithDocumentInvalid,
@@ -107,6 +108,22 @@ describe('Register User', () => {
 
     expect(result.isLeft()).toBe(true);
     expect(result.value).toBeInstanceOf(EmailBadFormattedError);
+  });
+
+  it('should not be able to register a user with an invalid phone', async () => {
+    const user = makeUser({
+      phone: 'invalid-phone',
+    });
+
+    const result = await sut.execute({
+      ...user.props,
+      createdBy: null,
+      companyId: null,
+      isAdmin: false,
+    });
+
+    expect(result.isLeft()).toBe(true);
+    expect(result.value).toBeInstanceOf(PhoneBadFormattedError);
   });
 
   it('should not be able to register a user with a banned document', async () => {

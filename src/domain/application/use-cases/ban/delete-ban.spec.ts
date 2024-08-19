@@ -2,6 +2,7 @@ import { InMemoryBansRepository } from 'test/repositories/in-memory-bans-reposit
 import { expect, describe, it, beforeEach } from 'vitest';
 import { DeleteBanUseCase } from './delete-ban';
 import { makeBan } from 'test/factories/make-ban';
+import { ResourceNotFoundError } from '@/core/errors';
 
 let bansRepository: InMemoryBansRepository;
 let sut: DeleteBanUseCase;
@@ -12,7 +13,7 @@ describe('Delete Ban', () => {
     sut = new DeleteBanUseCase(bansRepository);
   });
 
-  it('should be able to desactive a ban', async () => {
+  it('should be able to delete a ban', async () => {
     const ban = makeBan();
 
     await bansRepository.create(ban);
@@ -29,7 +30,42 @@ describe('Delete Ban', () => {
     expect(result.isRight()).toBe(true);
   });
 
-  it('should be able to active a ban', async () => {
+  it('should be able to delete a ban by value', async () => {
+    const ban = makeBan();
+
+    await bansRepository.create(ban);
+
+    const result = await sut.execute({
+      banValue: ban.props.value,
+    });
+
+    if (result.isLeft()) {
+      expect(result.isRight()).toBe(true);
+      return;
+    }
+
+    expect(result.isRight()).toBe(true);
+  });
+
+  it('should not be able to delete a ban that does not exist by value', async () => {
+    const ban = makeBan();
+
+    await bansRepository.create(ban);
+
+    const result = await sut.execute({
+      banValue: 'non-existing-value',
+    });
+
+    if (result.isRight()) {
+      expect(result.isLeft()).toBe(true);
+      return;
+    }
+
+    expect(result.isLeft()).toBe(true);
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError);
+  });
+
+  it('should not be able to delete a ban that does not exist', async () => {
     const ban = makeBan();
 
     await bansRepository.create(ban);
@@ -42,11 +78,24 @@ describe('Delete Ban', () => {
       banId: ban.id.toValue(),
     });
 
-    if (result.isLeft()) {
-      expect(result.isRight()).toBe(true);
+    if (result.isRight()) {
+      expect(result.isLeft()).toBe(true);
       return;
     }
 
-    expect(result.isRight()).toBe(true);
+    expect(result.isLeft()).toBe(true);
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError);
+  });
+
+  it('should not be able to delete a ban without id or value', async () => {
+    const result = await sut.execute({});
+
+    if (result.isRight()) {
+      expect(result.isLeft()).toBe(true);
+      return;
+    }
+
+    expect(result.isLeft()).toBe(true);
+    expect(result.value).toBeInstanceOf(ResourceNotFoundError);
   });
 });

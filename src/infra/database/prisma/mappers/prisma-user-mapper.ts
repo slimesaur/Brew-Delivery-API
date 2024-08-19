@@ -16,6 +16,7 @@ export class PrismaUserMapper {
         isEmployee: raw.is_employee,
         createdAt: raw.created_at,
         updatedAt: raw.updated_at,
+        isBlocked: raw.is_blocked,
       },
       new UniqueEntityID(raw.id),
     );
@@ -34,6 +35,7 @@ export class PrismaUserMapper {
       is_employee: user.get('isEmployee'),
       created_at: user.get('createdAt'),
       updated_at: user.get('updatedAt') || undefined,
+      is_blocked: user.get('isBlocked'),
     };
   }
 }

@@ -1,7 +1,10 @@
-import { AppModule } from '@/infra/app.module';
-import { PrismaService } from '@/infra/database/prisma/prisma.service';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+
+import { AppModule } from '@/infra/app.module';
+import { PrismaService } from '@/infra/database/prisma/prisma.service';
+import { AppErrorFilter } from '@/infra/errors/app-error-filter';
+
 import request from 'supertest';
 
 describe('Create Account (E2E)', () => {
@@ -15,6 +18,8 @@ describe('Create Account (E2E)', () => {
 
     app = moduleRef.createNestApplication();
 
+    app.useGlobalFilters(new AppErrorFilter());
+
     prisma = moduleRef.get(PrismaService);
 
     await app.init();
@@ -25,7 +30,7 @@ describe('Create Account (E2E)', () => {
       name: 'John Doe',
       email: 'johndoe@example.com',
       password: '123456',
-      phone: '5511999999999',
+      phone: '+5511999999999',
       document: '10568260961',
     });
 

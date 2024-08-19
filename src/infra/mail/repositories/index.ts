@@ -1,1 +1,1 @@
-export * from './nodemailer-authentication-code-mailer';
+export * from './authentication-code-mailer';

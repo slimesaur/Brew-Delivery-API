@@ -42,6 +42,16 @@ export class User extends Entity<UserProps> {
     return roles;
   }
 
+  set companyId(companyId: UniqueEntityID | null) {
+    this.props.companyId = companyId;
+    this.props.isEmployee = Boolean(companyId);
+  }
+
+  set isAdmin(isAdmin: boolean | null) {
+    this.props.isAdmin = isAdmin;
+    this.props.isEmployee = Boolean(isAdmin);
+  }
+
   static create(
     props: Optional<UserProps, 'createdAt'>,
     id?: UniqueEntityID,

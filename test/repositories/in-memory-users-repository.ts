@@ -27,7 +27,13 @@ export class InMemoryUsersRepository implements UsersRepository {
 
   async create(user: User) {
     this.items.push(user);
+  }
 
-    DomainEvents.dispatchEventsForAggregate(user.id);
+  async save(user: User) {
+    const index = this.items.findIndex((item) => item.id.equals(user.id));
+
+    if (index !== -1) {
+      this.items[index] = user;
+    }
   }
 }

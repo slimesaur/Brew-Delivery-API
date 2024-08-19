@@ -29,6 +29,20 @@ export class PrismaBansRepository implements BansRepository {
     return PrismaBanMapper.toDomain(ban);
   }
 
+  async findByValue(value: string): Promise<Ban | null> {
+    const ban = await this.prisma.ban.findFirst({
+      where: {
+        value,
+      },
+    });
+
+    if (!ban) {
+      return null;
+    }
+
+    return PrismaBanMapper.toDomain(ban);
+  }
+
   async findMany({ limit, page }: PaginationBanParams) {
     const bans = await this.prisma.ban.findMany();
 

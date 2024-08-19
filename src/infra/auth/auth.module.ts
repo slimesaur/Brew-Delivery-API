@@ -8,10 +8,13 @@ import { Authenticator } from '@/domain/application/auth';
 import { EnvService } from '../env/env.service';
 import { EnvModule } from '../env/env.module';
 import { CacheModule } from '../cache/cache.module';
+import { MailModule } from '../mail/mail.module';
+import { SmsModule } from '../sms/sms.module';
 
 import { JwtStrategy } from './jwt.strategy';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { AuthService } from './auth.service';
+import { LoggerModule } from '../logger/logger.module';
 
 @Module({
   imports: [
@@ -33,6 +36,8 @@ import { AuthService } from './auth.service';
       },
     }),
     CacheModule,
+    MailModule,
+    SmsModule,
   ],
   providers: [
     JwtStrategy,

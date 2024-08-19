@@ -7,6 +7,8 @@ import { HttpModule } from './http/http.module';
 import { EnvModule } from './env/env.module';
 import { EventsModule } from './events/events.module';
 import { LoggerModule } from './logger/logger.module';
+import { MailModule } from './mail/mail.module';
+import { SmsModule } from './sms/sms.module';
 
 @Module({
   imports: [
@@ -14,11 +16,11 @@ import { LoggerModule } from './logger/logger.module';
       validate: (env) => envSchema.parse(env),
       isGlobal: true,
     }),
+    EnvModule,
+    LoggerModule,
     AuthModule,
     HttpModule,
-    EnvModule,
     EventsModule,
-    LoggerModule,
   ],
 })
 export class AppModule {}

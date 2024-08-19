@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { Either, left, right } from '@/core/either';
 import { User } from '@/domain/enterprise/entities/user';
 import { Email } from '@/domain/enterprise/entities/value-objects/email';
+import { Phone } from '@/domain/enterprise/entities/value-objects/phone';
 
 import {
   UsersRepository,
@@ -15,7 +16,7 @@ import { DocumentValidator } from '../../validator/document-validator';
 import {
   AlreadyExistsError,
   EmailBadFormattedError,
-  NotAllowedError,
+  PhoneBadFormattedError,
   ResourceNotFoundError,
   UserWithDataBannedError,
   UserWithDocumentInvalid,
@@ -40,7 +41,8 @@ type RegisterUserUseCaseResponse = Either<
   | UserWithoutPermissionError
   | UserWithDataBannedError
   | EmailBadFormattedError
-  | ResourceNotFoundError,
+  | ResourceNotFoundError
+  | PhoneBadFormattedError,
   {
     user: User;
   }
@@ -100,13 +102,23 @@ export class RegisterUserUseCase {
       return left(emailParsed.value);
     }
 
+    const phoneParsed = Phone.create(phone);
+
+    if (phoneParsed.isLeft()) {
+      return left(phoneParsed.value);
+    }
+
     const documentValidation = await this.documentValidator.check(document);
 
     if (!documentValidation.success) {
       return left(new UserWithDocumentInvalid(document));
     }
 
-    const isBanned = await this.bansRepository.isBanned(email, document, phone);
+    const isBanned = await this.bansRepository.isBanned(
+      emailParsed.value.value,
+      document,
+      phoneParsed.value.value,
+    );
 
     if (isBanned) {
       return left(new UserWithDataBannedError());
@@ -117,7 +129,7 @@ export class RegisterUserUseCase {
     const user = User.create({
       name,
       email: emailParsed.value.value,
-      phone,
+      phone: phoneParsed.value.value,
       password: hashedPassword,
       document,
       companyId: createdBy && companyId ? new UniqueEntityID(companyId) : null,

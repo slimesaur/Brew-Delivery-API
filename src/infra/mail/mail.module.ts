@@ -1,17 +1,26 @@
-import { Module } from '@nestjs/common';
+import { ClassProvider, Module } from '@nestjs/common';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
 
 import { MailService } from './mail.service';
+import { EnvModule } from '../env/env.module';
 import { EnvService } from '../env/env.service';
 
-import { AuthenticationCodeMailer } from '@/domain/application/mail';
+import * as D from '@/domain/application/mail';
+import * as I from './repositories';
 
-import { NodemailerAuthenticationCodeMailer } from './repositories';
+const providers: ClassProvider[] = [
+  {
+    provide: D.AuthenticationCodeMailer,
+    useClass: I.MailerAuthenticationCode,
+  },
+];
 
 @Module({
   imports: [
     MailerModule.forRootAsync({
+      imports: [EnvModule],
+      inject: [EnvService],
       useFactory: (env: EnvService) => ({
         transport: {
           host: env.get('MAIL_HOST'),
@@ -35,16 +44,10 @@ import { NodemailerAuthenticationCodeMailer } from './repositories';
           },
         },
       }),
-      inject: [EnvService],
     }),
+    EnvModule,
   ],
-  providers: [
-    MailService,
-    {
-      provide: AuthenticationCodeMailer,
-      useClass: NodemailerAuthenticationCodeMailer,
-    },
-  ],
-  exports: [MailService, AuthenticationCodeMailer],
+  providers: [MailService, ...providers],
+  exports: [MailService, ...providers.map((provider) => provider.provide)],
 })
 export class MailModule {}

@@ -16,7 +16,7 @@ export function makeUser(
       name: faker.person.fullName(),
       email: faker.internet.email(),
       password: faker.internet.password(),
-      phone: faker.phone.number(),
+      phone: faker.helpers.fromRegExp('+[0-9]{11,13}'),
       document: cpf.generate(),
       ...override,
     },
