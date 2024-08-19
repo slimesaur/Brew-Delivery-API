@@ -27,7 +27,7 @@ describe('Authenticate (E2E)', () => {
     await app.init();
   });
 
-  test('[POST] /sessions/request-code [201]', async () => {
+  test('[POST] /sessions/request-code email [201]', async () => {
     await userFactory.makePrismaUser({
       email: 'johndoe@example.com',
     });
@@ -37,6 +37,22 @@ describe('Authenticate (E2E)', () => {
       .send({
         email: 'johndoe@example.com',
         mode: 'email',
+      });
+
+    expect(response.statusCode).toBe(201);
+  });
+
+  test('[POST] /sessions/request-code sms [201]', async () => {
+    await userFactory.makePrismaUser({
+      email: 'johndoe2@example.com',
+      phone: '+8615555555555',
+    });
+
+    const response = await request(app.getHttpServer())
+      .post('/sessions/request-code')
+      .send({
+        email: 'johndoe2@example.com',
+        mode: 'sms',
       });
 
     expect(response.statusCode).toBe(201);

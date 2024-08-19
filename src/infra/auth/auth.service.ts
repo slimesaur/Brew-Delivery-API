@@ -29,9 +29,7 @@ export class AuthService extends Authenticator {
 
     await this.cache.set(key, code, 60 * 3);
 
-    await this.sendCode(user, code, mode);
-
-    return true;
+    return await this.sendCode(user, code, mode);
   }
 
   async validateCode(user: User, code: string): Promise<boolean> {
@@ -58,13 +56,13 @@ export class AuthService extends Authenticator {
 
   private async sendCode(user: User, code: string, mode: 'email' | 'sms') {
     if (mode === 'email') {
-      await this.mail.send({
+      return await this.mail.send({
         code,
         name: user.get('name'),
         to: user.get('email'),
       });
     } else {
-      await this.sms.send({
+      return await this.sms.send({
         code,
         name: user.get('name'),
         to: user.get('phone'),

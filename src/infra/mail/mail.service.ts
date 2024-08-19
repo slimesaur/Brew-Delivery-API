@@ -1,6 +1,5 @@
 import { ISendMailOptions, MailerService } from '@nestjs-modules/mailer';
 import { Injectable } from '@nestjs/common';
-import { resolve } from 'node:path';
 
 import { EnvService } from '../env/env.service';
 

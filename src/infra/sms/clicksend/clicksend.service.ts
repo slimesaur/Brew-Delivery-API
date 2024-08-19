@@ -105,7 +105,7 @@ export class ClickSendService {
 
     await Promise.all(
       hbsFiles.map(async (fileName) => {
-        const file = await readFile(fileName);
+        const file = await readFile(resolve(this.templatePath, fileName));
 
         this.templates[fileName] = Handlebars.compile(file.toString());
       }),
