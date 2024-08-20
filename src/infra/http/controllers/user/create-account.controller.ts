@@ -1,12 +1,4 @@
-import {
-  BadRequestException,
-  Body,
-  ConflictException,
-  Controller,
-  HttpCode,
-  Post,
-  Request,
-} from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
 import { z } from 'zod';
 
 import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
@@ -37,7 +29,6 @@ export class CreateAccountController {
   constructor(private registerUser: RegisterUserUseCase) {}
 
   @Post()
-  @HttpCode(201)
   async handle(
     @Body(bodyValidationPipe) body: CreateAccountBodySchema,
     @CurrentUser() user: UserPayload | undefined,
@@ -65,5 +56,7 @@ export class CreateAccountController {
 
       throw error;
     }
+
+    return result.value.user;
   }
 }

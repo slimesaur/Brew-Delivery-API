@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Param, Patch } from '@nestjs/common';
 import { z } from 'zod';
 
 import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
@@ -28,7 +28,6 @@ export class EditAccountController {
   constructor(private editUser: EditUserUseCase) {}
 
   @Patch()
-  @HttpCode(201)
   async handle(
     @Body(bodyValidationPipe) body: EditAccountBodySchema,
     @CurrentUser() user: UserPayload,
@@ -67,5 +66,7 @@ export class EditAccountController {
 
       throw error;
     }
+
+    return result.value.user;
   }
 }

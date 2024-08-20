@@ -18,6 +18,7 @@ export class PrismaBannerMapper {
           ? new UniqueEntityID(raw.subcategory_id)
           : null,
         createdAt: raw.created_at,
+        deletedAt: raw.deleted_at,
       },
       new UniqueEntityID(raw.id),
     );
@@ -32,6 +33,7 @@ export class PrismaBannerMapper {
       attachment_id: banner.get('attachmentId')?.toString(),
       category_id: banner.get('categoryId')?.toString(),
       subcategory_id: banner.get('subCategoryId')?.toString(),
+      deleted_at: banner.get('deletedAt'),
     };
   }
 }
