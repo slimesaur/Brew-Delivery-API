@@ -1,4 +1,7 @@
 import { Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+
+import * as UseCases from '@/domain/application/use-cases';
 
 import { DatabaseModule } from '../database/database.module';
 import { CryptographyModule } from '../cryptography/cryptography.module';
@@ -7,7 +10,7 @@ import { ValidatorModule } from '../validator/validator.module';
 import { AuthModule } from '../auth/auth.module';
 
 import * as Controllers from './controllers';
-import * as UseCases from '@/domain/application/use-cases';
+import { TransformInterceptor } from './interceptors';
 
 @Module({
   imports: [
@@ -18,6 +21,12 @@ import * as UseCases from '@/domain/application/use-cases';
     AuthModule,
   ],
   controllers: [...Object.values(Controllers)],
-  providers: [...Object.values(UseCases)],
+  providers: [
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: TransformInterceptor,
+    },
+    ...Object.values(UseCases),
+  ],
 })
 export class HttpModule {}

@@ -1,17 +1,21 @@
 import { User } from '@/domain/enterprise/entities/user';
 
-export class UserPresenter {
+export class Presenter {
   static toHTTP(user: User) {
     return {
       id: user.id.toString(),
       name: user.get('name'),
       email: user.get('email'),
-      phone: user.get('phone'),
       document: user.get('document'),
-      isAdmin: user.get('isAdmin'),
-      companyId: user.get('companyId'),
-      createdAt: user.get('createdAt'),
-      updatedAt: user.get('updatedAt'),
+      phone: user.get('phone'),
+      company_id: user.get('companyId')?.toString(),
+      is_admin: user.get('isAdmin'),
+      is_employee: user.get('isEmployee'),
+      created_at: user.get('createdAt'),
+      updated_at: user.get('updatedAt'),
+      is_blocked: user.get('isBlocked'),
     };
   }
 }
+
+export { User as Model };

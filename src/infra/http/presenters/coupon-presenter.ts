@@ -1,0 +1,30 @@
+import { Coupon } from '@/domain/enterprise/entities';
+
+export class Presenter {
+  static toHTTP(coupon: Coupon) {
+    return {
+      id: coupon.id.toString(),
+      name: coupon.get('name'),
+      code: coupon.get('code'),
+      active: coupon.get('active'),
+      type: coupon.get('type'),
+      description: coupon.get('description'),
+      fixed_value: coupon.get('fixedValue').integer,
+      percentage_value: coupon.get('percentageValue'),
+      is_percentage: coupon.get('isPercentage'),
+      is_fixed: coupon.get('isFixed'),
+      is_single_use: coupon.get('isSingleUse'),
+      limit_of_uses: coupon.get('limitOfUses'),
+      total_of_used: coupon.get('totalOfUsed'),
+      minimum_order_value: coupon.get('minimumOrderValue').integer,
+      minimum_orders: coupon.get('minimumOrders'),
+      max_discount: coupon.get('maxDiscount').integer,
+      expires_at: coupon.get('expiresAt'),
+      created_at: coupon.get('createdAt'),
+      updated_at: coupon.get('updatedAt'),
+      deleted_at: coupon.get('deletedAt'),
+    };
+  }
+}
+
+export { Coupon as Model };

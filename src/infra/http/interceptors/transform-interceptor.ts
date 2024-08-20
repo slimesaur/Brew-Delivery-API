@@ -1,0 +1,51 @@
+import {
+  CallHandler,
+  ExecutionContext,
+  Injectable,
+  NestInterceptor,
+} from '@nestjs/common';
+import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
+import * as Presenters from '../presenters';
+import { PaginatedResult } from '@/core/repositories/paginated-result';
+
+@Injectable()
+export class TransformInterceptor implements NestInterceptor {
+  private presenters = Object.values(Presenters);
+
+  parse(data) {
+    if (data instanceof PaginatedResult) {
+      return {
+        data: data.data.map((item) => this.parse(item)),
+        page: data.page,
+        limit: data.limit,
+        total: data.total,
+        totalPages: data.totalPages,
+      };
+    }
+
+    let element = data;
+
+    if (Array.isArray(data) && data.length > 0) {
+      element = data[0];
+    }
+
+    let presenter = this.presenters.find(
+      (Presenter) => element instanceof Presenter.Model,
+    );
+
+    if (presenter) {
+      if (Array.isArray(data)) {
+        return data.map((item) => presenter.Presenter.toHTTP(item));
+      }
+
+      return presenter.Presenter.toHTTP(data);
+    }
+
+    return data;
+  }
+
+  intercept(context: ExecutionContext, next: CallHandler): Observable<any> {
+    return next.handle().pipe(map((data) => this.parse(data)));
+  }
+}

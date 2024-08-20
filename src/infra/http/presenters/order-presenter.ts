@@ -1,0 +1,46 @@
+import { Order } from '@/domain/enterprise/entities';
+
+export class Presenter {
+  static toHTTP(order: Order) {
+    return {
+      id: order.id.toString(),
+      status: order.get('status'),
+      created_at: order.get('createdAt'),
+      updated_at: order.get('updatedAt'),
+      approved_at: order.get('approvedAt'),
+      rejected_at: order.get('rejectedAt'),
+      cancelled_at: order.get('cancelledAt'),
+      delivered_at: order.get('deliveredAt'),
+      finished_at: order.get('finishedAt'),
+      rejected_reason: order.get('rejectedReason'),
+      cancelled_reason: order.get('cancelledReason'),
+      company_id: order.get('companyId').toString(),
+      client_id: order.get('clientId').toString(),
+      created_by: order.get('createdBy').toString(),
+      approved_by: order.get('approvedBy')?.toString(),
+      rejected_by: order.get('rejectedBy')?.toString(),
+      cancelled_by: order.get('cancelledBy')?.toString(),
+      latitude: order.get('latitude'),
+      longitude: order.get('longitude'),
+      delivery_address: order.get('deliveryAddress'),
+      delivery_number: order.get('deliveryNumber'),
+      delivery_postal_code: order.get('deliveryPostalCode'),
+      delivery_complement: order.get('deliveryComplement'),
+      delivery_instructions: order.get('deliveryInstructions'),
+      client_name: order.get('clientName'),
+      contact_phone: order.get('contactPhone'),
+      recipient_name: order.get('recipientName'),
+      recipient_phone: order.get('recipientPhone'),
+      recipient_document: order.get('recipientDocument'),
+      observation: order.get('observation'),
+      app_version: order.get('appVersion'),
+      delivery_fee: order.get('deliveryFee').integer,
+      discount: order.get('discount').integer,
+      subtotal: order.get('subtotal').integer,
+      total: order.get('total').integer,
+      meta: order.get('metadata'),
+    };
+  }
+}
+
+export { Order as Model };

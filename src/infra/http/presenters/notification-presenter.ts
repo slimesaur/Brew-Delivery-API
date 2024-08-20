@@ -1,0 +1,16 @@
+import { Notification } from '@/domain/enterprise/entities/notification';
+
+export class Presenter {
+  static toHTTP(notification: Notification) {
+    return {
+      id: notification.id.toString(),
+      recipient_id: notification.get('recipientId').toString(),
+      title: notification.get('title'),
+      content: notification.get('content'),
+      read_at: notification.get('readAt'),
+      created_at: notification.get('createdAt'),
+    };
+  }
+}
+
+export { Notification as Model };

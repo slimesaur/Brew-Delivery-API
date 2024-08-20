@@ -1,0 +1,18 @@
+import { ProductProduct } from '@/domain/enterprise/entities';
+
+export class Presenter {
+  static toHTTP(product: ProductProduct) {
+    return {
+      id: product.id.toString(),
+      company_id: product.get('companyId').toString(),
+      product_id: product.get('productTemplateId').toString(),
+      price: product.get('price').integer,
+      active: Boolean(product.get('active')),
+      deleted_at: product.get('deletedAt'),
+      created_at: product.get('createdAt'),
+      updated_at: product.get('updatedAt'),
+    };
+  }
+}
+
+export { ProductProduct as Model };
