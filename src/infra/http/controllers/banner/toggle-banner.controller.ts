@@ -4,7 +4,7 @@ import { ToggleBannerUseCase } from '@/domain/application/use-cases';
 
 import { Roles } from '@/infra/auth/roles';
 
-@Controller('/banners/:id')
+@Controller('/banners/:id/toggle')
 @Roles(['admin'])
 export class ToggleBannerController {
   constructor(private useCase: ToggleBannerUseCase) {}

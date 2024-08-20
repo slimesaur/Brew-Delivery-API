@@ -36,7 +36,7 @@ describe('Toggle Banner (E2E)', () => {
     await app.init();
   });
 
-  test('[DELETE] /banners/:id', async () => {
+  test('[POST] /banners/:id/toggle', async () => {
     const user = await userFactory.makePrismaUser({ isAdmin: true });
     const banner = await bannerFactory.makePrismaBanner({
       attachmentId: null,
@@ -61,8 +61,6 @@ describe('Toggle Banner (E2E)', () => {
         id: banner.id.toString(),
       },
     });
-
-    console.log(bannerOnDatabase);
 
     expect(bannerOnDatabase?.deleted_at).toBeTruthy();
   });

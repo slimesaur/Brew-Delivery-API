@@ -1,4 +1,4 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, Post } from '@nestjs/common';
 import { z } from 'zod';
 
 import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';

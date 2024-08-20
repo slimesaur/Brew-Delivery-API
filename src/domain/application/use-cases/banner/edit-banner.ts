@@ -18,7 +18,7 @@ interface EditBannerUseCaseRequest {
   sequence?: number;
   categoryId?: string | null;
   subCategoryId?: string | null;
-  attachmentId?: null;
+  attachmentId?: null | string;
   fileName?: string;
   fileType?: string;
   file?: Buffer;
@@ -72,15 +72,14 @@ export class EditBannerUseCase {
     } else if (typeof attachmentId !== 'undefined') {
       const attachment = banner.get('attachmentId');
 
-      if (attachment) {
+      if (attachment && attachment.toString() !== attachmentId) {
         await this.deleteAttachment.execute({
           attachmentId: attachment.toString(),
         });
-
-        banner.update({
-          attachmentId: null,
-        });
       }
+      banner.update({
+        attachmentId: attachmentId ? new UniqueEntityID(attachmentId) : null,
+      });
     }
 
     banner.update({
@@ -89,7 +88,7 @@ export class EditBannerUseCase {
       categoryId:
         typeof categoryId === 'string'
           ? new UniqueEntityID(categoryId)
-          : banner.get('attachmentId'),
+          : banner.get('categoryId'),
       subCategoryId:
         typeof subCategoryId === 'string'
           ? new UniqueEntityID(subCategoryId)
