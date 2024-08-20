@@ -11,7 +11,6 @@ import { z } from 'zod';
 
 import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
 import { RegisterUserUseCase } from '@/domain/application/use-cases';
-import { AlreadyExistsError } from '@/core/errors';
 
 import { Public } from '@/infra/auth/public';
 import { CurrentUser } from '@/infra/auth/current-user-decorator';

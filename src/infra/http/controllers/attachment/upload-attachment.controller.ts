@@ -53,6 +53,7 @@ export class UploadAttachmentController {
 
     return {
       attachmentId: attachment.id.toString(),
+      url: attachment.get('url'),
     };
   }
 }

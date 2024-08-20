@@ -38,6 +38,8 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
 
       if (requiredRoles.some((role) => user.roles?.includes(role))) {
         return true;
+      } else {
+        return false;
       }
     }
 

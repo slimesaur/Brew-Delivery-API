@@ -35,7 +35,9 @@ describe('Upload attachment (E2E)', () => {
   });
 
   test('[POST] /attachments/:attachmentId', async () => {
-    const user = await userFactory.makePrismaUser({});
+    const user = await userFactory.makePrismaUser({
+      isAdmin: true,
+    });
     const attachment = await attachmentFactory.makePrismaAttachment({});
 
     const accessToken = await jwt.encrypt(
@@ -52,8 +54,29 @@ describe('Upload attachment (E2E)', () => {
       .attach('file', './test/e2e/sample-upload.png');
 
     expect(response.statusCode).toBe(201);
-    expect(response.body).toEqual({
+    expect(response.body).contains({
       attachmentId: attachment.id.toString(),
     });
+  });
+
+  test('[POST] /attachments/:attachmentId failed with 403', async () => {
+    const user = await userFactory.makePrismaUser({
+      isAdmin: false,
+    });
+
+    const accessToken = await jwt.encrypt(
+      {
+        sub: user.id.toString(),
+        roles: user.roles,
+      },
+      'access',
+    );
+
+    const response = await request(app.getHttpServer())
+      .post(`/attachments/${user.id.toString()}`)
+      .set('Authorization', `Bearer ${accessToken}`)
+      .attach('file', './test/e2e/sample-upload.png');
+
+    expect(response.statusCode).toBe(403);
   });
 });
