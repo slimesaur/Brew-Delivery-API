@@ -139,13 +139,14 @@ model Category {
 }
 
 model Banner {
-  id             String   @id @default(uuid())
+  id             String    @id @default(uuid())
   name           String
   sequence       Int
   category_id    String?
   subcategory_id String?
-  created_at     DateTime @default(now())
+  created_at     DateTime  @default(now())
   attachment_id  String?
+  deleted_at     DateTime?
 
   attachment  Attachment? @relation(fields: [attachment_id], references: [id])
   category    Category?   @relation("CategoryToBanner", fields: [category_id], references: [id])
