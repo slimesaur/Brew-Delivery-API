@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import Handlebars from 'handlebars';
 import { SmsMessage, SMSApi, SmsMessageCollection } from 'clicksend';
 import { readFile, readdir } from 'node:fs/promises';
@@ -21,6 +21,8 @@ export class ClickSendService {
   private readonly source = 'BREW_API';
   private readonly templatePath: string;
   private templates: Record<string, Handlebars.TemplateDelegate> = {};
+
+  private readonly logger = new Logger(ClickSendService.name);
 
   constructor(private envService: EnvService) {
     const username = this.envService.get('CLICKSEND_USERNAME');
@@ -66,11 +68,13 @@ export class ClickSendService {
 
       collection.messages = [message];
 
-      await this.api.smsSendPost(collection);
+      const res = await this.api.smsSendPost(collection);
+
+      this.logger.debug('SMS Sent', res);
 
       return true;
     } catch (err) {
-      console.error('[ClickSendService] Error on send sms', err);
+      this.logger.error('Error on send sms', err);
       return false;
     }
   }
@@ -90,10 +94,7 @@ export class ClickSendService {
 
       return templateFn(data);
     } catch (err) {
-      console.error(
-        '[ClickSendService] Error on convert template to message',
-        err,
-      );
+      this.logger.error('Error on convert template to message', err);
       return null;
     }
   }

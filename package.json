@@ -32,6 +32,8 @@
     "@nestjs/jwt": "^10.1.0",
     "@nestjs/passport": "^10.0.3",
     "@nestjs/platform-express": "^10.0.0",
+    "@nestjs/platform-socket.io": "^10.4.1",
+    "@nestjs/websockets": "^10.4.1",
     "@prisma/client": "^5.2.0",
     "bcryptjs": "^2.4.3",
     "bluebird": "^3.7.2",

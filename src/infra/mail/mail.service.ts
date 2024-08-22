@@ -1,10 +1,11 @@
 import { ISendMailOptions, MailerService } from '@nestjs-modules/mailer';
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { EnvService } from '../env/env.service';
 
 @Injectable()
 export class MailService {
+  private readonly logger = new Logger(MailService.name);
   constructor(
     private mailerService: MailerService,
     private envService: EnvService,
@@ -20,7 +21,7 @@ export class MailService {
 
       return true;
     } catch (err) {
-      console.error('[MailService] Error on send mail', err);
+      this.logger.error('Error on send mail', err);
       return false;
     }
   }

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { JwtService, TokenExpiredError as JwtExpired } from '@nestjs/jwt';
 
 import {
@@ -13,6 +13,7 @@ import { EnvService } from '../env/env.service';
 
 @Injectable()
 export class JwtEncrypter implements Encrypter {
+  private readonly logger = new Logger(JwtEncrypter.name);
   constructor(
     private jwtService: JwtService,
     private cache: CacheRepository,
@@ -31,6 +32,7 @@ export class JwtEncrypter implements Encrypter {
     });
 
     if (mode === 'refresh') {
+      this.logger.debug('Setting refresh token in cache', payload);
       await this.cache.set(token, '1', expiresIn * 60 * 60);
     }
 
@@ -52,6 +54,11 @@ export class JwtEncrypter implements Encrypter {
 
       if (mode === 'refresh') {
         const exists = await this.cache.get(token);
+
+        this.logger.debug(
+          'Checking if refresh token exists in cache',
+          Boolean(exists),
+        );
 
         if (!exists) {
           left(new InvalidTokenError());

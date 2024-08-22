@@ -1,36 +1,22 @@
 import { ClassProvider, Module } from '@nestjs/common';
-import { PrismaService } from './prisma/prisma.service';
 import { CacheModule } from '../cache/cache.module';
 
-import {
-  BannersRepository,
-  UsersRepository,
-  NotificationsRepository,
-  BansRepository,
-  CategoriesRepository,
-  CompaniesRepository,
-  AttachmentsRepository,
-} from '@/domain/application/repositories';
+import { PrismaService } from './prisma/prisma.service';
 
-import { PrismaNotificationsRepository } from './prisma/repositories/prisma-notifications-repository';
-import { PrismaUsersRepository } from './prisma/repositories/prisma-users-repository';
-import { PrismaBannersRepository } from './prisma/repositories/prisma-banners-repository';
-import { PrismaCategoriesRepository } from './prisma/repositories/prisma-categories-repository';
-import { PrismaCompaniesRepository } from './prisma/repositories/prisma-companies-repository';
-import { PrismaBansRepository } from './prisma/repositories/prisma-bans-repository';
-import { PrismaAttachmentsRepository } from './prisma/repositories/prisma-attachments-repository';
+import * as R from '@/domain/application/repositories';
+import * as P from './prisma/repositories';
 
 const providers: ClassProvider[] = [
-  { provide: UsersRepository, useClass: PrismaUsersRepository },
+  { provide: R.UsersRepository, useClass: P.PrismaUsersRepository },
   {
-    provide: NotificationsRepository,
-    useClass: PrismaNotificationsRepository,
+    provide: R.NotificationsRepository,
+    useClass: P.PrismaNotificationsRepository,
   },
-  { provide: BannersRepository, useClass: PrismaBannersRepository },
-  { provide: BansRepository, useClass: PrismaBansRepository },
-  { provide: CategoriesRepository, useClass: PrismaCategoriesRepository },
-  { provide: CompaniesRepository, useClass: PrismaCompaniesRepository },
-  { provide: AttachmentsRepository, useClass: PrismaAttachmentsRepository },
+  { provide: R.BannersRepository, useClass: P.PrismaBannersRepository },
+  { provide: R.BansRepository, useClass: P.PrismaBansRepository },
+  { provide: R.CategoriesRepository, useClass: P.PrismaCategoriesRepository },
+  { provide: R.CompaniesRepository, useClass: P.PrismaCompaniesRepository },
+  { provide: R.AttachmentsRepository, useClass: P.PrismaAttachmentsRepository },
 ];
 
 @Module({

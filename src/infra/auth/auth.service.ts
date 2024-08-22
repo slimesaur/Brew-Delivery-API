@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
 import { Authenticator } from '@/domain/application/auth';
 import { User } from '@/domain/enterprise/entities/user';
@@ -9,6 +9,7 @@ import { CacheRepository } from '@/infra/cache/cache-repository';
 
 @Injectable()
 export class AuthService extends Authenticator {
+  private readonly logger = new Logger(AuthService.name);
   private static CACHE_KEY = '__auth';
   constructor(
     private cache: CacheRepository,
@@ -28,6 +29,8 @@ export class AuthService extends Authenticator {
     const key = `${AuthService.CACHE_KEY}:${user.id}`;
 
     await this.cache.set(key, code, 60 * 3);
+
+    this.logger.debug(`Generated code ${code} for user ${user.id}`);
 
     return await this.sendCode(user, code, mode);
   }

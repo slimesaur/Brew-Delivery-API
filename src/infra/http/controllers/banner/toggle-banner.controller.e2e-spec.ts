@@ -51,7 +51,7 @@ describe('Toggle Banner (E2E)', () => {
     });
 
     const response = await request(app.getHttpServer())
-      .post(`/banners/${banner.id.toString()}`)
+      .post(`/banners/${banner.id.toString()}/toggle`)
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(response.statusCode).toBe(204);

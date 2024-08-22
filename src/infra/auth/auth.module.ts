@@ -14,7 +14,6 @@ import { SmsModule } from '../sms/sms.module';
 import { JwtStrategy } from './jwt.strategy';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { AuthService } from './auth.service';
-import { LoggerModule } from '../logger/logger.module';
 
 @Module({
   imports: [
