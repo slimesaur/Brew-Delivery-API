@@ -10,7 +10,7 @@ export default defineConfig({
       NODE_ENV: 'test',
     },
     coverage: {
-      exclude: ['**/*.d.ts', '**/index.ts', '**/some-pattern.ts', 'dist/**'],
+      exclude: ['**/*.d.ts', '**/index.ts', 'dist/**'],
       include: ['src/*'],
     },
   },
