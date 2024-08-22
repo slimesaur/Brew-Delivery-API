@@ -49,6 +49,7 @@ export const envSchema = z.object({
   CLICKSEND_USERNAME: z.string(),
   CLICKSEND_KEY: z.string(),
   CLICKSEND_HOST: z.string(),
+  CLICKSEND_TEST: z.coerce.boolean().optional().default(false),
 });
 
 export type Env = z.infer<typeof envSchema>;

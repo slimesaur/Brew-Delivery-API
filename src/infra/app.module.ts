@@ -7,8 +7,7 @@ import { HttpModule } from './http/http.module';
 import { EnvModule } from './env/env.module';
 import { EventsModule } from './events/events.module';
 import { LoggerModule } from './logger/logger.module';
-import { MailModule } from './mail/mail.module';
-import { SmsModule } from './sms/sms.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -20,6 +19,7 @@ import { SmsModule } from './sms/sms.module';
     LoggerModule,
     AuthModule,
     HttpModule,
+    NotificationsModule,
     EventsModule,
   ],
 })

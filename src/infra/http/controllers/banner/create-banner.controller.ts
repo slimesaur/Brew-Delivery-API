@@ -4,8 +4,7 @@ import { z } from 'zod';
 import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
 import { RegisterBannerUseCase } from '@/domain/application/use-cases';
 
-import { CurrentUser } from '@/infra/auth/current-user-decorator';
-import { UserPayload } from '@/infra/auth/jwt.strategy';
+import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
 import { Roles } from '@/infra/auth/roles';
 
 const bodySchema = z.object({

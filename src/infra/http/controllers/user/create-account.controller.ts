@@ -5,8 +5,7 @@ import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
 import { RegisterUserUseCase } from '@/domain/application/use-cases';
 
 import { Public } from '@/infra/auth/public';
-import { CurrentUser } from '@/infra/auth/current-user-decorator';
-import { UserPayload } from '@/infra/auth/jwt.strategy';
+import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
 import { AppError } from '@/core/errors/app-error';
 
 const createAccountBodySchema = z.object({

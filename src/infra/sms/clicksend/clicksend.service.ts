@@ -20,6 +20,7 @@ export class ClickSendService {
   private readonly api: SMSApi;
   private readonly source = 'BREW_API';
   private readonly templatePath: string;
+  private readonly isTest;
   private templates: Record<string, Handlebars.TemplateDelegate> = {};
 
   private readonly logger = new Logger(ClickSendService.name);
@@ -27,6 +28,7 @@ export class ClickSendService {
   constructor(private envService: EnvService) {
     const username = this.envService.get('CLICKSEND_USERNAME');
     const key = this.envService.get('CLICKSEND_KEY');
+    this.isTest = this.envService.get('CLICKSEND_TEST');
 
     if (!username) {
       throw new Error('Missing CLICKSEND_USERNAME');
@@ -64,17 +66,24 @@ export class ClickSendService {
       message.to = to;
       message.source = this.source;
 
+      if (this.isTest) {
+        message.to = '+61411111111';
+        this.logger.debug('SMS changed to test number');
+      }
+
       const collection = new SmsMessageCollection();
 
       collection.messages = [message];
 
       const res = await this.api.smsSendPost(collection);
 
-      this.logger.debug('SMS Sent', res);
+      this.logger.debug('SMS Sent');
+      this.logger.debug(res);
 
       return true;
     } catch (err) {
-      this.logger.error('Error on send sms', err);
+      this.logger.error('Error on send sms');
+      this.logger.error(err);
       return false;
     }
   }
@@ -94,7 +103,8 @@ export class ClickSendService {
 
       return templateFn(data);
     } catch (err) {
-      this.logger.error('Error on convert template to message', err);
+      this.logger.error('Error on convert template to message');
+      this.logger.error(err);
       return null;
     }
   }

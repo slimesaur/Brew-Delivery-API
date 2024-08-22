@@ -14,6 +14,8 @@ import { SmsModule } from '../sms/sms.module';
 import { JwtStrategy } from './jwt.strategy';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { AuthService } from './auth.service';
+import { JwtHelper } from './jwt.helper';
+import { CryptographyModule } from '../cryptography/cryptography.module';
 
 @Module({
   imports: [
@@ -37,9 +39,11 @@ import { AuthService } from './auth.service';
     CacheModule,
     MailModule,
     SmsModule,
+    CryptographyModule,
   ],
   providers: [
     JwtStrategy,
+    JwtHelper,
     EnvService,
     {
       provide: APP_GUARD,
@@ -50,6 +54,6 @@ import { AuthService } from './auth.service';
       useClass: AuthService,
     },
   ],
-  exports: [Authenticator],
+  exports: [Authenticator, JwtHelper],
 })
 export class AuthModule {}

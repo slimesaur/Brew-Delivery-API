@@ -1,21 +1,16 @@
 import { Injectable } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { z } from 'zod';
 
 import { EnvService } from '../env/env.service';
-
-const tokenPayloadSchema = z.object({
-  sub: z.string().uuid(),
-  roles: z.array(z.enum(['admin', 'user', 'employee'])),
-  company_id: z.string().uuid().optional(),
-});
-
-export type UserPayload = z.infer<typeof tokenPayloadSchema>;
+import { JwtHelper, UserPayload } from './jwt.helper';
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
-  constructor(config: EnvService) {
+  constructor(
+    config: EnvService,
+    private readonly jwtHelper: JwtHelper,
+  ) {
     const publicKey = config.get('JWT_ACCESS_PUBLIC_KEY');
 
     super({
@@ -26,6 +21,12 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: UserPayload) {
-    return tokenPayloadSchema.parse(payload);
+    const response = this.jwtHelper.validate(payload);
+
+    if (response.isLeft()) {
+      throw response.value;
+    }
+
+    return response.value;
   }
 }

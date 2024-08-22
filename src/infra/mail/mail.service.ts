@@ -21,7 +21,8 @@ export class MailService {
 
       return true;
     } catch (err) {
-      this.logger.error('Error on send mail', err);
+      this.logger.error('Error on send mail');
+      this.logger.error(err);
       return false;
     }
   }

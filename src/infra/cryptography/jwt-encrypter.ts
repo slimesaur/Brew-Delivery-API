@@ -32,7 +32,9 @@ export class JwtEncrypter implements Encrypter {
     });
 
     if (mode === 'refresh') {
-      this.logger.debug('Setting refresh token in cache', payload);
+      this.logger.debug(
+        `Setting refresh token in cache, ${JSON.stringify(payload)}`,
+      );
       await this.cache.set(token, '1', expiresIn * 60 * 60);
     }
 
@@ -56,8 +58,7 @@ export class JwtEncrypter implements Encrypter {
         const exists = await this.cache.get(token);
 
         this.logger.debug(
-          'Checking if refresh token exists in cache',
-          Boolean(exists),
+          `Checking if refresh token exists in cache: ${Boolean(exists)}`,
         );
 
         if (!exists) {
