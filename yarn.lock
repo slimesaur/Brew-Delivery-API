@@ -5,76 +5,6 @@ __metadata:
   version: 6
   cacheKey: 8
 
-"05-nest-clean@workspace:.":
-  version: 0.0.0-use.local
-  resolution: "05-nest-clean@workspace:."
-  dependencies:
-    "@aws-sdk/client-s3": ^3.417.0
-    "@faker-js/faker": ^8.0.2
-    "@nestjs-modules/mailer": ^2.0.2
-    "@nestjs/cli": ^10.0.0
-    "@nestjs/common": ^10.2.5
-    "@nestjs/config": ^3.0.0
-    "@nestjs/core": ^10.0.0
-    "@nestjs/jwt": ^10.1.0
-    "@nestjs/passport": ^10.0.3
-    "@nestjs/platform-express": ^10.0.0
-    "@nestjs/platform-socket.io": ^10.4.1
-    "@nestjs/schematics": ^10.0.0
-    "@nestjs/testing": ^10.0.0
-    "@nestjs/websockets": ^10.4.1
-    "@prisma/client": ^5.2.0
-    "@rocketseat/commitlint-config": ^0.0.3
-    "@rocketseat/eslint-config": ^2.1.0
-    "@swc/core": ^1.3.78
-    "@types/bcryptjs": ^2.4.2
-    "@types/express": ^4.17.17
-    "@types/multer": ^1.4.7
-    "@types/node": ^20.3.1
-    "@types/nodemailer": ^6.4.15
-    "@types/passport-jwt": ^3.0.9
-    "@types/passport-local": ^1.0.38
-    "@types/supertest": ^2.0.12
-    "@typescript-eslint/parser": ^8.0.1
-    "@vitest/coverage-v8": ^2.0.5
-    bcryptjs: ^2.4.3
-    bluebird: ^3.7.2
-    class-transformer: ^0.5.1
-    class-validator: ^0.14.1
-    clicksend: ^5.0.79
-    cpf-cnpj-validator: ^1.0.3
-    dayjs: ^1.11.9
-    dd-trace: ^5.20.0
-    dotenv: ^16.3.1
-    eslint-plugin-import-helpers: ^1.3.1
-    handlebars: ^4.7.8
-    http: ^0.0.1-security
-    ioredis: ^5.3.2
-    nestjs-pino: 2.5.2
-    nodemailer: ^6.9.14
-    passport: ^0.7.0
-    passport-jwt: ^4.0.1
-    passport-local: ^1.0.0
-    pino-http: ^10.2.0
-    pino-pretty: ^11.2.2
-    prettier: ^3.3.3
-    prisma: ^5.2.0
-    reflect-metadata: ^0.1.13
-    request: ^2.88.2
-    rxjs: ^7.8.1
-    source-map-support: ^0.5.21
-    supertest: ^6.3.3
-    ts-node: ^10.9.1
-    tsconfig-paths: ^4.2.0
-    typescript: ^5.1.3
-    unplugin-swc: ^1.3.2
-    vite-tsconfig-paths: ^4.2.0
-    vitest: ^2.0.5
-    zod: ^3.22.2
-    zod-validation-error: ^1.5.0
-  languageName: unknown
-  linkType: soft
-
 "@ampproject/remapping@npm:^2.3.0":
   version: 2.3.0
   resolution: "@ampproject/remapping@npm:2.3.0"
@@ -4292,6 +4222,76 @@ __metadata:
   checksum: b95aa0b3bd909f6cd1720ffcf031aeaf46154dd88b4da01f9a1d3f7ea866a79eba76a6d01cbc3c422b2ee5cdc39a4f02491058d5df0d7bf6e6a162a832df1f69
   languageName: node
   linkType: hard
+
+"brew@workspace:.":
+  version: 0.0.0-use.local
+  resolution: "brew@workspace:."
+  dependencies:
+    "@aws-sdk/client-s3": ^3.417.0
+    "@faker-js/faker": ^8.0.2
+    "@nestjs-modules/mailer": ^2.0.2
+    "@nestjs/cli": ^10.0.0
+    "@nestjs/common": ^10.2.5
+    "@nestjs/config": ^3.0.0
+    "@nestjs/core": ^10.0.0
+    "@nestjs/jwt": ^10.1.0
+    "@nestjs/passport": ^10.0.3
+    "@nestjs/platform-express": ^10.0.0
+    "@nestjs/platform-socket.io": ^10.4.1
+    "@nestjs/schematics": ^10.0.0
+    "@nestjs/testing": ^10.0.0
+    "@nestjs/websockets": ^10.4.1
+    "@prisma/client": ^5.2.0
+    "@rocketseat/commitlint-config": ^0.0.3
+    "@rocketseat/eslint-config": ^2.1.0
+    "@swc/core": ^1.3.78
+    "@types/bcryptjs": ^2.4.2
+    "@types/express": ^4.17.17
+    "@types/multer": ^1.4.7
+    "@types/node": ^20.3.1
+    "@types/nodemailer": ^6.4.15
+    "@types/passport-jwt": ^3.0.9
+    "@types/passport-local": ^1.0.38
+    "@types/supertest": ^2.0.12
+    "@typescript-eslint/parser": ^8.0.1
+    "@vitest/coverage-v8": ^2.0.5
+    bcryptjs: ^2.4.3
+    bluebird: ^3.7.2
+    class-transformer: ^0.5.1
+    class-validator: ^0.14.1
+    clicksend: ^5.0.79
+    cpf-cnpj-validator: ^1.0.3
+    dayjs: ^1.11.9
+    dd-trace: ^5.20.0
+    dotenv: ^16.3.1
+    eslint-plugin-import-helpers: ^1.3.1
+    handlebars: ^4.7.8
+    http: ^0.0.1-security
+    ioredis: ^5.3.2
+    nestjs-pino: 2.5.2
+    nodemailer: ^6.9.14
+    passport: ^0.7.0
+    passport-jwt: ^4.0.1
+    passport-local: ^1.0.0
+    pino-http: ^10.2.0
+    pino-pretty: ^11.2.2
+    prettier: ^3.3.3
+    prisma: ^5.2.0
+    reflect-metadata: ^0.1.13
+    request: ^2.88.2
+    rxjs: ^7.8.1
+    source-map-support: ^0.5.21
+    supertest: ^6.3.3
+    ts-node: ^10.9.1
+    tsconfig-paths: ^4.2.0
+    typescript: ^5.1.3
+    unplugin-swc: ^1.3.2
+    vite-tsconfig-paths: ^4.2.0
+    vitest: ^2.0.5
+    zod: ^3.22.2
+    zod-validation-error: ^1.5.0
+  languageName: unknown
+  linkType: soft
 
 "browserslist@npm:^4.21.10":
   version: 4.23.3
