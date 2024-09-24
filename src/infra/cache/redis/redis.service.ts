@@ -1,6 +1,6 @@
-import { EnvService } from '@/infra/env/env.service'
-import { Injectable, OnModuleDestroy } from '@nestjs/common'
-import { Redis } from 'ioredis'
+import { EnvService } from '@/infra/env/env.service';
+import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Redis } from 'ioredis';
 
 @Injectable()
 export class RedisService extends Redis implements OnModuleDestroy {
@@ -9,10 +9,11 @@ export class RedisService extends Redis implements OnModuleDestroy {
       host: envService.get('REDIS_HOST'),
       port: envService.get('REDIS_PORT'),
       db: envService.get('REDIS_DB'),
-    })
+      password: envService.get('REDIS_PASSWORD'),
+    });
   }
 
   onModuleDestroy() {
-    return this.disconnect()
+    return this.disconnect();
   }
 }
