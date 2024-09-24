@@ -43,6 +43,7 @@ describe('Authenticate User by Code', () => {
     expect(result.value).toEqual({
       accessToken: expect.any(String),
       refreshToken: expect.any(String),
+      user: expect.any(Object),
     });
   });
 

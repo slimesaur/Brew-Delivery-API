@@ -6,6 +6,7 @@ import {
   TokenExpiredError,
   WrongCredentialsError,
 } from '@/core/errors';
+import { User } from '@/domain/enterprise/entities';
 
 import { UsersRepository } from '../../repositories/users-repository';
 import { Encrypter } from '../../cryptography/encrypter';
@@ -26,6 +27,7 @@ type AuthenticateByCodeCodeUseCaseResponse = Either<
   {
     accessToken: string;
     refreshToken: string;
+    user: User;
   }
 >;
 
@@ -93,6 +95,7 @@ export class AuthenticateRefreshTokenUseCase {
     return right({
       accessToken: updatedAccessToken,
       refreshToken: updatedRefreshToken,
+      user,
     });
   }
 }

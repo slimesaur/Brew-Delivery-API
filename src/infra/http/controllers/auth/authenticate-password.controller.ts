@@ -39,11 +39,12 @@ export class AuthenticatePasswordController {
       throw error;
     }
 
-    const { accessToken, refreshToken } = result.value;
+    const { accessToken, refreshToken, user } = result.value;
 
     return {
       access_token: accessToken,
       refresh_token: refreshToken,
+      user,
     };
   }
 }

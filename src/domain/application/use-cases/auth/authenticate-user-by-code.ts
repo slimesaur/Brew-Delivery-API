@@ -3,6 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { Either, left, right } from '@/core/either';
 import { WrongCredentialsError } from '@/core/errors';
 
+import { User } from '@/domain/enterprise/entities';
+
 import { UsersRepository } from '../../repositories/users-repository';
 import { Authenticator } from '../../auth';
 import { Encrypter } from '../../cryptography/encrypter';
@@ -17,6 +19,7 @@ type AuthenticateByCodeCodeUseCaseResponse = Either<
   {
     accessToken: string;
     refreshToken: string;
+    user: User;
   }
 >;
 
@@ -60,6 +63,7 @@ export class AuthenticateByCodeCodeUseCase {
     return right({
       accessToken,
       refreshToken,
+      user,
     });
   }
 }

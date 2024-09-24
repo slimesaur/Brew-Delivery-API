@@ -94,6 +94,7 @@ describe('Authenticate Refresh Token', () => {
     expect(result.value).toEqual({
       accessToken: expect.any(String),
       refreshToken: expect.any(String),
+      user: expect.any(Object),
     });
   });
 
@@ -130,6 +131,7 @@ describe('Authenticate Refresh Token', () => {
     expect(result.value).toEqual({
       accessToken: expect.any(String),
       refreshToken: expect.any(String),
+      user: expect.any(Object),
     });
   });
 
@@ -181,6 +183,7 @@ describe('Authenticate Refresh Token', () => {
     expect(result.value).toEqual({
       accessToken: expect.any(String),
       refreshToken: expect.any(String),
+      user: expect.any(Object),
     });
 
     const result2 = await sut.execute({

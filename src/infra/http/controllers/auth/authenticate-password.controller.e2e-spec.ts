@@ -45,6 +45,7 @@ describe('Authenticate (E2E)', () => {
     expect(response.body).toEqual({
       access_token: expect.any(String),
       refresh_token: expect.any(String),
+      user: expect.any(Object),
     });
   });
 
