@@ -42,6 +42,15 @@ export class TransformInterceptor implements NestInterceptor {
       return presenter.Presenter.toHTTP(data);
     }
 
+    if (typeof data === 'object') {
+      return Object.keys(data).reduce((acc, key) => {
+        return {
+          ...acc,
+          [key]: this.parse(data[key]),
+        };
+      }, {});
+    }
+
     return data;
   }
 
