@@ -67,8 +67,8 @@ export class ClickSendService {
       message.source = this.source;
 
       if (this.isTest) {
-        message.to = '+61411111111';
-        this.logger.debug('SMS changed to test number');
+        this.logger.debug('Mode test enabled, not sending sms');
+        return true;
       }
 
       const collection = new SmsMessageCollection();
@@ -79,6 +79,28 @@ export class ClickSendService {
 
       this.logger.debug('SMS Sent');
       this.logger.debug(res);
+
+      if (res?.body?.response_code !== 'SUCCESS') {
+        return false;
+      }
+
+      const { data } = res.body;
+
+      if (!data || !data.messages || !data.messages.length) {
+        this.logger.error('Empty response on send sms');
+        this.logger.error(data);
+
+        return false;
+      }
+
+      const [sms] = data.messages;
+
+      if (sms.status !== 'SUCCESS') {
+        this.logger.error(`Error on send sms to: ${to}`);
+        this.logger.error(sms);
+
+        return false;
+      }
 
       return true;
     } catch (err) {
