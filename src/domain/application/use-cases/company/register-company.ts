@@ -19,6 +19,7 @@ interface RegisterCompanyUseCaseRequest {
   postalCode: string;
   latitude: number;
   longitude: number;
+  foodyToken?: string;
 }
 
 type RegisterCompanyUseCaseResponse = Either<
@@ -44,6 +45,7 @@ export class RegisterCompanyUseCase {
     postalCode,
     latitude,
     longitude,
+    foodyToken,
   }: RegisterCompanyUseCaseRequest): Promise<RegisterCompanyUseCaseResponse> {
     const companyWithCnpj = await this.companiesRepository.findByCnpj(cnpj);
 
@@ -69,6 +71,7 @@ export class RegisterCompanyUseCase {
       postalCode,
       latitude,
       longitude,
+      foodyToken,
     });
 
     await this.companiesRepository.create(company);

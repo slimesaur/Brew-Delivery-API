@@ -8,6 +8,7 @@ import { EnvModule } from './env/env.module';
 import { EventsModule } from './events/events.module';
 import { LoggerModule } from './logger/logger.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { DeliveryModule } from './delivery/delivery.module';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { NotificationsModule } from './notifications/notifications.module';
     HttpModule,
     NotificationsModule,
     EventsModule,
+    DeliveryModule,
   ],
 })
 export class AppModule {}

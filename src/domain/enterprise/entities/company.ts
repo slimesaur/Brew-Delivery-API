@@ -18,6 +18,8 @@ export interface CompanyProps {
   createdAt: Date;
   updatedAt?: Date | null;
   deletedAt?: Date | null;
+  foodyToken?: string;
+  foodyWebhook?: string;
 }
 
 export class Company extends Entity<CompanyProps> {

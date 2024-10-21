@@ -55,15 +55,38 @@ model Company {
   latitude    Decimal
   longitude   Decimal
 
-  created_at DateTime         @default(now())
-  updated_at DateTime         @default(now()) @updatedAt
-  users      User[]
-  products   ProductProduct[]
-  orders     Order[]
-  lines      OrderLine[]
-  payments   Payment[]
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @updatedAt
+
+  foody_token   String?
+  foody_webhook String?
+  freight       Json?
+
+  users    User[]
+  products ProductProduct[]
+  orders   Order[]
+  lines    OrderLine[]
+  payments Payment[]
+  freights Freight[]
 
   @@map("companies")
+}
+
+model Freight {
+  id           String @id @default(uuid())
+  base_value   Int
+  per_km       Int
+  max_distance Int // Max distance to calculate the freight and
+  other_values Json // {[key: string with km]: value base per km} Example: {"1": 0, "5": 2} Until 1km is free, after 5km is 2 per km
+
+  company_id String?
+
+  updated_at DateTime @default(now()) @updatedAt
+  created_at DateTime @default(now())
+
+  company Company? @relation(fields: [company_id], references: [id])
+
+  @@map("freights")
 }
 
 model Notification {
@@ -277,8 +300,13 @@ model Order {
   delivery_address      String
   delivery_number       String
   delivery_postal_code  String
+  delivery_neighborhood String
+  delivery_city         String
+  delivery_state        String
+  delivery_country      String
   delivery_complement   String?
   delivery_instructions String?
+  delivery_id           String?
 
   client_name   String
   contact_phone String

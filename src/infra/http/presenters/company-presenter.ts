@@ -1,5 +1,7 @@
 import { Company } from '@/domain/enterprise/entities/company';
 
+import { hideToken } from '@/utils/hide-token';
+
 export class Presenter {
   static toHTTP(company: Company) {
     return {
@@ -16,6 +18,8 @@ export class Presenter {
       postal_code: company.get('postalCode'),
       state: company.get('state'),
       created_at: company.get('createdAt'),
+      foody_token: hideToken(company.get('foodyToken')),
+      foody_webhook: hideToken(company.get('foodyWebhook')),
       updated_at: company.get('updatedAt') || undefined,
     };
   }

@@ -51,6 +51,9 @@ export const envSchema = z.object({
   CLICKSEND_KEY: z.string(),
   CLICKSEND_HOST: z.string(),
   CLICKSEND_TEST: z.coerce.boolean().optional().default(false),
+
+  // foody delivery
+  FOODY_DELIVERY_URL: z.string(),
 });
 
 export type Env = z.infer<typeof envSchema>;

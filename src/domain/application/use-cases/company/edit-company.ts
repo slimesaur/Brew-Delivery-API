@@ -25,6 +25,8 @@ interface EditCompanyUseCaseRequest {
   latitude?: number;
   longitude?: number;
   isOpen?: boolean;
+  foodyToken?: string;
+  foodyWebhook?: string;
 }
 
 type EditCompanyUseCaseResponse = Either<
@@ -52,6 +54,8 @@ export class EditCompanyUseCase {
     latitude,
     longitude,
     isOpen,
+    foodyToken,
+    foodyWebhook,
   }: EditCompanyUseCaseRequest): Promise<EditCompanyUseCaseResponse> {
     const company = await this.companiesRepository.findById(companyId);
 
@@ -86,6 +90,8 @@ export class EditCompanyUseCase {
       latitude: latitude,
       longitude: longitude,
       isOpen: isOpen,
+      foodyToken: foodyToken,
+      foodyWebhook: foodyWebhook,
     });
 
     await this.companiesRepository.save(company);
