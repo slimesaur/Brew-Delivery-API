@@ -4,15 +4,17 @@ import { PaginatedResult } from '@/core/repositories/paginated-result';
 import {
   ProductTemplatesRepository,
   PaginationProductTemplateParams,
-} from '@/domain/application/repositories/productTemplates-repository';
+} from '@/domain/application/repositories/product-templates-repository';
 
-import { ProductTemplate } from '@/domain/enterprise/entities/productTemplate';
+import { ProductTemplate } from '@/domain/enterprise/entities/product-template';
 
-import { PrismaProductTemplateMapper } from '../mappers/prisma-productTemplate-mapper';
+import { PrismaProductTemplateMapper } from '../mappers/prisma-product-template-mapper';
 import { PrismaService } from '../prisma.service';
 
 @Injectable()
-export class PrismaProductTemplatesRepository implements ProductTemplatesRepository {
+export class PrismaProductTemplatesRepository
+  implements ProductTemplatesRepository
+{
   constructor(private prisma: PrismaService) {}
 
   async findById(id: string): Promise<ProductTemplate | null> {

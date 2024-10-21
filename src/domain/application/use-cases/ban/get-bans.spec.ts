@@ -15,9 +15,7 @@ describe('Get Bans', () => {
   it('should be able to update a ban', async () => {
     const bans = [makeBan(), makeBan(), makeBan()];
 
-    await Promise.all(
-      bans.map((ban) => bansRepository.create(ban)),
-    );
+    await Promise.all(bans.map((ban) => bansRepository.create(ban)));
 
     const result = await sut.execute();
 

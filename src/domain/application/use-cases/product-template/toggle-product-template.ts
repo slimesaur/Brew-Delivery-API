@@ -25,7 +25,8 @@ export class ToggleProductTemplateUseCase {
   async execute({
     productTemplateId,
   }: ToggleProductTemplateUseCaseRequest): Promise<ToggleProductTemplateUseCaseResponse> {
-    const productTemplate = await this.productTemplatesRepository.findById(productTemplateId);
+    const productTemplate =
+      await this.productTemplatesRepository.findById(productTemplateId);
 
     if (!productTemplate) {
       return left(new ResourceNotFoundError('id', productTemplateId));

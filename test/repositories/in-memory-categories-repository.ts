@@ -27,9 +27,7 @@ export class InMemoryCategoriesRepository implements CategoriesRepository {
   }
 
   async delete(category: Category): Promise<void> {
-    this.items = this.items.map((item) =>
-      item.id.equals(category.id) ? category : item,
-    );
+    this.items = this.items.filter((item) => !item.id.equals(category.id));
   }
 
   async findById(id: string): Promise<Category | null> {

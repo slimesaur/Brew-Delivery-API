@@ -17,6 +17,10 @@ const providers: ClassProvider[] = [
   { provide: R.CategoriesRepository, useClass: P.PrismaCategoriesRepository },
   { provide: R.CompaniesRepository, useClass: P.PrismaCompaniesRepository },
   { provide: R.AttachmentsRepository, useClass: P.PrismaAttachmentsRepository },
+  {
+    provide: R.ProductTemplatesRepository,
+    useClass: P.PrismaProductTemplatesRepository,
+  },
   { provide: R.FreightsRepository, useClass: P.PrismaFreightsRepository },
 ];
 

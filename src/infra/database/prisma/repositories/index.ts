@@ -5,4 +5,5 @@ export * from './prisma-categories-repository';
 export * from './prisma-companies-repository';
 export * from './prisma-bans-repository';
 export * from './prisma-attachments-repository';
+export * from './prisma-product-templates-repository';
 export * from './prisma-freights-repository';

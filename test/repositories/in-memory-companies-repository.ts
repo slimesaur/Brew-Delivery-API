@@ -53,9 +53,7 @@ export class InMemoryCompaniesRepository implements CompaniesRepository {
   }
 
   async delete(company: Company): Promise<void> {
-    this.items = this.items.map((item) =>
-      item.id.equals(company.id) ? company : item,
-    );
+    this.items = this.items.filter((item) => !item.id.equals(company.id));
   }
 
   async findById(id: string): Promise<Company | null> {

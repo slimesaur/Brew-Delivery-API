@@ -12,9 +12,7 @@ type GetBansUseCaseResponse = Either<null, PaginatedBanResult>;
 export class GetBansUseCase {
   constructor(private bansRepository: BansRepository) {}
 
-  async execute(
-    params?: PaginationBanParams,
-  ): Promise<GetBansUseCaseResponse> {
+  async execute(params?: PaginationBanParams): Promise<GetBansUseCaseResponse> {
     const pagination = new PaginationParams(params);
 
     const bans = await this.bansRepository.findMany(pagination);

@@ -7,7 +7,10 @@ import {
   PaginationProductTemplateParams,
 } from '../../repositories';
 
-type GetProductTemplatesUseCaseResponse = Either<null, PaginatedProductTemplateResult>;
+type GetProductTemplatesUseCaseResponse = Either<
+  null,
+  PaginatedProductTemplateResult
+>;
 
 export class GetProductTemplatesUseCase {
   constructor(private productTemplatesRepository: ProductTemplatesRepository) {}
@@ -17,7 +20,8 @@ export class GetProductTemplatesUseCase {
   ): Promise<GetProductTemplatesUseCaseResponse> {
     const pagination = new PaginationParams(params);
 
-    const productTemplates = await this.productTemplatesRepository.findMany(pagination);
+    const productTemplates =
+      await this.productTemplatesRepository.findMany(pagination);
 
     return right(productTemplates);
   }

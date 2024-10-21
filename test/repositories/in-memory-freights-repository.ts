@@ -27,9 +27,7 @@ export class InMemoryFreightsRepository implements FreightsRepository {
   }
 
   async delete(freight: Freight): Promise<void> {
-    this.items = this.items.map((item) =>
-      item.id.equals(freight.id) ? freight : item,
-    );
+    this.items = this.items.filter((item) => !item.id.equals(freight.id));
   }
 
   async findById(id: string): Promise<Freight | null> {

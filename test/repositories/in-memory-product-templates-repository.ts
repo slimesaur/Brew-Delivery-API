@@ -3,10 +3,12 @@ import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
   ProductTemplatesRepository,
   PaginationProductTemplateParams,
-} from '@/domain/application/repositories/productTemplates-repository';
+} from '@/domain/application/repositories/product-templates-repository';
 import { ProductTemplate } from '@/domain/enterprise/entities';
 
-export class InMemoryProductTemplatesRepository implements ProductTemplatesRepository {
+export class InMemoryProductTemplatesRepository
+  implements ProductTemplatesRepository
+{
   public items: ProductTemplate[] = [];
 
   async findMany({ limit, page }: PaginationProductTemplateParams) {
@@ -27,8 +29,8 @@ export class InMemoryProductTemplatesRepository implements ProductTemplatesRepos
   }
 
   async delete(productTemplate: ProductTemplate): Promise<void> {
-    this.items = this.items.map((item) =>
-      item.id.equals(productTemplate.id) ? productTemplate : item,
+    this.items = this.items.filter(
+      (item) => !item.id.equals(productTemplate.id),
     );
   }
 

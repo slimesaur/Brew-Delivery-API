@@ -27,9 +27,7 @@ export class InMemoryBannersRepository implements BannersRepository {
   }
 
   async delete(banner: Banner): Promise<void> {
-    this.items = this.items.map((item) =>
-      item.id.equals(banner.id) ? banner : item,
-    );
+    this.items = this.items.filter((item) => !item.id.equals(banner.id));
   }
 
   async findById(id: string): Promise<Banner | null> {

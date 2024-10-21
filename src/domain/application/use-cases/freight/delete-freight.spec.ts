@@ -15,6 +15,8 @@ describe('Delete Freight', () => {
   it('should be able to desactive a freight', async () => {
     const freight = makeFreight();
 
+    console.log(freightsRepository.items);
+
     await freightsRepository.create(freight);
 
     const result = await sut.execute({
@@ -27,6 +29,7 @@ describe('Delete Freight', () => {
     }
 
     expect(result.isRight()).toBe(true);
+    console.log(freightsRepository.items);
     expect(freightsRepository.items.length).toBe(0);
   });
 });
