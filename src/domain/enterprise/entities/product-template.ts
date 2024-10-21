@@ -33,4 +33,9 @@ export class ProductTemplate extends Entity<ProductTemplateProps> {
 
     return template;
   }
+
+  public toggle() {
+    this.props.deletedAt = this.props.deletedAt ? null : new Date();
+    this.touch();
+  }
 }

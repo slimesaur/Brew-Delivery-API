@@ -5,3 +5,7 @@ export * from './categories-repository';
 export * from './bans-repository';
 export * from './banners-repository';
 export * from './attachments-repository';
+export * from './freights-repository';
+export * from './product-templates-repository';
+export * from './freights-repository';
+export * from './freights-repository';

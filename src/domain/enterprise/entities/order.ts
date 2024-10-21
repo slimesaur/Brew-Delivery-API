@@ -4,6 +4,7 @@ import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
 import { OrderLineList } from './order-line-list';
 import { OrderCouponList } from './order-coupon-list';
+import { OrderEventList } from './order-event-list';
 
 export type OrderStatus =
   | 'DRAFT' // This status is used to represent an order that is being created but not yet submitted.
@@ -39,9 +40,14 @@ export interface OrderProps {
   longitude: number;
   deliveryAddress: string;
   deliveryNumber: string;
+  deliveryNeighborhood: string;
+  deliveryCity: string;
+  deliveryState: string;
+  deliveryCountry: string;
   deliveryPostalCode: string;
   deliveryComplement?: string | null;
   deliveryInstructions?: string | null;
+  deliveryId?: string | null;
 
   clientName: string;
   contactPhone: string;
@@ -60,13 +66,14 @@ export interface OrderProps {
 
   metadata?: Record<string, any>;
 
+  events: OrderEventList;
   lines: OrderLineList;
   coupons: OrderCouponList;
 }
 
 export class Order extends AggregateRoot<OrderProps> {
   static create(
-    props: Optional<OrderProps, 'createdAt' | 'lines' | 'coupons'>,
+    props: Optional<OrderProps, 'createdAt' | 'lines' | 'coupons' | 'events'>,
     id?: UniqueEntityID,
   ) {
     const order = new Order(
@@ -75,6 +82,7 @@ export class Order extends AggregateRoot<OrderProps> {
         createdAt: props.createdAt ?? new Date(),
         lines: props.lines ?? new OrderLineList(),
         coupons: props.coupons ?? new OrderCouponList(),
+        events: props.events ?? new OrderEventList(),
       },
       id,
     );

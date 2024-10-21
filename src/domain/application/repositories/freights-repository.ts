@@ -1,0 +1,16 @@
+import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
+import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { Freight } from '../../enterprise/entities';
+
+export type PaginationFreightParams = PaginationParamsOptions<{}>;
+export type PaginatedFreightResult = PaginatedResult<Freight>;
+
+export abstract class FreightsRepository {
+  abstract findById(id: string): Promise<Freight | null>;
+  abstract findMany(
+    params: PaginationFreightParams,
+  ): Promise<PaginatedFreightResult>;
+  abstract create(freight: Freight): Promise<void>;
+  abstract save(freight: Freight): Promise<void>;
+  abstract delete(freight: Freight): Promise<void>;
+}
