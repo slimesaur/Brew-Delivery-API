@@ -6,6 +6,7 @@ export * from './company';
 export * from './ban';
 export * from './banner';
 export * from './attachment';
-export * from './productTemplate';
+export * from './product-template';
 export * from './freight';
 export * from './freight';
+export * from './product-product';

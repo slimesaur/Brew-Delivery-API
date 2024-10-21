@@ -1,0 +1,48 @@
+import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import {
+  ProductProductsRepository,
+  PaginationProductProductParams,
+} from '@/domain/application/repositories/product-products-repository';
+import { ProductProduct } from '@/domain/enterprise/entities';
+
+export class InMemoryProductProductsRepository
+  implements ProductProductsRepository
+{
+  public items: ProductProduct[] = [];
+
+  async findMany({ limit, page }: PaginationProductProductParams) {
+    const start = (page - 1) * limit;
+    const end = start + limit;
+    const data = this.items.slice(start, end);
+
+    return new PaginatedResult({
+      data: data,
+      total: this.items.length,
+      limit: limit,
+      page: page,
+    });
+  }
+
+  async create(productProduct: ProductProduct) {
+    this.items.push(productProduct);
+  }
+
+  async delete(productProduct: ProductProduct): Promise<void> {
+    this.items = this.items.filter(
+      (item) => !item.id.equals(productProduct.id),
+    );
+  }
+
+  async findById(id: string): Promise<ProductProduct | null> {
+    return (
+      this.items.find((item) => item.id.equals(new UniqueEntityID(id))) || null
+    );
+  }
+
+  async save(productProduct: ProductProduct): Promise<void> {
+    this.items = this.items.map((item) =>
+      item.id.equals(productProduct.id) ? productProduct : item,
+    );
+  }
+}

@@ -14,6 +14,11 @@ export interface ProductProductProps {
 }
 
 export class ProductProduct extends Entity<ProductProductProps> {
+  public toggle() {
+    this.props.active = !this.props.active;
+    this.touch();
+  }
+
   static create(
     props: Optional<ProductProductProps, 'createdAt'>,
     id?: UniqueEntityID,

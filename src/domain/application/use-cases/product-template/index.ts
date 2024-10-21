@@ -1,4 +1,4 @@
-export { RegisterProductTemplateUseCase } from './register-productTemplate';
-export { EditProductTemplateUseCase } from './edit-productTemplate';
-export { GetProductTemplatesUseCase } from './get-productTemplates';
-export { ToggleProductTemplateUseCase } from './toggle-productTemplate';
+export { RegisterProductTemplateUseCase } from './register-product-template';
+export { EditProductTemplateUseCase } from './edit-product-template';
+export { GetProductTemplatesUseCase } from './get-product-templates';
+export { ToggleProductTemplateUseCase } from './toggle-product-template';

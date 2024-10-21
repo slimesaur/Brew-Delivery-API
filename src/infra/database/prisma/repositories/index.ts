@@ -6,4 +6,5 @@ export * from './prisma-companies-repository';
 export * from './prisma-bans-repository';
 export * from './prisma-attachments-repository';
 export * from './prisma-product-templates-repository';
+export * from './prisma-product-products-repository';
 export * from './prisma-freights-repository';

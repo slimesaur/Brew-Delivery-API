@@ -22,6 +22,10 @@ const providers: ClassProvider[] = [
     useClass: P.PrismaProductTemplatesRepository,
   },
   { provide: R.FreightsRepository, useClass: P.PrismaFreightsRepository },
+  {
+    provide: R.ProductProductsRepository,
+    useClass: P.PrismaProductProductsRepository,
+  },
 ];
 
 @Module({
