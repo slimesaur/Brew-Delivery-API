@@ -11,7 +11,7 @@ export class Presenter {
       order_id: payment.get('orderId')?.toString(),
       card_id: payment.get('cardId')?.toString(),
       meta: payment.get('metadata'),
-      amount: payment.get('amount').integer,
+      amount: payment.get('amount').float,
       created_at: payment.get('createdAt'),
       updated_at: payment.get('updatedAt'),
     };

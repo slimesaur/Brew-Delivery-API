@@ -25,6 +25,7 @@ interface EditCompanyUseCaseRequest {
   isOpen?: boolean;
   foodyToken?: string;
   foodyWebhook?: string;
+  tax?: number;
 }
 
 type EditCompanyUseCaseResponse = Either<
@@ -54,6 +55,7 @@ export class EditCompanyUseCase {
     isOpen,
     foodyToken,
     foodyWebhook,
+    tax,
   }: EditCompanyUseCaseRequest): Promise<EditCompanyUseCaseResponse> {
     const company = await this.companiesRepository.findById(companyId);
 
@@ -75,6 +77,12 @@ export class EditCompanyUseCase {
       }
     }
 
+    const taxParsed = company.get('tax');
+
+    if (typeof tax === 'number') {
+      taxParsed.set({ amount: tax });
+    }
+
     company.update({
       name: name,
       cnpj: cnpj,
@@ -87,6 +95,7 @@ export class EditCompanyUseCase {
       postalCode: postalCode,
       latitude: latitude,
       longitude: longitude,
+      tax: taxParsed,
       isOpen: isOpen,
       foodyToken: foodyToken,
       foodyWebhook: foodyWebhook,

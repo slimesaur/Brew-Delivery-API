@@ -6,7 +6,7 @@ export class Presenter {
       id: product.id.toString(),
       company_id: product.get('companyId').toString(),
       product_id: product.get('productTemplateId').toString(),
-      price: product.get('price').integer,
+      price: product.get('price').float,
       active: Boolean(product.get('active')),
       deleted_at: product.get('deletedAt'),
       created_at: product.get('createdAt'),

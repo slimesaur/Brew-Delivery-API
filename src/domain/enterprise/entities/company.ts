@@ -1,3 +1,4 @@
+import { Amount } from '@/core/entities/amount';
 import { Entity } from '@/core/entities/entity';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
@@ -14,6 +15,7 @@ export interface CompanyProps {
   postalCode: string;
   latitude: number;
   longitude: number;
+  tax: Amount;
   isOpen?: boolean;
   createdAt: Date;
   updatedAt?: Date | null;

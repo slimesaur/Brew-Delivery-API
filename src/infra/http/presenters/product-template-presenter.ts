@@ -11,7 +11,7 @@ export class Presenter {
       attachment_id: producttemplate.get('attachmentId')?.toString(),
       category_id: producttemplate.get('categoryId')?.toString(),
       subcategory_id: producttemplate.get('subCategoryId')?.toString(),
-      standard_price: producttemplate.get('standardPrice').integer,
+      standard_price: producttemplate.get('standardPrice').float,
       meta: producttemplate.get('metadata'),
       deleted_at: producttemplate.get('deletedAt'),
       created_at: producttemplate.get('createdAt'),

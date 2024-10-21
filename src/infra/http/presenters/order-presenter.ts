@@ -39,10 +39,10 @@ export class Presenter {
       recipient_document: order.get('recipientDocument'),
       observation: order.get('observation'),
       app_version: order.get('appVersion'),
-      delivery_fee: order.get('deliveryFee').integer,
-      discount: order.get('discount').integer,
-      subtotal: order.get('subtotal').integer,
-      total: order.get('total').integer,
+      delivery_fee: order.get('deliveryFee').float,
+      discount: order.get('discount').float,
+      subtotal: order.get('subtotal').float,
+      total: order.get('total').float,
       meta: order.get('metadata'),
     };
   }

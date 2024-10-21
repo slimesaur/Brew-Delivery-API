@@ -4,6 +4,7 @@ import { Company, Email } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
 import { CompaniesRepository } from '../../repositories';
+import { Amount } from '@/core/entities/amount';
 
 interface RegisterCompanyUseCaseRequest {
   name: string;
@@ -17,6 +18,7 @@ interface RegisterCompanyUseCaseRequest {
   postalCode: string;
   latitude: number;
   longitude: number;
+  tax: number;
   foodyToken?: string;
 }
 
@@ -43,6 +45,7 @@ export class RegisterCompanyUseCase {
     postalCode,
     latitude,
     longitude,
+    tax,
     foodyToken,
   }: RegisterCompanyUseCaseRequest): Promise<RegisterCompanyUseCaseResponse> {
     const companyWithCnpj = await this.companiesRepository.findByCnpj(cnpj);
@@ -57,6 +60,8 @@ export class RegisterCompanyUseCase {
       return left(emailParsed.value);
     }
 
+    const taxParsed = new Amount({ amount: tax });
+
     const company = Company.create({
       name,
       cnpj,
@@ -69,6 +74,7 @@ export class RegisterCompanyUseCase {
       postalCode,
       latitude,
       longitude,
+      tax: taxParsed,
       foodyToken,
     });
 

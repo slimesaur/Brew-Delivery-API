@@ -14,6 +14,7 @@ export class Presenter {
       country: company.get('country'),
       latitude: company.get('latitude'),
       longitude: company.get('longitude'),
+      tax: company.get('tax').float,
       postal_code: company.get('postalCode'),
       state: company.get('state'),
       created_at: company.get('createdAt'),

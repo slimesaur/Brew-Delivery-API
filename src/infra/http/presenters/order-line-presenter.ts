@@ -11,12 +11,12 @@ export class Presenter {
       sku: orderline.get('sku'),
       name: orderline.get('name'),
       quantity: orderline.get('quantity'),
-      unit_price: orderline.get('unitPrice').integer,
-      subtotal: orderline.get('subtotal').integer,
-      fixed_discount: orderline.get('fixedDiscount').integer,
+      unit_price: orderline.get('unitPrice').float,
+      subtotal: orderline.get('subtotal').float,
+      fixed_discount: orderline.get('fixedDiscount').float,
       percentage_discount: orderline.get('percentageDiscount'),
-      discount: orderline.get('discount').integer,
-      total: orderline.get('total').integer,
+      discount: orderline.get('discount').float,
+      total: orderline.get('total').float,
       created_at: orderline.get('createdAt'),
     };
   }

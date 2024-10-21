@@ -1,3 +1,4 @@
+import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Company, CompanyProps } from '@/domain/enterprise/entities/company';
 import { PrismaCompanyMapper } from '@/infra/database/prisma/mappers/prisma-company-mapper';
@@ -23,6 +24,9 @@ export function makeCompany(
       longitude: faker.location.longitude(),
       postalCode: faker.location.zipCode(),
       state: faker.location.state(),
+      tax: new Amount({
+        amount: faker.helpers.rangeToNumber({ min: 100, max: 99999 }),
+      }),
       ...override,
     },
     id,

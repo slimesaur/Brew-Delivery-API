@@ -1,3 +1,4 @@
+import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Company } from '@/domain/enterprise/entities/company';
 import { Company as PrismaCompany, Prisma } from '@prisma/client';
@@ -15,6 +16,7 @@ export class PrismaCompanyMapper {
         country: raw.country,
         latitude: Number(raw.latitude),
         longitude: Number(raw.longitude),
+        tax: new Amount({ amount: raw.tax, isInteger: true }),
         postalCode: raw.postal_code,
         state: raw.state,
         createdAt: raw.created_at,
@@ -38,6 +40,7 @@ export class PrismaCompanyMapper {
       country: company.get('country'),
       latitude: company.get('latitude'),
       longitude: company.get('longitude'),
+      tax: company.get('tax').integer,
       postal_code: company.get('postalCode'),
       state: company.get('state'),
       foody_token: company.get('foodyToken'),

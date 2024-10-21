@@ -25,12 +25,12 @@ ex:
  - Desativa a empresa DELETE /companies/:id
  - Atualiza o attachment POST /companies/:id/attachments/:field_name ex: POST /companies/1/attachments/logo
 
-
  uses-cases
   product template
   product variant
   coupon
   payment
+  user-address
 
 controllers
   company
