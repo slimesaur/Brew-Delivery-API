@@ -1,11 +1,9 @@
-import { Body, Controller, Post, UsePipes } from '@nestjs/common';
-import { z } from 'zod';
-
 import { AppError } from '@/core/errors/app-error';
 import { AuthenticateUserByPasswordUseCase } from '@/domain/application/use-cases';
-
 import { Public } from '@/infra/auth/public';
 import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
+import { Body, Controller, Post, UsePipes } from '@nestjs/common';
+import { z } from 'zod';
 
 const authenticateBodySchema = z.object({
   email: z.string().email(),

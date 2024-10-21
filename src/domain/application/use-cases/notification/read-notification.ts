@@ -1,9 +1,8 @@
-import { Injectable } from '@nestjs/common';
-
 import { Either, left, right } from '@/core/either';
 import { NotAllowedError, ResourceNotFoundError } from '@/core/errors';
-
 import { Notification } from '@/domain/enterprise/entities/notification';
+import { Injectable } from '@nestjs/common';
+
 import { NotificationsRepository } from '../../repositories/notifications-repository';
 
 interface ReadNotificationUseCaseRequest {

@@ -1,12 +1,11 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { JwtService, TokenExpiredError as JwtExpired } from '@nestjs/jwt';
-
+import { left, right } from '@/core/either';
+import { TokenExpiredError, InvalidTokenError } from '@/core/errors';
 import {
   DecryptResponse,
   Encrypter,
 } from '@/domain/application/cryptography/encrypter';
-import { TokenExpiredError, InvalidTokenError } from '@/core/errors';
-import { left, right } from '@/core/either';
+import { Injectable, Logger } from '@nestjs/common';
+import { JwtService, TokenExpiredError as JwtExpired } from '@nestjs/jwt';
 
 import { CacheRepository } from '../cache/cache-repository';
 import { EnvService } from '../env/env.service';

@@ -1,12 +1,10 @@
+import { Either, left, right } from '@/core/either';
+import { Amount } from '@/core/entities/amount';
+import { ResourceNotFoundError } from '@/core/errors';
+import { ProductProduct } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { Either, left, right } from '@/core/either';
-import { ProductProduct } from '@/domain/enterprise/entities';
-
 import { ProductProductsRepository } from '../../repositories';
-
-import { ResourceNotFoundError } from '@/core/errors';
-import { Amount } from '@/core/entities/amount';
 
 interface EditProductProductUseCaseRequest {
   productProductId: string;

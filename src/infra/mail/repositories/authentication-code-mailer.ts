@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
-import { MailService } from '../mail.service';
 import {
   AuthenticationCodeMailer,
   AuthenticationCodeMailerProps,
 } from '@/domain/application/mail/authentication-code-mailer';
+import { Injectable } from '@nestjs/common';
+
+import { MailService } from '../mail.service';
 
 @Injectable()
 export class MailerAuthenticationCode implements AuthenticationCodeMailer {

@@ -1,10 +1,9 @@
+import { Either, right } from '@/core/either';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { Category } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { Either, right } from '@/core/either';
-import { Category } from '@/domain/enterprise/entities';
-
 import { CategoriesRepository } from '../../repositories';
-import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 
 interface RegisterCategoryUseCaseRequest {
   name: string;

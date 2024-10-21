@@ -1,11 +1,9 @@
+import { AppError } from '@/core/errors/app-error';
+import { EditUserUseCase } from '@/domain/application/use-cases';
+import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
+import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
 import { Body, Controller, Param, Patch } from '@nestjs/common';
 import { z } from 'zod';
-
-import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
-import { EditUserUseCase } from '@/domain/application/use-cases';
-
-import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
-import { AppError } from '@/core/errors/app-error';
 
 const editAccountBodySchema = z.object({
   name: z.string().optional(),

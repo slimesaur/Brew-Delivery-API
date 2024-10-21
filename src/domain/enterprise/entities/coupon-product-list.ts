@@ -1,4 +1,5 @@
 import { WatchedList } from '@/core/entities/watched-list';
+
 import { CouponProduct } from './coupon-product';
 
 export class CouponProductList extends WatchedList<CouponProduct> {

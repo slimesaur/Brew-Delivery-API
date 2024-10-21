@@ -1,14 +1,12 @@
-import { Injectable } from '@nestjs/common';
-import { Company as PrismaCompany } from '@prisma/client';
-
+import { PaginatedResult } from '@/core/repositories/paginated-result';
 import {
   CompaniesRepository,
   FindManyNearbyParams,
   PaginationCompanyParams,
 } from '@/domain/application/repositories/companies-repository';
-
 import { Company } from '@/domain/enterprise/entities/company';
-import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { Injectable } from '@nestjs/common';
+import { Company as PrismaCompany } from '@prisma/client';
 
 import { PrismaCompanyMapper } from '../mappers/prisma-company-mapper';
 import { PrismaService } from '../prisma.service';

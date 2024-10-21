@@ -1,11 +1,10 @@
-import { faker } from '@faker-js/faker';
-
+import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Freight, FreightProps } from '@/domain/enterprise/entities';
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@/infra/database/prisma/prisma.service';
 import { PrismaFreightMapper } from '@/infra/database/prisma/mappers/prisma-freight-mapper';
-import { Amount } from '@/core/entities/amount';
+import { PrismaService } from '@/infra/database/prisma/prisma.service';
+import { faker } from '@faker-js/faker';
+import { Injectable } from '@nestjs/common';
 
 export function makeFreight(
   override: Partial<FreightProps> = {},

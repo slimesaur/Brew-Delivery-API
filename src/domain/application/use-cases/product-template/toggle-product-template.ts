@@ -1,11 +1,9 @@
+import { Either, left, right } from '@/core/either';
+import { ResourceNotFoundError } from '@/core/errors';
+import { ProductTemplate } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { Either, left, right } from '@/core/either';
-import { ProductTemplate } from '@/domain/enterprise/entities';
-
 import { ProductTemplatesRepository } from '../../repositories';
-
-import { ResourceNotFoundError } from '@/core/errors';
 
 interface ToggleProductTemplateUseCaseRequest {
   productTemplateId: string;

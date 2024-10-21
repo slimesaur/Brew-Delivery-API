@@ -1,7 +1,8 @@
-import { RegisterCompanyUseCase } from './register-company';
-import { InMemoryCompaniesRepository } from 'test/repositories/in-memory-companies-repository';
-import { AlreadyExistsError, EmailBadFormattedError } from '@/core/errors';
+import { EmailBadFormattedError } from '@/core/errors';
 import { makeCompany } from 'test/factories/make-company';
+import { InMemoryCompaniesRepository } from 'test/repositories/in-memory-companies-repository';
+
+import { RegisterCompanyUseCase } from './register-company';
 
 let inMemoryCompaniesRepository: InMemoryCompaniesRepository;
 

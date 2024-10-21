@@ -1,9 +1,10 @@
-import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository';
-import { FakeHasher } from 'test/cryptography/fake-hasher';
-import { FakeEncrypter } from 'test/cryptography/fake-encrypter';
-import { AuthenticateUserByPasswordUseCase } from './authenticate-user-by-password';
-import { makeUser } from 'test/factories/make-user';
 import { WrongCredentialsError } from '@/core/errors';
+import { FakeEncrypter } from 'test/cryptography/fake-encrypter';
+import { FakeHasher } from 'test/cryptography/fake-hasher';
+import { makeUser } from 'test/factories/make-user';
+import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository';
+
+import { AuthenticateUserByPasswordUseCase } from './authenticate-user-by-password';
 
 let inMemoryUsersRepository: InMemoryUsersRepository;
 let fakeHasher: FakeHasher;

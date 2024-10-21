@@ -1,3 +1,5 @@
+import { ReadNotificationUseCase } from '@/domain/application/use-cases';
+import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
 import {
   BadRequestException,
   Controller,
@@ -5,8 +7,6 @@ import {
   Param,
   Patch,
 } from '@nestjs/common';
-import { ReadNotificationUseCase } from '@/domain/application/use-cases';
-import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
 
 @Controller('/notifications/:notificationId/read')
 export class ReadNotificationController {

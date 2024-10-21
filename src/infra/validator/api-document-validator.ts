@@ -1,5 +1,4 @@
 import { DocumentValidator, ICheck } from '@/domain/application/validator';
-
 import { cpf } from 'cpf-cnpj-validator';
 
 export class ApiDocumentValidator extends DocumentValidator {

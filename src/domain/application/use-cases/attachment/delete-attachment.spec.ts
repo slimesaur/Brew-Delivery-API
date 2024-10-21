@@ -1,8 +1,9 @@
-import { InMemoryAttachmentsRepository } from 'test/repositories/in-memory-attachments-repository';
-import { DeleteAttachmentUseCase } from './delete-attachment';
-import { FakeUploader } from 'test/storage/fake-uploader';
 import { ResourceNotFoundError } from '@/core/errors';
 import { makeAttachment } from 'test/factories/make-attachment';
+import { InMemoryAttachmentsRepository } from 'test/repositories/in-memory-attachments-repository';
+import { FakeUploader } from 'test/storage/fake-uploader';
+
+import { DeleteAttachmentUseCase } from './delete-attachment';
 
 let inMemoryAttachmentsRepository: InMemoryAttachmentsRepository;
 let fakeUploader: FakeUploader;

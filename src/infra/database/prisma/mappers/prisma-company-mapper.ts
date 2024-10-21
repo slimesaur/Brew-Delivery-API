@@ -1,6 +1,6 @@
-import { Company as PrismaCompany, Prisma } from '@prisma/client';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Company } from '@/domain/enterprise/entities/company';
+import { Company as PrismaCompany, Prisma } from '@prisma/client';
 
 export class PrismaCompanyMapper {
   static toDomain(raw: PrismaCompany): Company {

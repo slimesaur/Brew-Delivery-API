@@ -1,6 +1,6 @@
-import { Card as PrismaCard, Prisma } from '@prisma/client';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Card, CardProps } from '@/domain/enterprise/entities';
+import { Card as PrismaCard, Prisma } from '@prisma/client';
 
 export class PrismaCardMapper {
   static toDomain(raw: PrismaCard): Card {

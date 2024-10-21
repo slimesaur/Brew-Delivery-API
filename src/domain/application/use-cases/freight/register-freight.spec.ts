@@ -1,7 +1,7 @@
-import { RegisterFreightUseCase } from './register-freight';
+import { makeFreight } from 'test/factories/make-freight';
 import { InMemoryFreightsRepository } from 'test/repositories/in-memory-freights-repository';
 
-import { makeFreight } from 'test/factories/make-freight';
+import { RegisterFreightUseCase } from './register-freight';
 
 let inMemoryFreightsRepository: InMemoryFreightsRepository;
 

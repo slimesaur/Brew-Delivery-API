@@ -1,12 +1,10 @@
+import { AppError } from '@/core/errors/app-error';
+import { RegisterUserUseCase } from '@/domain/application/use-cases';
+import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
+import { Public } from '@/infra/auth/public';
+import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
 import { Body, Controller, Post } from '@nestjs/common';
 import { z } from 'zod';
-
-import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
-import { RegisterUserUseCase } from '@/domain/application/use-cases';
-
-import { Public } from '@/infra/auth/public';
-import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
-import { AppError } from '@/core/errors/app-error';
 
 const createAccountBodySchema = z.object({
   name: z.string(),

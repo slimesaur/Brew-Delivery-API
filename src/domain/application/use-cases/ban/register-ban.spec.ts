@@ -1,7 +1,7 @@
-import { RegisterBanUseCase } from './register-ban';
+import { makeBan } from 'test/factories/make-ban';
 import { InMemoryBansRepository } from 'test/repositories/in-memory-bans-repository';
 
-import { makeBan } from 'test/factories/make-ban';
+import { RegisterBanUseCase } from './register-ban';
 
 let inMemoryBansRepository: InMemoryBansRepository;
 

@@ -1,12 +1,11 @@
-import { ClassProvider, Module } from '@nestjs/common';
+import * as D from '@/domain/application/mail';
 import { MailerModule } from '@nestjs-modules/mailer';
 import { HandlebarsAdapter } from '@nestjs-modules/mailer/dist/adapters/handlebars.adapter';
+import { ClassProvider, Module } from '@nestjs/common';
 
-import { MailService } from './mail.service';
 import { EnvModule } from '../env/env.module';
 import { EnvService } from '../env/env.service';
-
-import * as D from '@/domain/application/mail';
+import { MailService } from './mail.service';
 import * as I from './repositories';
 
 const providers: ClassProvider[] = [

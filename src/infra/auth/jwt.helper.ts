@@ -1,9 +1,7 @@
+import { Either, left, right } from '@/core/either';
+import { Encrypter } from '@/domain/application/cryptography';
 import { Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
-
-import { Either, left, right } from '@/core/either';
-
-import { Encrypter } from '@/domain/application/cryptography';
 
 export const tokenPayloadSchema = z.object({
   sub: z.string().uuid(),

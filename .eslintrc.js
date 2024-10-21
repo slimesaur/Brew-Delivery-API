@@ -22,14 +22,7 @@ module.exports = {
     '@typescript-eslint/explicit-module-boundary-types': 'off',
     '@typescript-eslint/no-explicit-any': 'off',
     '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-    '@typescript-eslint/padding-line-between-statements': [
-      'error',
-      {
-        blankLine: 'always',
-        prev: '*',
-        next: ['if', 'return', 'interface', 'type', 'multiline-const'],
-      },
-    ],
+    '@typescript-eslint/no-empty-object-type': 'off',
     'import-helpers/order-imports': [
       'warn',
       {

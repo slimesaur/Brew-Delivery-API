@@ -1,16 +1,17 @@
-import { InMemoryProductTemplatesRepository } from 'test/repositories/in-memory-product-templates-repository';
-import { expect, describe, it, beforeEach } from 'vitest';
-import { EditProductTemplateUseCase } from './edit-product-template';
-import { makeProductTemplate } from 'test/factories/make-product-template';
-import {
-  mockDeleteAttachment,
-  mockUploadAttachment,
-} from 'test/mocks/mock-attachmentspec';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
   InvalidAttachmentTypeError,
   ResourceNotFoundError,
 } from '@/core/errors';
+import { makeProductTemplate } from 'test/factories/make-product-template';
+import {
+  mockDeleteAttachment,
+  mockUploadAttachment,
+} from 'test/mocks/mock-attachmentspec';
+import { InMemoryProductTemplatesRepository } from 'test/repositories/in-memory-product-templates-repository';
+import { expect, describe, it, beforeEach } from 'vitest';
+
+import { EditProductTemplateUseCase } from './edit-product-template';
 
 let productTemplatesRepository: InMemoryProductTemplatesRepository;
 let sut: EditProductTemplateUseCase;

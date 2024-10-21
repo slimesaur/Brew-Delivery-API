@@ -1,6 +1,6 @@
-import { Ban as PrismaBan, Prisma } from '@prisma/client';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Ban } from '@/domain/enterprise/entities';
+import { Ban as PrismaBan, Prisma } from '@prisma/client';
 
 export class PrismaBanMapper {
   static toDomain(raw: PrismaBan): Ban {

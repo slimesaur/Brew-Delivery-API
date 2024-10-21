@@ -1,4 +1,5 @@
 import { WatchedList } from '@/core/entities/watched-list';
+
 import { OrderEvent } from './order-event';
 
 export class OrderEventList extends WatchedList<OrderEvent> {

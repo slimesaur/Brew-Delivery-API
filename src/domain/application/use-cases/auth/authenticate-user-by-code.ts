@@ -1,13 +1,11 @@
-import { Injectable } from '@nestjs/common';
-
 import { Either, left, right } from '@/core/either';
 import { WrongCredentialsError } from '@/core/errors';
-
 import { User } from '@/domain/enterprise/entities';
+import { Injectable } from '@nestjs/common';
 
-import { UsersRepository } from '../../repositories/users-repository';
 import { Authenticator } from '../../auth';
 import { Encrypter } from '../../cryptography/encrypter';
+import { UsersRepository } from '../../repositories/users-repository';
 
 interface AuthenticateByCodeCodeUseCaseRequest {
   email: string;

@@ -1,5 +1,6 @@
-import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
+
 import { Freight } from '../../enterprise/entities';
 
 export type PaginationFreightParams = PaginationParamsOptions<{}>;

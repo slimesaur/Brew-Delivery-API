@@ -1,11 +1,9 @@
+import { Either, left, right } from '@/core/either';
+import { ResourceNotFoundError } from '@/core/errors';
+import { Banner } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { Either, left, right } from '@/core/either';
-import { Banner } from '@/domain/enterprise/entities';
-
 import { BannersRepository } from '../../repositories';
-
-import { ResourceNotFoundError } from '@/core/errors';
 
 interface ToggleBannerUseCaseRequest {
   bannerId: string;

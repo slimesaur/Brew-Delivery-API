@@ -1,10 +1,9 @@
+import { Either, right } from '@/core/either';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { Banner } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { Either, right } from '@/core/either';
-import { Banner } from '@/domain/enterprise/entities';
-
 import { BannersRepository } from '../../repositories';
-import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 
 interface RegisterBannerUseCaseRequest {
   name: string;

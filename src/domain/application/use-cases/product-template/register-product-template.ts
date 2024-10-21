@@ -1,11 +1,10 @@
+import { Either, right } from '@/core/either';
+import { Amount } from '@/core/entities/amount';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { ProductTemplate } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { Either, right } from '@/core/either';
-import { ProductTemplate } from '@/domain/enterprise/entities';
-
 import { ProductTemplatesRepository } from '../../repositories';
-import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { Amount } from '@/core/entities/amount';
 
 interface RegisterProductTemplateUseCaseRequest {
   name: string;

@@ -1,12 +1,10 @@
-import { Injectable } from '@nestjs/common';
 import { PaginatedResult } from '@/core/repositories/paginated-result';
-
 import {
   BannersRepository,
   PaginationBannerParams,
 } from '@/domain/application/repositories/banners-repository';
-
 import { Banner } from '@/domain/enterprise/entities/banner';
+import { Injectable } from '@nestjs/common';
 
 import { PrismaBannerMapper } from '../mappers/prisma-banner-mapper';
 import { PrismaService } from '../prisma.service';

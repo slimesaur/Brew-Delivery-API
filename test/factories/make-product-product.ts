@@ -1,14 +1,13 @@
-import { faker } from '@faker-js/faker';
-
+import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
   ProductProduct,
   ProductProductProps,
 } from '@/domain/enterprise/entities';
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@/infra/database/prisma/prisma.service';
 import { PrismaProductProductMapper } from '@/infra/database/prisma/mappers/prisma-product-product-mapper';
-import { Amount } from '@/core/entities/amount';
+import { PrismaService } from '@/infra/database/prisma/prisma.service';
+import { faker } from '@faker-js/faker';
+import { Injectable } from '@nestjs/common';
 
 export function makeProductProduct(
   override: Partial<ProductProductProps> = {},

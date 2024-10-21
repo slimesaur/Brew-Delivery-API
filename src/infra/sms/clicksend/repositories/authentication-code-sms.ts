@@ -1,9 +1,10 @@
-import { Injectable } from '@nestjs/common';
-import { ClickSendService } from '../clicksend.service';
 import {
   AuthenticationCodeSms,
   AuthenticationCodeSmsProps,
 } from '@/domain/application/sms/authentication-code-sms';
+import { Injectable } from '@nestjs/common';
+
+import { ClickSendService } from '../clicksend.service';
 
 @Injectable()
 export class ClicksendAuthenticationCodeSms implements AuthenticationCodeSms {

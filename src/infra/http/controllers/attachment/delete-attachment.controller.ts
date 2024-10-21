@@ -1,7 +1,7 @@
 import { DeleteAttachmentUseCase } from '@/domain/application/use-cases';
+import { Roles } from '@/infra/auth/roles';
 import { Controller, Param, Delete, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { Roles } from '@/infra/auth/roles';
 
 @Controller('/attachments/:attachmentId')
 @Roles(['admin'])

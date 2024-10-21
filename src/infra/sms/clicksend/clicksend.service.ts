@@ -1,10 +1,9 @@
+import { EnvService } from '@/infra/env/env.service';
 import { Injectable, Logger } from '@nestjs/common';
-import Handlebars from 'handlebars';
 import { SmsMessage, SMSApi, SmsMessageCollection } from 'clicksend';
+import Handlebars from 'handlebars';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
-
-import { EnvService } from '@/infra/env/env.service';
 
 interface SendProps {
   to: string;

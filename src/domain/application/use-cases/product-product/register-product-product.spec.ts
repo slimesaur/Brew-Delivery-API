@@ -1,7 +1,7 @@
-import { RegisterProductProductUseCase } from './register-product-product';
+import { makeProductProduct } from 'test/factories/make-product-product';
 import { InMemoryProductProductsRepository } from 'test/repositories/in-memory-product-products-repository';
 
-import { makeProductProduct } from 'test/factories/make-product-product';
+import { RegisterProductProductUseCase } from './register-product-product';
 
 let inMemoryProductProductsRepository: InMemoryProductProductsRepository;
 

@@ -1,8 +1,6 @@
-import { Controller, HttpCode, Post, Param } from '@nestjs/common';
-
 import { ToggleBannerUseCase } from '@/domain/application/use-cases';
-
 import { Roles } from '@/infra/auth/roles';
+import { Controller, HttpCode, Post, Param } from '@nestjs/common';
 
 @Controller('/banners/:id/toggle')
 @Roles(['admin'])

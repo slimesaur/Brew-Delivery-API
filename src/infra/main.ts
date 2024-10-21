@@ -3,10 +3,10 @@ import { NestFactory } from '@nestjs/core';
 import tracer from 'dd-trace';
 import { LoggerErrorInterceptor } from 'nestjs-pino';
 
-import { LoggerService } from './logger/logger.service';
+import { AppModule } from './app.module';
 import { EnvService } from './env/env.service';
 import { AppErrorFilter } from './errors/app-error-filter';
-import { AppModule } from './app.module';
+import { LoggerService } from './logger/logger.service';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {

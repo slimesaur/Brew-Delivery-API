@@ -1,12 +1,10 @@
+import { AppModule } from '@/infra/app.module';
+import { DatabaseModule } from '@/infra/database/database.module';
+import { AppErrorFilter } from '@/infra/errors/app-error-filter';
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import { hash } from 'bcryptjs';
 import request from 'supertest';
-
-import { AppModule } from '@/infra/app.module';
-import { DatabaseModule } from '@/infra/database/database.module';
-import { AppErrorFilter } from '@/infra/errors/app-error-filter';
-
 import { UserFactory } from 'test/factories/make-user';
 
 describe('Authenticate (E2E)', () => {

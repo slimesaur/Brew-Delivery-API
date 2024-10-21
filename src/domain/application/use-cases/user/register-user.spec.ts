@@ -1,5 +1,3 @@
-import { RegisterUserUseCase } from './register-user';
-
 import {
   AlreadyExistsError,
   EmailBadFormattedError,
@@ -9,15 +7,16 @@ import {
   UserWithDocumentInvalid,
   UserWithoutPermissionError,
 } from '@/core/errors';
-
-import { InMemoryCompaniesRepository } from 'test/repositories/in-memory-companies-repository';
-import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository';
-import { InMemoryBansRepository } from 'test/repositories/in-memory-bans-repository';
-import { FakeDocumentValidator } from 'test/validator/fake-document-validator';
 import { FakeHasher } from 'test/cryptography/fake-hasher';
-import { makeUser } from 'test/factories/make-user';
 import { makeBan } from 'test/factories/make-ban';
 import { makeCompany } from 'test/factories/make-company';
+import { makeUser } from 'test/factories/make-user';
+import { InMemoryBansRepository } from 'test/repositories/in-memory-bans-repository';
+import { InMemoryCompaniesRepository } from 'test/repositories/in-memory-companies-repository';
+import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository';
+import { FakeDocumentValidator } from 'test/validator/fake-document-validator';
+
+import { RegisterUserUseCase } from './register-user';
 
 let inMemoryUsersRepository: InMemoryUsersRepository;
 let inMemoryBansRepository: InMemoryBansRepository;

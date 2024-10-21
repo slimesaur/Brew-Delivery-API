@@ -1,12 +1,10 @@
+import { Either, left, right } from '@/core/either';
+import { Amount } from '@/core/entities/amount';
+import { ResourceNotFoundError } from '@/core/errors';
+import { Freight } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { Either, left, right } from '@/core/either';
-import { Freight } from '@/domain/enterprise/entities';
-
 import { FreightsRepository } from '../../repositories';
-
-import { ResourceNotFoundError } from '@/core/errors';
-import { Amount } from '@/core/entities/amount';
 
 interface EditFreightUseCaseRequest {
   freightId: string;

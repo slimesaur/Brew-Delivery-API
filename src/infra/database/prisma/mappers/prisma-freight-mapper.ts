@@ -1,7 +1,7 @@
-import { Freight as PrismaFreight, Prisma } from '@prisma/client';
+import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Freight } from '@/domain/enterprise/entities';
-import { Amount } from '@/core/entities/amount';
+import { Freight as PrismaFreight, Prisma } from '@prisma/client';
 
 export class PrismaFreightMapper {
   static toDomain(raw: PrismaFreight): Freight {

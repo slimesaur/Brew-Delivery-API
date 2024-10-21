@@ -2,7 +2,6 @@ import {
   DocumentValidator,
   ICheck,
 } from '@/domain/application/validator/document-validator';
-
 import { cpf } from 'cpf-cnpj-validator';
 
 export class FakeDocumentValidator extends DocumentValidator {

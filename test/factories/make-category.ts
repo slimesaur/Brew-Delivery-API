@@ -1,10 +1,9 @@
-import { faker } from '@faker-js/faker';
-
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Category, CategoryProps } from '@/domain/enterprise/entities';
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@/infra/database/prisma/prisma.service';
 import { PrismaCategoryMapper } from '@/infra/database/prisma/mappers/prisma-category-mapper';
+import { PrismaService } from '@/infra/database/prisma/prisma.service';
+import { faker } from '@faker-js/faker';
+import { Injectable } from '@nestjs/common';
 
 export function makeCategory(
   override: Partial<CategoryProps> = {},

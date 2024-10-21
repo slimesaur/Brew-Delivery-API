@@ -1,14 +1,12 @@
-import { Module } from '@nestjs/common';
-
 import { Encrypter } from '@/domain/application/cryptography/encrypter';
 import { HashComparer } from '@/domain/application/cryptography/hash-comparer';
 import { HashGenerator } from '@/domain/application/cryptography/hash-generator';
-
-import { JwtEncrypter } from './jwt-encrypter';
-import { BcryptHasher } from './bcrypt-hasher';
+import { Module } from '@nestjs/common';
 
 import { CacheModule } from '../cache/cache.module';
 import { EnvModule } from '../env/env.module';
+import { BcryptHasher } from './bcrypt-hasher';
+import { JwtEncrypter } from './jwt-encrypter';
 
 @Module({
   imports: [CacheModule, EnvModule],

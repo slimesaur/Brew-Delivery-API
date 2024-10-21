@@ -1,11 +1,10 @@
+import { Either, right } from '@/core/either';
+import { Amount } from '@/core/entities/amount';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { Freight } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { Either, right } from '@/core/either';
-import { Freight } from '@/domain/enterprise/entities';
-
 import { FreightsRepository } from '../../repositories';
-import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { Amount } from '@/core/entities/amount';
 
 interface RegisterFreightUseCaseRequest {
   baseValue: number;

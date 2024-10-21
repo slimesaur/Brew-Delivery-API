@@ -1,10 +1,9 @@
+import * as Notifications from '@/domain/application/notifications';
 import { ClassProvider, Module } from '@nestjs/common';
 
-import { WebSocketService } from './websockets/websocket.service';
-
-import * as Notifications from '@/domain/application/notifications';
-import * as WebSockets from './websockets/repositories';
 import { AuthModule } from '../auth/auth.module';
+import * as WebSockets from './websockets/repositories';
+import { WebSocketService } from './websockets/websocket.service';
 
 const providers: ClassProvider[] = [
   {

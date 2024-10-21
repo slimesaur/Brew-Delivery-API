@@ -1,7 +1,8 @@
+import { makeFreight } from 'test/factories/make-freight';
 import { InMemoryFreightsRepository } from 'test/repositories/in-memory-freights-repository';
 import { expect, describe, it, beforeEach } from 'vitest';
+
 import { DeleteFreightUseCase } from './delete-freight';
-import { makeFreight } from 'test/factories/make-freight';
 
 let freightsRepository: InMemoryFreightsRepository;
 let sut: DeleteFreightUseCase;

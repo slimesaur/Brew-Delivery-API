@@ -1,5 +1,3 @@
-import { EditUserUseCase } from './edit-user';
-
 import {
   AlreadyExistsError,
   EmailBadFormattedError,
@@ -8,14 +6,15 @@ import {
   UserWithDocumentInvalid,
   UserWithoutPermissionError,
 } from '@/core/errors';
-
-import { InMemoryCompaniesRepository } from 'test/repositories/in-memory-companies-repository';
-import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository';
-import { FakeDocumentValidator } from 'test/validator/fake-document-validator';
 import { FakeHasher } from 'test/cryptography/fake-hasher';
 import { makeCompany } from 'test/factories/make-company';
 import { makeUser } from 'test/factories/make-user';
+import { InMemoryCompaniesRepository } from 'test/repositories/in-memory-companies-repository';
+import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository';
+import { FakeDocumentValidator } from 'test/validator/fake-document-validator';
+
 import { DeleteBanUseCase, RegisterBanUseCase } from '../ban';
+import { EditUserUseCase } from './edit-user';
 
 let inMemoryUsersRepository: InMemoryUsersRepository;
 let inMemoryCompaniesRepository: InMemoryCompaniesRepository;

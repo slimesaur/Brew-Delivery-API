@@ -1,6 +1,6 @@
-import { User as PrismaUser, Prisma } from '@prisma/client';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { User } from '@/domain/enterprise/entities/user';
+import { User as PrismaUser, Prisma } from '@prisma/client';
 
 export class PrismaUserMapper {
   static toDomain(raw: PrismaUser): User {

@@ -1,11 +1,9 @@
+import { Either, left, right } from '@/core/either';
+import { ResourceNotFoundError } from '@/core/errors';
+import { Company } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { Either, left, right } from '@/core/either';
-import { Company } from '@/domain/enterprise/entities';
-
 import { CompaniesRepository } from '../../repositories';
-
-import { ResourceNotFoundError } from '@/core/errors';
 
 interface ToggleCompanyUseCaseRequest {
   companyId: string;

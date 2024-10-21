@@ -1,11 +1,9 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
-import { z } from 'zod';
-
-import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
 import { RegisterBanUseCase } from '@/domain/application/use-cases';
-
 import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
 import { Roles } from '@/infra/auth/roles';
+import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { z } from 'zod';
 
 const bodySchema = z.object({
   type: z.enum(['EMAIL', 'PHONE', 'DOCUMENT']),

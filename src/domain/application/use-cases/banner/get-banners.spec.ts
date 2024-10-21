@@ -1,7 +1,8 @@
+import { makeBanner } from 'test/factories/make-banner';
 import { InMemoryBannersRepository } from 'test/repositories/in-memory-banners-repository';
 import { expect, describe, it, beforeEach } from 'vitest';
+
 import { GetBannersUseCase } from './get-banners';
-import { makeBanner } from 'test/factories/make-banner';
 
 let bannersRepository: InMemoryBannersRepository;
 let sut: GetBannersUseCase;

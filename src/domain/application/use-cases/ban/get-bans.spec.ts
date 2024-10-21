@@ -1,7 +1,8 @@
+import { makeBan } from 'test/factories/make-ban';
 import { InMemoryBansRepository } from 'test/repositories/in-memory-bans-repository';
 import { expect, describe, it, beforeEach } from 'vitest';
+
 import { GetBansUseCase } from './get-bans';
-import { makeBan } from 'test/factories/make-ban';
 
 let bansRepository: InMemoryBansRepository;
 let sut: GetBansUseCase;

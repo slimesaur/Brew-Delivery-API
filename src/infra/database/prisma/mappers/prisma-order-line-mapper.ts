@@ -1,7 +1,7 @@
-import { OrderLine as PrismaOrderLine, Prisma } from '@prisma/client';
+import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { OrderLine } from '@/domain/enterprise/entities';
-import { Amount } from '@/core/entities/amount';
+import { OrderLine as PrismaOrderLine, Prisma } from '@prisma/client';
 
 export class PrismaOrderLineMapper {
   static toDomain(raw: PrismaOrderLine): OrderLine {

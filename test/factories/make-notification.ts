@@ -1,13 +1,12 @@
-import { faker } from '@faker-js/faker';
-
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
   Notification,
   NotificationProps,
 } from '@/domain/enterprise/entities/notification';
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@/infra/database/prisma/prisma.service';
 import { PrismaNotificationMapper } from '@/infra/database/prisma/mappers/prisma-notification-mapper';
+import { PrismaService } from '@/infra/database/prisma/prisma.service';
+import { faker } from '@faker-js/faker';
+import { Injectable } from '@nestjs/common';
 
 export function makeNotification(
   override: Partial<NotificationProps> = {},

@@ -1,9 +1,8 @@
+import { Either, right } from '@/core/either';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { Notification } from '@/domain/enterprise/entities/notification';
 import { Injectable } from '@nestjs/common';
 
-import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { Either, right } from '@/core/either';
-
-import { Notification } from '@/domain/enterprise/entities/notification';
 import { NotificationsRepository } from '../../repositories/notifications-repository';
 
 export interface SendNotificationUseCaseRequest {

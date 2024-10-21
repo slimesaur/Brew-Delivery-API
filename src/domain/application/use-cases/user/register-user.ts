@@ -1,18 +1,5 @@
-import { Injectable } from '@nestjs/common';
-
 import { Either, left, right } from '@/core/either';
-import { User } from '@/domain/enterprise/entities/user';
-import { Email } from '@/domain/enterprise/entities/value-objects/email';
-import { Phone } from '@/domain/enterprise/entities/value-objects/phone';
-
-import {
-  UsersRepository,
-  BansRepository,
-  CompaniesRepository,
-} from '../../repositories';
-import { HashGenerator } from '../../cryptography/hash-generator';
-import { DocumentValidator } from '../../validator/document-validator';
-
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
   AlreadyExistsError,
   EmailBadFormattedError,
@@ -22,7 +9,18 @@ import {
   UserWithDocumentInvalid,
   UserWithoutPermissionError,
 } from '@/core/errors';
-import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { User } from '@/domain/enterprise/entities/user';
+import { Email } from '@/domain/enterprise/entities/value-objects/email';
+import { Phone } from '@/domain/enterprise/entities/value-objects/phone';
+import { Injectable } from '@nestjs/common';
+
+import { HashGenerator } from '../../cryptography/hash-generator';
+import {
+  UsersRepository,
+  BansRepository,
+  CompaniesRepository,
+} from '../../repositories';
+import { DocumentValidator } from '../../validator/document-validator';
 
 interface RegisterUserUseCaseRequest {
   name: string;

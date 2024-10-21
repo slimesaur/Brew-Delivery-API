@@ -1,11 +1,9 @@
+import { Either, left, right } from '@/core/either';
+import { ResourceNotFoundError } from '@/core/errors';
+import { ProductProduct } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { Either, left, right } from '@/core/either';
-import { ProductProduct } from '@/domain/enterprise/entities';
-
 import { ProductProductsRepository } from '../../repositories';
-
-import { ResourceNotFoundError } from '@/core/errors';
 
 interface DeleteProductProductUseCaseRequest {
   productProductId: string;

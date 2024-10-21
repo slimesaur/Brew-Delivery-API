@@ -1,24 +1,25 @@
 import { UploadParams, Uploader } from '@/domain/application/storage/uploader';
-
 import {
   PutObjectCommand,
   DeleteObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
-import { Injectable } from '@nestjs/common';
-import { EnvService } from '../env/env.service';
+import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+
+import { EnvService } from '../env/env.service';
 
 @Injectable()
 export class R2Storage implements Uploader {
   private client: S3Client;
   private bucketName: string;
+  private readonly logger = new Logger(R2Storage.name);
 
   constructor(private envService: EnvService) {
-    const accountId = envService.get('CLOUDFLARE_ACCOUNT_ID');
-    const accessKeyId = envService.get('AWS_ACCESS_KEY_ID');
-    const secretAccessKey = envService.get('AWS_SECRET_ACCESS_KEY');
-    const bucketName = envService.get('AWS_BUCKET_NAME');
+    const accountId = this.envService.get('CLOUDFLARE_ACCOUNT_ID');
+    const accessKeyId = this.envService.get('AWS_ACCESS_KEY_ID');
+    const secretAccessKey = this.envService.get('AWS_SECRET_ACCESS_KEY');
+    const bucketName = this.envService.get('AWS_BUCKET_NAME');
 
     if (!accountId) {
       throw new Error('CLOUDFLARE_ACCOUNT_ID is required');
@@ -61,6 +62,8 @@ export class R2Storage implements Uploader {
         Body: body,
       }),
     );
+
+    this.logger.log(`File uploaded: ${uniqueFileName}`);
 
     return {
       url: uniqueFileName,

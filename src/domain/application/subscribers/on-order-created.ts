@@ -1,9 +1,8 @@
-import { Injectable } from '@nestjs/common';
-
 import { DomainEvents } from '@/core/events/domain-events';
 import { EventHandler } from '@/core/events/event-handler';
-
 import { OrderCreatedEvent } from '@/domain/enterprise/events';
+import { Injectable } from '@nestjs/common';
+
 import { CompaniesRepository } from '../repositories';
 
 @Injectable()

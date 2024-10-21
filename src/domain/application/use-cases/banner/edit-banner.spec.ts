@@ -1,17 +1,17 @@
-import { InMemoryBannersRepository } from 'test/repositories/in-memory-banners-repository';
-import { expect, describe, it, beforeEach } from 'vitest';
-import { EditBannerUseCase } from './edit-banner';
-import { makeBanner } from 'test/factories/make-banner';
-
-import {
-  mockDeleteAttachment,
-  mockUploadAttachment,
-} from 'test/mocks/mock-attachmentspec';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
   InvalidAttachmentTypeError,
   ResourceNotFoundError,
 } from '@/core/errors';
+import { makeBanner } from 'test/factories/make-banner';
+import {
+  mockDeleteAttachment,
+  mockUploadAttachment,
+} from 'test/mocks/mock-attachmentspec';
+import { InMemoryBannersRepository } from 'test/repositories/in-memory-banners-repository';
+import { expect, describe, it, beforeEach } from 'vitest';
+
+import { EditBannerUseCase } from './edit-banner';
 
 let bannersRepository: InMemoryBannersRepository;
 let sut: EditBannerUseCase;

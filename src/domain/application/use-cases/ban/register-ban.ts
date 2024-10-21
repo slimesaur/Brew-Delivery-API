@@ -1,10 +1,9 @@
+import { Either, right } from '@/core/either';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { Ban, BanProps } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { Either, right } from '@/core/either';
-import { Ban, BanProps } from '@/domain/enterprise/entities';
-
 import { BansRepository } from '../../repositories';
-import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 
 interface RegisterBanUseCaseRequest {
   type: BanProps['type'];

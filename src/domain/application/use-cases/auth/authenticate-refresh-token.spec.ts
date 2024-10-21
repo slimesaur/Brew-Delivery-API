@@ -1,13 +1,13 @@
-import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository';
-import { AuthenticateRefreshTokenUseCase } from './authenticate-refresh-token';
-import { makeUser } from 'test/factories/make-user';
-import { FakeEncrypter } from 'test/cryptography/fake-encrypter';
 import {
   InvalidTokenError,
-  NotPossibleSendCodeError,
   TokenExpiredError,
   WrongCredentialsError,
 } from '@/core/errors';
+import { FakeEncrypter } from 'test/cryptography/fake-encrypter';
+import { makeUser } from 'test/factories/make-user';
+import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository';
+
+import { AuthenticateRefreshTokenUseCase } from './authenticate-refresh-token';
 
 let inMemoryUsersRepository: InMemoryUsersRepository;
 let fakeEncrypter: FakeEncrypter;

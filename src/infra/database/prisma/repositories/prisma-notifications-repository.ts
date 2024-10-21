@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '../prisma.service';
-import { PrismaNotificationMapper } from '../mappers/prisma-notification-mapper';
 import { NotificationsRepository } from '@/domain/application/repositories/notifications-repository';
 import { Notification } from '@/domain/enterprise/entities/notification';
+import { Injectable } from '@nestjs/common';
+
+import { PrismaNotificationMapper } from '../mappers/prisma-notification-mapper';
+import { PrismaService } from '../prisma.service';
 
 @Injectable()
 export class PrismaNotificationsRepository implements NotificationsRepository {

@@ -1,12 +1,10 @@
+import { Either, left, right } from '@/core/either';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { ResourceNotFoundError } from '@/core/errors';
+import { Category } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { Either, left, right } from '@/core/either';
-import { Category } from '@/domain/enterprise/entities';
-
 import { CategoriesRepository } from '../../repositories';
-
-import { ResourceNotFoundError } from '@/core/errors';
-import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
   DeleteAttachmentUseCase,
   UploadAttachmentUseCase,

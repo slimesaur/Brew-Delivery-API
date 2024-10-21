@@ -1,8 +1,9 @@
-import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository';
-import { AuthenticateRequestCodeUseCase } from './authenticate-request-code';
-import { makeUser } from 'test/factories/make-user';
-import { FakeAuthenticator } from 'test/auth/fake-authenticator';
 import { NotPossibleSendCodeError, WrongCredentialsError } from '@/core/errors';
+import { FakeAuthenticator } from 'test/auth/fake-authenticator';
+import { makeUser } from 'test/factories/make-user';
+import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository';
+
+import { AuthenticateRequestCodeUseCase } from './authenticate-request-code';
 
 let inMemoryUsersRepository: InMemoryUsersRepository;
 let fakeAuthenticator: FakeAuthenticator;

@@ -1,9 +1,8 @@
-import { ClassProvider, Module } from '@nestjs/common';
-import { CacheModule } from '../cache/cache.module';
-
-import { PrismaService } from './prisma/prisma.service';
-
 import * as R from '@/domain/application/repositories';
+import { ClassProvider, Module } from '@nestjs/common';
+
+import { CacheModule } from '../cache/cache.module';
+import { PrismaService } from './prisma/prisma.service';
 import * as P from './prisma/repositories';
 
 const providers: ClassProvider[] = [

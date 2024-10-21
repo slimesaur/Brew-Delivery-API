@@ -1,6 +1,6 @@
-import { Notification as PrismaNotification, Prisma } from '@prisma/client';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Notification } from '@/domain/enterprise/entities/notification';
+import { Notification as PrismaNotification, Prisma } from '@prisma/client';
 
 export class PrismaNotificationMapper {
   static toDomain(raw: PrismaNotification): Notification {

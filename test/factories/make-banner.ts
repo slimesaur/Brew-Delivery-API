@@ -1,10 +1,9 @@
-import { faker } from '@faker-js/faker';
-
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Banner, BannerProps } from '@/domain/enterprise/entities';
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@/infra/database/prisma/prisma.service';
 import { PrismaBannerMapper } from '@/infra/database/prisma/mappers/prisma-banner-mapper';
+import { PrismaService } from '@/infra/database/prisma/prisma.service';
+import { faker } from '@faker-js/faker';
+import { Injectable } from '@nestjs/common';
 
 export function makeBanner(
   override: Partial<BannerProps> = {},

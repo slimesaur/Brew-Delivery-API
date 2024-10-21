@@ -1,10 +1,8 @@
-import axios, { AxiosInstance } from 'axios';
-
-import { Injectable, Logger } from '@nestjs/common';
-
 import { Freight } from '@/domain/application/delivery';
 import { Company, Order, OrderEvent } from '@/domain/enterprise/entities';
 import { EnvService } from '@/infra/env/env.service';
+import { Injectable, Logger } from '@nestjs/common';
+import axios, { AxiosInstance } from 'axios';
 
 interface Payload {
   id: string;

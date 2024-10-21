@@ -1,7 +1,6 @@
-import { Request, Response } from 'express';
-import { ExceptionFilter, Catch, ArgumentsHost } from '@nestjs/common';
-
 import { AppError } from '@/core/errors/app-error';
+import { ExceptionFilter, Catch, ArgumentsHost } from '@nestjs/common';
+import { Request, Response } from 'express';
 
 @Catch(AppError)
 export class AppErrorFilter implements ExceptionFilter {

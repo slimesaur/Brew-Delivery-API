@@ -1,3 +1,4 @@
+import { PaginatedResult } from '@/core/repositories/paginated-result';
 import {
   CallHandler,
   ExecutionContext,
@@ -6,8 +7,8 @@ import {
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
+
 import * as Presenters from '../presenters';
-import { PaginatedResult } from '@/core/repositories/paginated-result';
 
 @Injectable()
 export class TransformInterceptor implements NestInterceptor {
@@ -30,7 +31,7 @@ export class TransformInterceptor implements NestInterceptor {
       element = data[0];
     }
 
-    let presenter = this.presenters.find(
+    const presenter = this.presenters.find(
       (Presenter) => element instanceof Presenter.Model,
     );
 

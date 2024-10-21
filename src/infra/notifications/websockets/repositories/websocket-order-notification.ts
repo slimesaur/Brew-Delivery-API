@@ -1,9 +1,8 @@
+import { OrderNotification } from '@/domain/application/notifications';
+import { Model } from '@/infra/http/presenters/order-presenter';
 import { Injectable } from '@nestjs/common';
 
-import { OrderNotification } from '@/domain/application/notifications';
-
 import { WebSocketService } from '../websocket.service';
-import { Model } from '@/infra/http/presenters/order-presenter';
 
 @Injectable()
 export class WebSocketOrderNotification extends OrderNotification {

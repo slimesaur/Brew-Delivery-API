@@ -1,10 +1,10 @@
-import { InMemoryFreightsRepository } from 'test/repositories/in-memory-freights-repository';
-import { expect, describe, it, beforeEach } from 'vitest';
-import { EditFreightUseCase } from './edit-freight';
-import { makeFreight } from 'test/factories/make-freight';
-
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { ResourceNotFoundError } from '@/core/errors';
+import { makeFreight } from 'test/factories/make-freight';
+import { InMemoryFreightsRepository } from 'test/repositories/in-memory-freights-repository';
+import { expect, describe, it, beforeEach } from 'vitest';
+
+import { EditFreightUseCase } from './edit-freight';
 
 let freightsRepository: InMemoryFreightsRepository;
 let sut: EditFreightUseCase;

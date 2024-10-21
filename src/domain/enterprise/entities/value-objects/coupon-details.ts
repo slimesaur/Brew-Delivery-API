@@ -1,7 +1,8 @@
+import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { ValueObject } from '@/core/entities/value-object';
+
 import { CouponType } from '../coupon';
-import { Amount } from '@/core/entities/amount';
 import { ModelName } from './model-name';
 
 export interface CouponDetailsProps {

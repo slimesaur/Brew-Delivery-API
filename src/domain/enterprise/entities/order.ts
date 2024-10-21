@@ -2,9 +2,10 @@ import { AggregateRoot } from '@/core/entities/aggregate-root';
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
-import { OrderLineList } from './order-line-list';
+
 import { OrderCouponList } from './order-coupon-list';
 import { OrderEventList } from './order-event-list';
+import { OrderLineList } from './order-line-list';
 
 export type OrderStatus =
   | 'DRAFT' // This status is used to represent an order that is being created but not yet submitted.

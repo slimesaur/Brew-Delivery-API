@@ -1,13 +1,13 @@
-import { DomainEvent } from '../events/domain-event';
-import { UniqueEntityID } from '../entities/unique-entity-id';
-import { AggregateRoot } from '../entities/aggregate-root';
 import { DomainEvents } from '@/core/events/domain-events';
-import { vi } from 'vitest';
+
+import { AggregateRoot } from '../entities/aggregate-root';
+import { UniqueEntityID } from '../entities/unique-entity-id';
+import { DomainEvent } from '../events/domain-event';
 import { EventHandler } from './event-handler';
 
 class CustomAggregateCreated implements DomainEvent {
   public ocurredAt: Date;
-  private aggregate: CustomAggregate; // eslint-disable-line
+  private aggregate: CustomAggregate;
 
   constructor(aggregate: CustomAggregate) {
     this.aggregate = aggregate;
@@ -36,15 +36,13 @@ class CustomAggregateSubscriber extends EventHandler {
     DomainEvents.register(this.handle.bind(this), CustomAggregateCreated.name);
   }
 
-  handle(event: CustomAggregateCreated) {
+  handle(_event: CustomAggregateCreated) {
     this.called++;
   }
 }
 
 describe('domain events', () => {
   it('should be able to dispatch and listen to events', async () => {
-    const callbackSpy = vi.fn();
-
     // Subscriber cadastrado (ouvindo o evento de "resposta criada")
     const subscriber = new CustomAggregateSubscriber();
 

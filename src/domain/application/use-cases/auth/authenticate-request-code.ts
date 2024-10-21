@@ -1,10 +1,9 @@
-import { Injectable } from '@nestjs/common';
-
 import { Either, left, right } from '@/core/either';
 import { NotPossibleSendCodeError, WrongCredentialsError } from '@/core/errors';
+import { Injectable } from '@nestjs/common';
 
-import { UsersRepository } from '../../repositories/users-repository';
 import { Authenticator } from '../../auth';
+import { UsersRepository } from '../../repositories/users-repository';
 
 interface AuthenticateRequestCodeUseCaseRequest {
   email: string;

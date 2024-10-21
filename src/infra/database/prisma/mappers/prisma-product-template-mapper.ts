@@ -1,13 +1,13 @@
-import {
-  ProductTemplate as PrismaProductTemplate,
-  Prisma,
-} from '@prisma/client';
+import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
   ProductTemplate,
   ProductTemplateProps,
 } from '@/domain/enterprise/entities';
-import { Amount } from '@/core/entities/amount';
+import {
+  ProductTemplate as PrismaProductTemplate,
+  Prisma,
+} from '@prisma/client';
 
 export class PrismaProductTemplateMapper {
   static toDomain(raw: PrismaProductTemplate): ProductTemplate {

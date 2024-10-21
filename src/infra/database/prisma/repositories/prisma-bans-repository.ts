@@ -1,12 +1,10 @@
-import { Injectable } from '@nestjs/common';
 import { PaginatedResult } from '@/core/repositories/paginated-result';
-
 import {
   BansRepository,
   PaginationBanParams,
 } from '@/domain/application/repositories/bans-repository';
-
 import { Ban } from '@/domain/enterprise/entities/ban';
+import { Injectable } from '@nestjs/common';
 
 import { PrismaBanMapper } from '../mappers/prisma-ban-mapper';
 import { PrismaService } from '../prisma.service';

@@ -1,14 +1,12 @@
-import { INestApplication } from '@nestjs/common';
-import { Test } from '@nestjs/testing';
-import request from 'supertest';
-
+import { Encrypter } from '@/domain/application/cryptography';
 import { AppModule } from '@/infra/app.module';
 import { DatabaseModule } from '@/infra/database/database.module';
 import { AppErrorFilter } from '@/infra/errors/app-error-filter';
-import { Encrypter } from '@/domain/application/cryptography';
-
-import { UserFactory } from 'test/factories/make-user';
+import { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
 import { AttachmentFactory } from 'test/factories/make-attachment';
+import { UserFactory } from 'test/factories/make-user';
 
 describe('Upload attachment (E2E)', () => {
   let app: INestApplication;

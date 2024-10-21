@@ -29,7 +29,7 @@ export class User extends Entity<UserProps> {
   }
 
   get roles() {
-    let roles = [User.ROLES.USER];
+    const roles = [User.ROLES.USER];
 
     if (this.props.isAdmin) {
       roles.push(User.ROLES.ADMIN);

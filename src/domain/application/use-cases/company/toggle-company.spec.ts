@@ -1,7 +1,8 @@
+import { makeCompany } from 'test/factories/make-company';
 import { InMemoryCompaniesRepository } from 'test/repositories/in-memory-companies-repository';
 import { expect, describe, it, beforeEach } from 'vitest';
+
 import { ToggleCompanyUseCase } from './toggle-company';
-import { makeCompany } from 'test/factories/make-company';
 
 let companysRepository: InMemoryCompaniesRepository;
 let sut: ToggleCompanyUseCase;

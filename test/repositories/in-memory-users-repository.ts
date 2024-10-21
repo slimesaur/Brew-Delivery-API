@@ -1,4 +1,3 @@
-import { DomainEvents } from '@/core/events/domain-events';
 import { UsersRepository } from '@/domain/application/repositories/users-repository';
 import { User } from '@/domain/enterprise/entities/user';
 

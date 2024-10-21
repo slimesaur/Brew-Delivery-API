@@ -1,7 +1,7 @@
-import { RegisterBannerUseCase } from './register-banner';
+import { makeBanner } from 'test/factories/make-banner';
 import { InMemoryBannersRepository } from 'test/repositories/in-memory-banners-repository';
 
-import { makeBanner } from 'test/factories/make-banner';
+import { RegisterBannerUseCase } from './register-banner';
 
 let inMemoryBannersRepository: InMemoryBannersRepository;
 

@@ -1,16 +1,17 @@
-import { InMemoryCategoriesRepository } from 'test/repositories/in-memory-categories-repository';
-import { expect, describe, it, beforeEach } from 'vitest';
-import { EditCategoryUseCase } from './edit-category';
-import { makeCategory } from 'test/factories/make-category';
-import {
-  mockDeleteAttachment,
-  mockUploadAttachment,
-} from 'test/mocks/mock-attachmentspec';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
   InvalidAttachmentTypeError,
   ResourceNotFoundError,
 } from '@/core/errors';
+import { makeCategory } from 'test/factories/make-category';
+import {
+  mockDeleteAttachment,
+  mockUploadAttachment,
+} from 'test/mocks/mock-attachmentspec';
+import { InMemoryCategoriesRepository } from 'test/repositories/in-memory-categories-repository';
+import { expect, describe, it, beforeEach } from 'vitest';
+
+import { EditCategoryUseCase } from './edit-category';
 
 let categorysRepository: InMemoryCategoriesRepository;
 let sut: EditCategoryUseCase;

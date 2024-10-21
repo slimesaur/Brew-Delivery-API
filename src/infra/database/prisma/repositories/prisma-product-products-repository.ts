@@ -1,12 +1,10 @@
-import { Injectable } from '@nestjs/common';
 import { PaginatedResult } from '@/core/repositories/paginated-result';
-
 import {
   ProductProductsRepository,
   PaginationProductProductParams,
 } from '@/domain/application/repositories/product-products-repository';
-
 import { ProductProduct } from '@/domain/enterprise/entities/product-product';
+import { Injectable } from '@nestjs/common';
 
 import { PrismaProductProductMapper } from '../mappers/prisma-product-product-mapper';
 import { PrismaService } from '../prisma.service';

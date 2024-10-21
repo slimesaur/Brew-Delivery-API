@@ -1,6 +1,6 @@
 import { Either, right } from '@/core/either';
-
 import { Company } from '@/domain/enterprise/entities';
+
 import { CompaniesRepository } from '../../repositories';
 
 interface FetchNearbyCompaniesUseCaseRequest {

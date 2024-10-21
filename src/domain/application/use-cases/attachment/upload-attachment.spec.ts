@@ -1,8 +1,9 @@
-import { InMemoryAttachmentsRepository } from 'test/repositories/in-memory-attachments-repository';
-import { UploadAttachmentUseCase } from './upload-attachment';
-import { FakeUploader } from 'test/storage/fake-uploader';
 import { InvalidAttachmentTypeError } from '@/core/errors';
 import { makeAttachment } from 'test/factories/make-attachment';
+import { InMemoryAttachmentsRepository } from 'test/repositories/in-memory-attachments-repository';
+import { FakeUploader } from 'test/storage/fake-uploader';
+
+import { UploadAttachmentUseCase } from './upload-attachment';
 
 let inMemoryAttachmentsRepository: InMemoryAttachmentsRepository;
 let fakeUploader: FakeUploader;

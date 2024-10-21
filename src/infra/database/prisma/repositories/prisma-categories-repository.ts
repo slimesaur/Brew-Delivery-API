@@ -1,12 +1,10 @@
-import { Injectable } from '@nestjs/common';
 import { PaginatedResult } from '@/core/repositories/paginated-result';
-
 import {
   CategoriesRepository,
   PaginationCategoryParams,
 } from '@/domain/application/repositories/categories-repository';
-
 import { Category } from '@/domain/enterprise/entities/category';
+import { Injectable } from '@nestjs/common';
 
 import { PrismaCategoryMapper } from '../mappers/prisma-category-mapper';
 import { PrismaService } from '../prisma.service';

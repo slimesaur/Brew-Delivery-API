@@ -1,15 +1,13 @@
-import { Injectable } from '@nestjs/common';
-
 import { Either, left, right } from '@/core/either';
-import { Company, Email } from '@/domain/enterprise/entities';
-
-import { CompaniesRepository } from '../../repositories';
-
 import {
   AlreadyExistsError,
   EmailBadFormattedError,
   ResourceNotFoundError,
 } from '@/core/errors';
+import { Company, Email } from '@/domain/enterprise/entities';
+import { Injectable } from '@nestjs/common';
+
+import { CompaniesRepository } from '../../repositories';
 
 interface EditCompanyUseCaseRequest {
   companyId: string;

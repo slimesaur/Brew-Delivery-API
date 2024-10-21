@@ -1,6 +1,6 @@
-import { Attachment as PrismaAttachment, Prisma } from '@prisma/client';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Attachment } from '@/domain/enterprise/entities';
+import { Attachment as PrismaAttachment, Prisma } from '@prisma/client';
 
 export class PrismaAttachmentMapper {
   static toDomain(raw: PrismaAttachment): Attachment {

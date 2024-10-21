@@ -1,8 +1,7 @@
-import { InMemoryNotificationsRepository } from 'test/repositories/in-memory-notifications-repository';
-import { makeNotification } from 'test/factories/make-notification';
-
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { NotAllowedError } from '@/core/errors';
+import { makeNotification } from 'test/factories/make-notification';
+import { InMemoryNotificationsRepository } from 'test/repositories/in-memory-notifications-repository';
 
 import { ReadNotificationUseCase } from './read-notification';
 

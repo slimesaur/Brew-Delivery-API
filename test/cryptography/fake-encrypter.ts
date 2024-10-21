@@ -1,5 +1,3 @@
-import { randomUUID } from 'node:crypto';
-
 import { left, right } from '@/core/either';
 import { InvalidTokenError, TokenExpiredError } from '@/core/errors';
 import {
@@ -7,6 +5,7 @@ import {
   Encrypter,
   EncrypterMode,
 } from '@/domain/application/cryptography/encrypter';
+import { randomUUID } from 'node:crypto';
 
 export class FakeEncrypter implements Encrypter {
   public secretAccess = 'fake_access';

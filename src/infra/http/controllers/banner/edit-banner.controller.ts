@@ -1,10 +1,8 @@
+import { EditBannerUseCase } from '@/domain/application/use-cases';
+import { Roles } from '@/infra/auth/roles';
+import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
 import { Controller, HttpCode, Param, Body, Patch } from '@nestjs/common';
 import { z } from 'zod';
-
-import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
-import { EditBannerUseCase } from '@/domain/application/use-cases';
-
-import { Roles } from '@/infra/auth/roles';
 
 const bodySchema = z.object({
   name: z.string().optional(),

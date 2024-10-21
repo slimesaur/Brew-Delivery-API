@@ -1,7 +1,7 @@
-import { Payment as PrismaPayment, Prisma } from '@prisma/client';
+import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Payment, PaymentProps } from '@/domain/enterprise/entities';
-import { Amount } from '@/core/entities/amount';
+import { Payment as PrismaPayment, Prisma } from '@prisma/client';
 
 export class PrismaPaymentMapper {
   static toDomain(raw: PrismaPayment): Payment {

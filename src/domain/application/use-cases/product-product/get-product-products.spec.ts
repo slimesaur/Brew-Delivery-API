@@ -1,7 +1,8 @@
+import { makeProductProduct } from 'test/factories/make-product-product';
 import { InMemoryProductProductsRepository } from 'test/repositories/in-memory-product-products-repository';
 import { expect, describe, it, beforeEach } from 'vitest';
+
 import { GetProductProductsUseCase } from './get-product-products';
-import { makeProductProduct } from 'test/factories/make-product-product';
 
 let productProductsRepository: InMemoryProductProductsRepository;
 let sut: GetProductProductsUseCase;

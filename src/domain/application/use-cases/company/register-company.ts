@@ -1,11 +1,9 @@
+import { Either, left, right } from '@/core/either';
+import { AlreadyExistsError, EmailBadFormattedError } from '@/core/errors';
+import { Company, Email } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { Either, left, right } from '@/core/either';
-import { Company, Email } from '@/domain/enterprise/entities';
-
 import { CompaniesRepository } from '../../repositories';
-
-import { AlreadyExistsError, EmailBadFormattedError } from '@/core/errors';
 
 interface RegisterCompanyUseCaseRequest {
   name: string;

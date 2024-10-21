@@ -1,9 +1,7 @@
-import { Order as PrismaOrder, Prisma } from '@prisma/client';
+import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Order, OrderProps } from '@/domain/enterprise/entities';
-import { Amount } from '@/core/entities/amount';
-import { PrismaOrderLineMapper } from './prisma-order-line-mapper';
-import { PrismaCouponMapper } from './prisma-coupon-mapper';
+import { Order as PrismaOrder, Prisma } from '@prisma/client';
 
 export class PrismaOrderMapper {
   static toDomain(raw: PrismaOrder): Order {

@@ -1,11 +1,9 @@
+import * as D from '@/domain/application/delivery';
 import { ClassProvider, Module } from '@nestjs/common';
 
 import { EnvModule } from '../env/env.module';
-
-import { FoodyDeliveryFreight } from './foody-delivery-freight';
 import { DirectFreightCalculator } from './direct-freight-calculator';
-
-import * as D from '@/domain/application/delivery';
+import { FoodyDeliveryFreight } from './foody-delivery-freight';
 
 const providers: ClassProvider[] = [
   {

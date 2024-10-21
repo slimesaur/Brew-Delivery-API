@@ -1,11 +1,10 @@
-import { faker } from '@faker-js/faker';
-import { cnpj } from 'cpf-cnpj-validator';
-
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Company, CompanyProps } from '@/domain/enterprise/entities/company';
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@/infra/database/prisma/prisma.service';
 import { PrismaCompanyMapper } from '@/infra/database/prisma/mappers/prisma-company-mapper';
+import { PrismaService } from '@/infra/database/prisma/prisma.service';
+import { faker } from '@faker-js/faker';
+import { Injectable } from '@nestjs/common';
+import { cnpj } from 'cpf-cnpj-validator';
 
 export function makeCompany(
   override: Partial<CompanyProps> = {},

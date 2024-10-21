@@ -1,12 +1,10 @@
-import { Injectable } from '@nestjs/common';
 import { PaginatedResult } from '@/core/repositories/paginated-result';
-
 import {
   FreightsRepository,
   PaginationFreightParams,
 } from '@/domain/application/repositories/freights-repository';
-
 import { Freight } from '@/domain/enterprise/entities/freight';
+import { Injectable } from '@nestjs/common';
 
 import { PrismaFreightMapper } from '../mappers/prisma-freight-mapper';
 import { PrismaService } from '../prisma.service';

@@ -1,7 +1,8 @@
+import { makeCategory } from 'test/factories/make-category';
 import { InMemoryCategoriesRepository } from 'test/repositories/in-memory-categories-repository';
 import { expect, describe, it, beforeEach } from 'vitest';
+
 import { GetCategoriesUseCase } from './get-categories';
-import { makeCategory } from 'test/factories/make-category';
 
 let categorysRepository: InMemoryCategoriesRepository;
 let sut: GetCategoriesUseCase;

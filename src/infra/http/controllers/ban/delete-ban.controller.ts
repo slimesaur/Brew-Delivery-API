@@ -1,8 +1,6 @@
-import { Controller, HttpCode, Delete, Query, Param } from '@nestjs/common';
-
 import { DeleteBanUseCase } from '@/domain/application/use-cases';
-
 import { Roles } from '@/infra/auth/roles';
+import { Controller, HttpCode, Delete, Query, Param } from '@nestjs/common';
 
 @Controller(['/bans', '/bans/:id'])
 @Roles(['admin'])

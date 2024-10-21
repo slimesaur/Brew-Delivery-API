@@ -1,7 +1,7 @@
-import { Coupon as PrismaCoupon, Prisma } from '@prisma/client';
+import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Coupon } from '@/domain/enterprise/entities';
-import { Amount } from '@/core/entities/amount';
+import { Coupon as PrismaCoupon, Prisma } from '@prisma/client';
 
 export class PrismaCouponMapper {
   static toDomain(raw: PrismaCoupon): Coupon {

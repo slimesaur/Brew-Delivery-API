@@ -1,6 +1,6 @@
-import { Banner as PrismaBanner, Prisma } from '@prisma/client';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Banner } from '@/domain/enterprise/entities';
+import { Banner as PrismaBanner, Prisma } from '@prisma/client';
 
 export class PrismaBannerMapper {
   static toDomain(raw: PrismaBanner): Banner {

@@ -1,8 +1,9 @@
+import { ResourceNotFoundError } from '@/core/errors';
+import { makeBan } from 'test/factories/make-ban';
 import { InMemoryBansRepository } from 'test/repositories/in-memory-bans-repository';
 import { expect, describe, it, beforeEach } from 'vitest';
+
 import { DeleteBanUseCase } from './delete-ban';
-import { makeBan } from 'test/factories/make-ban';
-import { ResourceNotFoundError } from '@/core/errors';
 
 let bansRepository: InMemoryBansRepository;
 let sut: DeleteBanUseCase;

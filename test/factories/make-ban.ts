@@ -1,15 +1,14 @@
-import { faker } from '@faker-js/faker';
-import { cpf } from 'cpf-cnpj-validator';
-
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Ban, BanProps } from '@/domain/enterprise/entities';
-import { Injectable } from '@nestjs/common';
-import { PrismaService } from '@/infra/database/prisma/prisma.service';
 import { PrismaBanMapper } from '@/infra/database/prisma/mappers/prisma-ban-mapper';
+import { PrismaService } from '@/infra/database/prisma/prisma.service';
+import { faker } from '@faker-js/faker';
+import { Injectable } from '@nestjs/common';
+import { cpf } from 'cpf-cnpj-validator';
 import { randomArrayElement } from 'test/utils/random-array-element';
 
 export function makeBan(override: Partial<BanProps> = {}, id?: UniqueEntityID) {
-  let valueType =
+  const valueType =
     override?.type || randomArrayElement(['EMAIL', 'PHONE', 'DOCUMENT']);
   let value = override?.value || null;
 

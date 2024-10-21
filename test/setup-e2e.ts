@@ -1,11 +1,10 @@
-import { config } from 'dotenv';
-
-import { PrismaClient } from '@prisma/client';
-import { randomUUID } from 'node:crypto';
-import { execSync } from 'node:child_process';
 import { DomainEvents } from '@/core/events/domain-events';
-import { Redis } from 'ioredis';
 import { envSchema } from '@/infra/env/env';
+import { PrismaClient } from '@prisma/client';
+import { config } from 'dotenv';
+import { Redis } from 'ioredis';
+import { execSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 
 config({ path: '.env', override: true });
 config({ path: '.env.test', override: true });

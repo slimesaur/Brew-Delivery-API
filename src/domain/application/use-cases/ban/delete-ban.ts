@@ -1,11 +1,9 @@
+import { Either, left, right } from '@/core/either';
+import { ResourceNotFoundError } from '@/core/errors';
+import { Ban } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { Either, left, right } from '@/core/either';
-import { Ban } from '@/domain/enterprise/entities';
-
 import { BansRepository } from '../../repositories';
-
-import { ResourceNotFoundError } from '@/core/errors';
 
 interface DeleteBanUseCaseRequest {
   banId?: string;

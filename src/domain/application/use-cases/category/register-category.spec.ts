@@ -1,7 +1,7 @@
-import { RegisterCategoryUseCase } from './register-category';
+import { makeCategory } from 'test/factories/make-category';
 import { InMemoryCategoriesRepository } from 'test/repositories/in-memory-categories-repository';
 
-import { makeCategory } from 'test/factories/make-category';
+import { RegisterCategoryUseCase } from './register-category';
 
 let inMemoryCategoriesRepository: InMemoryCategoriesRepository;
 

@@ -1,21 +1,21 @@
+import { left, right } from '@/core/either';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
-  UploadAttachmentUseCase,
-  UploadAttachmentRequest,
-  UploadAttachmentResponse,
-} from '@/domain/application/use-cases/attachment/upload-attachment';
+  InvalidAttachmentTypeError,
+  ResourceNotFoundError,
+} from '@/core/errors';
 import {
   DeleteAttachmentUseCase,
   DeleteAttachmentRequest,
   DeleteAttachmentResponse,
 } from '@/domain/application/use-cases/attachment/delete-attachment';
 import {
-  InvalidAttachmentTypeError,
-  ResourceNotFoundError,
-} from '@/core/errors';
-import { left, right } from '@/core/either';
-import { makeAttachment } from 'test/factories/make-attachment';
+  UploadAttachmentUseCase,
+  UploadAttachmentRequest,
+  UploadAttachmentResponse,
+} from '@/domain/application/use-cases/attachment/upload-attachment';
 import { randomUUID } from 'node:crypto';
-import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { makeAttachment } from 'test/factories/make-attachment';
 
 let mockUploadAttachment: UploadAttachmentUseCase;
 let mockDeleteAttachment: DeleteAttachmentUseCase;

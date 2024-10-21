@@ -1,5 +1,4 @@
 import { Company } from '@/domain/enterprise/entities/company';
-
 import { hideToken } from '@/utils/hide-token';
 
 export class Presenter {

@@ -1,14 +1,13 @@
 import { Either, left, right } from '@/core/either';
-import { Injectable, Res } from '@nestjs/common';
-
 import {
   InvalidAttachmentTypeError,
   ResourceNotFoundError,
 } from '@/core/errors';
 import { Attachment } from '@/domain/enterprise/entities';
+import { Injectable } from '@nestjs/common';
 
-import { Uploader } from '../../storage';
 import { AttachmentsRepository } from '../../repositories';
+import { Uploader } from '../../storage';
 
 export interface UploadAttachmentRequest {
   attachmentId?: string;

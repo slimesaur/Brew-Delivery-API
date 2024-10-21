@@ -1,11 +1,9 @@
-import { Injectable, Logger } from '@nestjs/common';
-
 import { Authenticator } from '@/domain/application/auth';
-import { User } from '@/domain/enterprise/entities/user';
 import { AuthenticationCodeMailer } from '@/domain/application/mail';
 import { AuthenticationCodeSms } from '@/domain/application/sms';
-
+import { User } from '@/domain/enterprise/entities/user';
 import { CacheRepository } from '@/infra/cache/cache-repository';
+import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
 export class AuthService extends Authenticator {

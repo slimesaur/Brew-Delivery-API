@@ -2,9 +2,10 @@ import { AggregateRoot } from '@/core/entities/aggregate-root';
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
-import { CouponUserList } from './coupon-user-list';
+
 import { CouponCategoryList } from './coupon-category-list';
 import { CouponProductList } from './coupon-product-list';
+import { CouponUserList } from './coupon-user-list';
 
 export type CouponType =
   | 'FIXED'

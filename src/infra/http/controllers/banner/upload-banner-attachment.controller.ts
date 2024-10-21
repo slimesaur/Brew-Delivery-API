@@ -1,3 +1,5 @@
+import { EditBannerUseCase } from '@/domain/application/use-cases';
+import { Roles } from '@/infra/auth/roles';
 import {
   Controller,
   FileTypeValidator,
@@ -9,8 +11,6 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
-import { EditBannerUseCase } from '@/domain/application/use-cases';
-import { Roles } from '@/infra/auth/roles';
 
 @Controller('/banners/:id/attachment')
 @Roles(['admin'])

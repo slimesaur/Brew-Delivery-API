@@ -1,6 +1,5 @@
-import { Module } from '@nestjs/common';
-
 import { DocumentValidator } from '@/domain/application/validator';
+import { Module } from '@nestjs/common';
 
 import { ApiDocumentValidator } from './api-document-validator';
 

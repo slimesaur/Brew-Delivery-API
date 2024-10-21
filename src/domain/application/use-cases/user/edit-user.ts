@@ -1,16 +1,5 @@
-import { Injectable } from '@nestjs/common';
-
 import { Either, left, right } from '@/core/either';
-import { User, Email, Phone } from '@/domain/enterprise/entities';
-
-import {
-  UsersRepository,
-  BansRepository,
-  CompaniesRepository,
-} from '../../repositories';
-import { HashGenerator } from '../../cryptography/hash-generator';
-import { DocumentValidator } from '../../validator/document-validator';
-
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
   AlreadyExistsError,
   EmailBadFormattedError,
@@ -20,7 +9,12 @@ import {
   UserWithDocumentInvalid,
   UserWithoutPermissionError,
 } from '@/core/errors';
-import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { User, Email, Phone } from '@/domain/enterprise/entities';
+import { Injectable } from '@nestjs/common';
+
+import { HashGenerator } from '../../cryptography/hash-generator';
+import { UsersRepository, CompaniesRepository } from '../../repositories';
+import { DocumentValidator } from '../../validator/document-validator';
 import { DeleteBanUseCase, RegisterBanUseCase } from '../ban';
 
 interface EditUserUseCaseRequest {

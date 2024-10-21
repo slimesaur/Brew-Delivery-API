@@ -1,21 +1,19 @@
+import { Authenticator } from '@/domain/application/auth';
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { PassportModule } from '@nestjs/passport';
-import { APP_GUARD } from '@nestjs/core';
 
-import { Authenticator } from '@/domain/application/auth';
-
-import { EnvService } from '../env/env.service';
-import { EnvModule } from '../env/env.module';
 import { CacheModule } from '../cache/cache.module';
+import { CryptographyModule } from '../cryptography/cryptography.module';
+import { EnvModule } from '../env/env.module';
+import { EnvService } from '../env/env.service';
 import { MailModule } from '../mail/mail.module';
 import { SmsModule } from '../sms/sms.module';
-
-import { JwtStrategy } from './jwt.strategy';
-import { JwtAuthGuard } from './jwt-auth.guard';
 import { AuthService } from './auth.service';
+import { JwtAuthGuard } from './jwt-auth.guard';
 import { JwtHelper } from './jwt.helper';
-import { CryptographyModule } from '../cryptography/cryptography.module';
+import { JwtStrategy } from './jwt.strategy';
 
 @Module({
   imports: [

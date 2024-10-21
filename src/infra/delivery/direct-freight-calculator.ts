@@ -1,13 +1,11 @@
-import { Logger } from '@nestjs/common';
-
+import { Amount } from '@/core/entities/amount';
 import { FreightCalculator } from '@/domain/application/delivery';
 import { Order, Freight, Company } from '@/domain/enterprise/entities';
-import { Amount } from '@/core/entities/amount';
-
 import {
   getDistanceBetweenCoordinates,
   Coordinate,
 } from '@/utils/get-distance-between-coordinates';
+import { Logger } from '@nestjs/common';
 
 export class DirectFreightCalculator implements FreightCalculator {
   private readonly logger = new Logger(DirectFreightCalculator.name);

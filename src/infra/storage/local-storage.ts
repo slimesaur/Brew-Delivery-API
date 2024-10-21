@@ -1,6 +1,5 @@
 import { UploadParams, Uploader } from '@/domain/application/storage/uploader';
-
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import fs from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -10,6 +9,7 @@ import { EnvService } from '../env/env.service';
 @Injectable()
 export class LocalStorage implements Uploader {
   private tmpDir: string;
+  private readonly logger = new Logger(LocalStorage.name);
 
   constructor(private envService: EnvService) {
     let tmp = this.envService.get('STORAGE_LOCAL_PATH');
@@ -23,17 +23,15 @@ export class LocalStorage implements Uploader {
     this.tmpDir = tmp;
   }
 
-  async upload({
-    fileName,
-    fileType,
-    body,
-  }: UploadParams): Promise<{ url: string }> {
+  async upload({ fileName, body }: UploadParams): Promise<{ url: string }> {
     const uploadId = randomUUID();
     const uniqueFileName = `${uploadId}-${fileName}`;
 
     const filePath = join(this.tmpDir, uniqueFileName);
 
     await fs.writeFile(filePath, body);
+
+    this.logger.log(`File uploaded: ${filePath}`);
 
     return {
       url: uniqueFileName,
@@ -45,7 +43,8 @@ export class LocalStorage implements Uploader {
 
     try {
       await fs.access(filePath);
-    } catch (error) {
+    } catch {
+      this.logger.debug(`File not found: ${filePath}`);
       return;
     }
 

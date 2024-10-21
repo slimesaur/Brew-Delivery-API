@@ -1,5 +1,5 @@
-import { PaginatedResult } from '@/core/repositories/paginated-result';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
+import { PaginatedResult } from '@/core/repositories/paginated-result';
 import {
   ProductProductsRepository,
   PaginationProductProductParams,

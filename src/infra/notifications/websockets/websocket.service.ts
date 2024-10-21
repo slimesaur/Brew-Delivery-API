@@ -1,17 +1,15 @@
+import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
+import { JwtAuthGuard } from '@/infra/auth/jwt-auth.guard';
+import { JwtHelper } from '@/infra/auth/jwt.helper';
 import { Logger, UseGuards } from '@nestjs/common';
 import {
   OnGatewayConnection,
   OnGatewayDisconnect,
   OnGatewayInit,
-  SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, Socket } from 'socket.io';
-
-import { JwtAuthGuard } from '@/infra/auth/jwt-auth.guard';
-import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
-import { JwtHelper } from '@/infra/auth/jwt.helper';
 
 @UseGuards(JwtAuthGuard)
 @WebSocketGateway({ cors: true })

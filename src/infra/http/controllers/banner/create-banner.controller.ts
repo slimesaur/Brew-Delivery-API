@@ -1,11 +1,8 @@
+import { RegisterBannerUseCase } from '@/domain/application/use-cases';
+import { Roles } from '@/infra/auth/roles';
+import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
 import { Body, Controller, Post } from '@nestjs/common';
 import { z } from 'zod';
-
-import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
-import { RegisterBannerUseCase } from '@/domain/application/use-cases';
-
-import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
-import { Roles } from '@/infra/auth/roles';
 
 const bodySchema = z.object({
   name: z.string(),
@@ -25,10 +22,7 @@ export class CreateBannerController {
   constructor(private registerBanner: RegisterBannerUseCase) {}
 
   @Post()
-  async handle(
-    @Body(bodyValidationPipe) body: BodySchema,
-    @CurrentUser() user: UserPayload,
-  ) {
+  async handle(@Body(bodyValidationPipe) body: BodySchema) {
     const { name, sequence, sub_category_id, attachment_id, category_id } =
       body;
 
