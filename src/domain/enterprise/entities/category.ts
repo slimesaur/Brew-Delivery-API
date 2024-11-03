@@ -2,6 +2,8 @@ import { Entity } from '@/core/entities/entity';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
 
+import { Attachment } from './attachment';
+
 export interface CategoryProps {
   name: string;
   createdAt: Date;
@@ -12,6 +14,8 @@ export interface CategoryProps {
   parentId?: UniqueEntityID | null;
   imageId?: UniqueEntityID | null;
   selectedImageId?: UniqueEntityID | null;
+  image?: Attachment;
+  selectedImage?: Attachment;
 }
 
 export class Category extends Entity<CategoryProps> {

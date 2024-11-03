@@ -6,6 +6,7 @@ import {
 import { Category } from '@/domain/enterprise/entities/category';
 import { Injectable } from '@nestjs/common';
 
+import { PrismaCategoryDetailMapper } from '../mappers/prisma-category-detail-mapper';
 import { PrismaCategoryMapper } from '../mappers/prisma-category-mapper';
 import { PrismaService } from '../prisma.service';
 
@@ -34,7 +35,7 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
 
     return new PaginatedResult({
       total,
-      data: categories.map(PrismaCategoryMapper.toDomain),
+      data: categories.map(PrismaCategoryDetailMapper.toDomain),
       limit: limit,
       page: page,
     });

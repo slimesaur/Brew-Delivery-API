@@ -1,10 +1,10 @@
 import { PaginatedResult } from '@/core/repositories/paginated-result';
 import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
-import { Category } from '../../enterprise/entities';
+import { Category, CategoryDetails } from '../../enterprise/entities';
 
 export type PaginationCategoryParams = PaginationParamsOptions<{}>;
-export type PaginatedCategoryResult = PaginatedResult<Category>;
+export type PaginatedCategoryResult = PaginatedResult<CategoryDetails>;
 
 export abstract class CategoriesRepository {
   abstract findById(id: string): Promise<Category | null>;
