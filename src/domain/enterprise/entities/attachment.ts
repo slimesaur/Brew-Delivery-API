@@ -9,6 +9,18 @@ export interface AttachmentProps {
 }
 
 export class Attachment extends Entity<AttachmentProps> {
+  static generateUniqueUrl(): string {
+    const date = new Date();
+
+    const year = date.getFullYear();
+    const month = date.getMonth();
+    const day = date.getDate();
+
+    const id = new UniqueEntityID();
+
+    return `${year}-${month}-${day}-${id.toString()}`;
+  }
+
   static create(
     props: Optional<AttachmentProps, 'createdAt'>,
     id?: UniqueEntityID,

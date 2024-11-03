@@ -50,9 +50,9 @@ export class R2Storage implements Uploader {
     fileName,
     fileType,
     body,
+    customUrl,
   }: UploadParams): Promise<{ url: string }> {
-    const uploadId = randomUUID();
-    const uniqueFileName = `${uploadId}-${fileName}`;
+    const uniqueFileName = customUrl || `${randomUUID()}-${fileName}`;
 
     await this.client.send(
       new PutObjectCommand({

@@ -49,7 +49,14 @@ export class UploadAttachmentUseCase {
       return left(new InvalidAttachmentTypeError(fileType));
     }
 
-    const { url } = await this.uploader.upload({ fileName, fileType, body });
+    const customUrl = Attachment.generateUniqueUrl();
+
+    const { url } = await this.uploader.upload({
+      fileName,
+      fileType,
+      body,
+      customUrl,
+    });
 
     if (attachment) {
       await this.uploader.delete(attachment.get('url'));

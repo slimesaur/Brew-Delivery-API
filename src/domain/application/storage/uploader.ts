@@ -2,6 +2,7 @@ export interface UploadParams {
   fileName: string;
   fileType: string;
   body: Buffer;
+  customUrl?: string;
 }
 
 export abstract class Uploader {

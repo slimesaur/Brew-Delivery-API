@@ -23,9 +23,12 @@ export class LocalStorage implements Uploader {
     this.tmpDir = tmp;
   }
 
-  async upload({ fileName, body }: UploadParams): Promise<{ url: string }> {
-    const uploadId = randomUUID();
-    const uniqueFileName = `${uploadId}-${fileName}`;
+  async upload({
+    fileName,
+    body,
+    customUrl,
+  }: UploadParams): Promise<{ url: string }> {
+    const uniqueFileName = customUrl || `${randomUUID()}-${fileName}`;
 
     const filePath = join(this.tmpDir, uniqueFileName);
 
