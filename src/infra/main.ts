@@ -43,7 +43,8 @@ tracer.init({
   env: process.env.NODE_ENV ?? 'development',
   version: process.env.APP_VERSION ?? '1.0.0',
   runtimeMetrics: true,
-  logInjection: true,
+  logInjection:
+    process.env.NODE_ENV !== 'development' && process.env.NODE_ENV !== 'test',
 });
 
 bootstrap();
