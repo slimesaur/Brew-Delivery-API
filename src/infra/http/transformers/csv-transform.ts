@@ -1,3 +1,4 @@
+import { InvalidLineError } from '@/core/errors';
 import { Logger } from '@nestjs/common';
 import { Transform, TransformCallback } from 'stream';
 import { ZodError, ZodObject, ZodRawShape } from 'zod';
@@ -7,6 +8,7 @@ export class CsvTransform extends Transform {
   private readonly logger = new Logger(CsvTransform.name);
   private lastLine: string = '';
   private dataList: Array<{
+    _row: string;
     success: boolean;
     data: unknown | null;
     error?: unknown;
@@ -30,7 +32,6 @@ export class CsvTransform extends Transform {
         this.processLine(line);
       }
 
-      this.pushToNextPipe();
       done();
     } catch (error) {
       this.logger.error('Erro ao processar chunk');
@@ -39,19 +40,28 @@ export class CsvTransform extends Transform {
     }
   }
 
-  private processLine(line: string): void {
-    const row = this.getRowArray(line);
+  _flush(done: TransformCallback) {
+    this.pushToNextPipe();
+    done();
+  }
 
+  private processLine(line: string): void {
+    if (!line.trim()) return;
+
+    const row = this.getRowArray(line);
     if (!this.isHeaderRow(row)) {
       const data = this.getData(row);
       if (data) {
         this.dataList.push(data);
+      } else {
+        this.logger.warn('Linha inválida encontrada:');
+        this.logger.warn(line);
       }
     }
   }
 
   private pushToNextPipe() {
-    this.push(this.dataList);
+    this.dataList.forEach((data) => this.push(data));
     this.dataList = [];
   }
 
@@ -63,10 +73,11 @@ export class CsvTransform extends Transform {
   }
 
   private isHeaderRow(row: string[]): boolean {
-    return row.every((key) => key.trim().startsWith('#'));
+    return row.some((key) => key.trim().startsWith('#'));
   }
 
   private getData(row: string[]): {
+    _row: string;
     success: boolean;
     data: unknown | null;
     error?: unknown;
@@ -75,7 +86,7 @@ export class CsvTransform extends Transform {
       const schemaKeys = Object.keys(this.schema.shape);
       const rowObject = schemaKeys.reduce(
         (obj, key, index) => {
-          obj[key] = row[index];
+          obj[key] = row[index] !== undefined ? row[index] : null;
           return obj;
         },
         {} as Record<string, any>,
@@ -84,6 +95,7 @@ export class CsvTransform extends Transform {
       const parsed = this.schema.parse(rowObject);
 
       return {
+        _row: row.join(','),
         success: true,
         data: parsed,
       };
@@ -91,16 +103,17 @@ export class CsvTransform extends Transform {
       let parsedError = error;
       if (error instanceof ZodError) {
         parsedError = fromZodError(error);
-        this.logger.log('Validation failed');
+        this.logger.log('Falha de validação');
         this.logger.log(parsedError);
       } else {
         this.logger.error('Erro ao processar linha:');
         this.logger.error(error);
       }
       return {
+        _row: row.join(','),
         success: false,
-        data: null,
-        error: parsedError,
+        data: row,
+        error: new InvalidLineError(row.join(','), parsedError),
       };
     }
   }

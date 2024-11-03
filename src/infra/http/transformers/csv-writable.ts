@@ -1,17 +1,20 @@
+import { Either } from '@/core/either';
+import { InvalidLineError } from '@/core/errors';
 import { Logger } from '@nestjs/common';
 import { Writable } from 'stream';
 
 interface Chunk<T> {
   success: boolean;
+  _row: string;
   data: null | T;
   error?: unknown;
 }
 
-export class CsvWritable<T, Y> extends Writable {
+export class CsvWritable<T, L, R> extends Writable {
   private readonly logger = new Logger(CsvWritable.name);
 
-  constructor(private readonly execute: (data: T) => Promise<Y>) {
-    super();
+  constructor(private readonly execute: (data: T) => Promise<Either<L, R>>) {
+    super({ objectMode: true });
   }
 
   _write(
@@ -19,43 +22,64 @@ export class CsvWritable<T, Y> extends Writable {
     _encoding: BufferEncoding,
     callback: (error?: Error | null) => void,
   ): void {
-    const data = JSON.parse(chunk.toString()) as Chunk<T> | Chunk<T>[];
+    let parsedData: Chunk<T>[] = [];
 
-    this.logger.log('chunk', data);
+    try {
+      parsedData = Array.isArray(chunk) ? chunk : [chunk];
+    } catch (parseError) {
+      this.logger.error('Erro ao realizar o parsing do chunk');
+      this.logger.error(parseError);
+      return callback(new Error('Falha ao interpretar chunk como JSON'));
+    }
 
-    const parsed: Chunk<T>[] = Array.isArray(data) ? data : [data];
+    this.logger.log('Chunk processado');
+    this.logger.log(parsedData);
 
-    this.executeData(parsed)
-      .then((error) => {
-        callback(error);
-      })
-      .catch((error) => {
-        this.logger.error(error);
-        callback(error);
-      });
+    this.executeData(parsedData)
+      .then(() => callback(null))
+      .catch((error) => callback(error));
   }
 
-  private async executeData(data: Chunk<T>[]): Promise<Error | null> {
-    try {
-      for await (const chunk of data) {
-        if (chunk.success && chunk.data) {
-          await this.execute(chunk.data as T);
-        } else if (chunk.error) {
-          this.logger.log('Chuck marked as error');
-          this.logger.log(chunk.error);
-          if (typeof chunk.error === 'string') {
-            throw new Error(chunk.error);
-          }
-          throw new Error('Unknown message');
-        } else {
-          this.logger.error('Chunk data is invalid');
-          throw new Error('Chunk data is invalid');
-        }
-      }
+  private async executeData(data: Chunk<T>[]): Promise<null> {
+    const errors: Error[] = [];
 
-      return null;
-    } catch (error) {
-      return error as Error;
+    for await (const chunk of data) {
+      try {
+        if (chunk.success && chunk.data) {
+          const result = await this.execute(chunk.data as T);
+
+          if (result.isLeft()) {
+            this.logger.error('Erro ao executar chunk:');
+            this.logger.error(result.value);
+            errors.push(new InvalidLineError(chunk._row, result.value));
+          }
+        } else if (chunk.error) {
+          this.logger.warn('Chunk marcado como erro:');
+          this.logger.warn(chunk.error);
+          errors.push(
+            chunk.error instanceof InvalidLineError
+              ? chunk.error
+              : new InvalidLineError(
+                  chunk._row,
+                  chunk.error || 'Erro desconhecido no chunk',
+                ),
+          );
+        } else {
+          const errorMessage = 'Dados inválidos no chunk';
+          this.logger.error(errorMessage);
+          errors.push(new InvalidLineError(chunk._row, errorMessage));
+        }
+      } catch (error) {
+        this.logger.error('Erro ao executar chunk:');
+        this.logger.error(error);
+        errors.push(new InvalidLineError(chunk._row, error));
+      }
     }
+
+    if (errors.length) {
+      errors.forEach((error) => this.emit('error', error));
+    }
+
+    return null;
   }
 }
