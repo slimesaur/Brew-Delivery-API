@@ -41,6 +41,10 @@ export class CsvTransform extends Transform {
   }
 
   _flush(done: TransformCallback) {
+    if (this.lastLine) {
+      this.processLine(this.lastLine);
+    }
+
     this.pushToNextPipe();
     done();
   }
