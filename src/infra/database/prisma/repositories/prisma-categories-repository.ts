@@ -29,7 +29,12 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
   }
 
   async findMany({ limit, page }: PaginationCategoryParams) {
-    const categories = await this.prisma.category.findMany();
+    const categories = await this.prisma.category.findMany({
+      include: {
+        selected_image: true,
+        image: true,
+      },
+    });
 
     const total = await this.prisma.category.count();
 

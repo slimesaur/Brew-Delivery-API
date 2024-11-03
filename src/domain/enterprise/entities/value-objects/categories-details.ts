@@ -7,9 +7,9 @@ export interface CategoryDetailsProps {
   name: string;
   sequence: number | null;
   createdAt: Date;
-  imageId?: UniqueEntityID;
+  imageId?: UniqueEntityID | null;
   imageUrl?: string;
-  selectedImageId?: UniqueEntityID;
+  selectedImageId?: UniqueEntityID | null;
   selectedImageUrl?: string;
   updatedAt?: Date | null;
   deletedAt?: Date | null;
