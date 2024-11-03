@@ -94,7 +94,7 @@ export class EditUserUseCase {
       emailParsed.value.value,
     );
 
-    if (userWithEmail && userWithEmail.id !== user.id) {
+    if (userWithEmail && !userWithEmail.id.equals(user.id)) {
       return left(new AlreadyExistsError('email', emailParsed.value.value));
     }
 

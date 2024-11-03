@@ -72,7 +72,7 @@ export class EditCompanyUseCase {
     if (cnpj) {
       const companyWithCnpj = await this.companiesRepository.findByCnpj(cnpj);
 
-      if (companyWithCnpj && companyWithCnpj.id !== company.id) {
+      if (companyWithCnpj && !companyWithCnpj.id.equals(company.id)) {
         return left(new AlreadyExistsError('Company', cnpj));
       }
     }
