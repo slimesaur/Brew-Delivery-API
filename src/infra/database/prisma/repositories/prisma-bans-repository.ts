@@ -42,7 +42,10 @@ export class PrismaBansRepository implements BansRepository {
   }
 
   async findMany({ limit, page }: PaginationBanParams) {
-    const bans = await this.prisma.ban.findMany();
+    const bans = await this.prisma.ban.findMany({
+      take: limit,
+      skip: (page - 1) * limit,
+    });
 
     const total = await this.prisma.ban.count();
 

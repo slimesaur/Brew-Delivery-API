@@ -6,7 +6,11 @@ import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { z } from 'zod';
 
 const bodySchema = z.object({
-  type: z.enum(['EMAIL', 'PHONE', 'DOCUMENT']),
+  type: z
+    .enum(['EMAIL', 'PHONE', 'DOCUMENT', 'email', 'phone', 'document'])
+    .transform(
+      (value) => value.toUpperCase() as 'EMAIL' | 'PHONE' | 'DOCUMENT',
+    ),
   value: z.string(),
 });
 

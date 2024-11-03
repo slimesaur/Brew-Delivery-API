@@ -1,4 +1,5 @@
 export interface PaginationParamsOptions<T> {
+  company?: string;
   page: number;
   limit: number;
   search?: string;
@@ -12,16 +13,19 @@ export class PaginationParams<
   public limit: number;
   public search?: string;
   public filter?: T;
+  public company?: string;
 
   constructor({
     page,
     limit,
     search,
     filter,
+    company,
   }: Partial<PaginationParamsOptions<T>> = {}) {
-    this.page = page ?? 1;
-    this.limit = limit ?? 40;
+    this.page = Number(page ?? 1);
+    this.limit = Number(limit ?? 40);
     this.search = search;
     this.filter = filter;
+    this.company = company;
   }
 }
