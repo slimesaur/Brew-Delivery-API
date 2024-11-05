@@ -1,5 +1,6 @@
 import { Either, right } from '@/core/either';
 import { PaginationParams } from '@/core/repositories/pagination-params';
+import { Injectable } from '@nestjs/common';
 
 import {
   ProductTemplatesRepository,
@@ -12,6 +13,7 @@ type GetProductTemplatesUseCaseResponse = Either<
   PaginatedProductTemplateResult
 >;
 
+@Injectable()
 export class GetProductTemplatesUseCase {
   constructor(private productTemplatesRepository: ProductTemplatesRepository) {}
 
