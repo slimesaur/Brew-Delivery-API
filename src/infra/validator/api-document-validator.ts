@@ -3,9 +3,13 @@ import { cpf, cnpj } from 'cpf-cnpj-validator';
 
 export class ApiDocumentValidator extends DocumentValidator {
   async check(document: string): Promise<ICheck> {
-    if (this.isCpf(document)) {
-      return this.validateCpf(document);
+    let result = await this.validateCpf(document);
+
+    if (result.success) {
+      return result;
     }
+
+    result = await this.validateCnpj(document);
 
     return this.validateCnpj(document);
   }

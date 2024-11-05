@@ -1,5 +1,6 @@
 import { Either, right } from '@/core/either';
 import { PaginationParams } from '@/core/repositories/pagination-params';
+import { Injectable } from '@nestjs/common';
 
 import {
   CompaniesRepository,
@@ -9,6 +10,7 @@ import {
 
 type GetCompaniesUseCaseResponse = Either<null, PaginatedCompanyResult>;
 
+@Injectable()
 export class GetCompaniesUseCase {
   constructor(private companiesRepository: CompaniesRepository) {}
 
