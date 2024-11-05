@@ -4,3 +4,4 @@ export * from './user';
 export * from './attachment';
 export * from './ban';
 export * from './banner';
+export * from './companies';

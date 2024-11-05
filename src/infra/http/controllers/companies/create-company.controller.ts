@@ -1,0 +1,73 @@
+import { RegisterCompanyUseCase } from '@/domain/application/use-cases';
+import { Roles } from '@/infra/auth/roles';
+import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { z } from 'zod';
+
+const bodySchema = z.object({
+  name: z.string(),
+  cnpj: z.string(),
+  phone: z.string(),
+  email: z.string(),
+  address: z.string(),
+  city: z.string(),
+  state: z.string(),
+  country: z.string(),
+  postal_code: z.string(),
+  latitude: z.number(),
+  longitude: z.number(),
+  tax: z.number(),
+  foody_token: z.string().optional(),
+});
+
+const bodyValidationPipe = new ZodValidationPipe(bodySchema);
+
+type BodySchema = z.infer<typeof bodySchema>;
+
+@Controller('/companies')
+@Roles(['admin'])
+export class CreateCompanyController {
+  constructor(private registerCompany: RegisterCompanyUseCase) {}
+
+  @Post()
+  @HttpCode(201)
+  async handle(@Body(bodyValidationPipe) body: BodySchema) {
+    const {
+      address,
+      city,
+      cnpj,
+      country,
+      email,
+      latitude,
+      longitude,
+      name,
+      phone,
+      postal_code,
+      state,
+      tax,
+      foody_token,
+    } = body;
+
+    const result = await this.registerCompany.execute({
+      address,
+      city,
+      cnpj,
+      country,
+      email,
+      latitude,
+      longitude,
+      name,
+      phone,
+      postalCode: postal_code,
+      state,
+      tax,
+      foodyToken: foody_token,
+    });
+
+    if (result.isLeft()) {
+      const error = result.value;
+
+      throw error;
+    }
+  }
+}

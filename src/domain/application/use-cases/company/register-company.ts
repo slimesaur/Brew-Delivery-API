@@ -1,10 +1,15 @@
 import { Either, left, right } from '@/core/either';
-import { AlreadyExistsError, EmailBadFormattedError } from '@/core/errors';
+import { Amount } from '@/core/entities/amount';
+import {
+  AlreadyExistsError,
+  DocumentInvalid,
+  EmailBadFormattedError,
+} from '@/core/errors';
 import { Company, Email } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
 import { CompaniesRepository } from '../../repositories';
-import { Amount } from '@/core/entities/amount';
+import { DocumentValidator } from '../../validator';
 
 interface RegisterCompanyUseCaseRequest {
   name: string;
@@ -31,7 +36,10 @@ type RegisterCompanyUseCaseResponse = Either<
 
 @Injectable()
 export class RegisterCompanyUseCase {
-  constructor(private companiesRepository: CompaniesRepository) {}
+  constructor(
+    private companiesRepository: CompaniesRepository,
+    private documentValidator: DocumentValidator,
+  ) {}
 
   async execute({
     name,
@@ -58,6 +66,12 @@ export class RegisterCompanyUseCase {
 
     if (emailParsed.isLeft()) {
       return left(emailParsed.value);
+    }
+
+    const documentValidation = await this.documentValidator.check(cnpj);
+
+    if (!documentValidation.success) {
+      return left(new DocumentInvalid(cnpj));
     }
 
     const taxParsed = new Amount({ amount: tax });
