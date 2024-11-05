@@ -1,6 +1,6 @@
-import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { JwtAuthGuard } from '@/infra/auth/jwt-auth.guard';
 import { JwtHelper } from '@/infra/auth/jwt.helper';
+import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { Logger, UseGuards } from '@nestjs/common';
 import {
   OnGatewayConnection,

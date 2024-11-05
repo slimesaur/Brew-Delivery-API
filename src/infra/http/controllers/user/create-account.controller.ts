@@ -1,7 +1,7 @@
 import { AppError } from '@/core/errors/app-error';
 import { RegisterUserUseCase } from '@/domain/application/use-cases';
-import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { Public } from '@/infra/auth/public';
+import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
 import { Body, Controller, Post } from '@nestjs/common';
 import { z } from 'zod';

@@ -1,7 +1,7 @@
 import { InvalidLineError } from '@/core/errors';
 import { RegisterBanUseCase } from '@/domain/application/use-cases';
-import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { Roles } from '@/infra/auth/roles';
+import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import {
   Controller,
   FileTypeValidator,

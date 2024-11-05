@@ -1,6 +1,6 @@
 import { RegisterBanUseCase } from '@/domain/application/use-cases';
-import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { Roles } from '@/infra/auth/roles';
+import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { z } from 'zod';

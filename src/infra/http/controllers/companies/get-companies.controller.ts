@@ -1,6 +1,6 @@
 import { GetCompaniesUseCase } from '@/domain/application/use-cases';
-import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { Roles } from '@/infra/auth/roles';
+import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { SearchParams, SearchParamsType } from '@/infra/http/decorators';
 import { Controller, Get } from '@nestjs/common';
 
