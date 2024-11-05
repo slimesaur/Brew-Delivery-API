@@ -7,6 +7,7 @@ import { CompaniesRepository } from '../../repositories';
 interface FetchNearbyCompaniesUseCaseRequest {
   userLatitude: number;
   userLongitude: number;
+  radius?: number;
 }
 
 type FetchNearbyCompaniesUseCaseResponse = Either<
@@ -23,10 +24,12 @@ export class FetchNearbyCompaniesUseCase {
   async execute({
     userLatitude,
     userLongitude,
+    radius = 10,
   }: FetchNearbyCompaniesUseCaseRequest): Promise<FetchNearbyCompaniesUseCaseResponse> {
     const companies = await this.companiesRepository.findManyNearby({
       latitude: userLatitude,
       longitude: userLongitude,
+      radius,
     });
 
     return right({

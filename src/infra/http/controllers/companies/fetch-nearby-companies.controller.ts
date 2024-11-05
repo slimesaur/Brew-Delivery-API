@@ -11,10 +11,12 @@ export class FetchNearbyCompaniesController {
   async handle(
     @Query('latitude') latitude: number,
     @Query('longitude') longitude: number,
+    @Query('radius') radius: number,
   ) {
     const companies = await this.fetchNearby.execute({
-      userLatitude: latitude,
-      userLongitude: longitude,
+      userLatitude: Number(latitude),
+      userLongitude: Number(longitude),
+      radius: Number(radius),
     });
 
     return companies;
