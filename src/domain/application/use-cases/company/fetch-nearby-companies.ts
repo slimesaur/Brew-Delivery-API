@@ -1,5 +1,6 @@
 import { Either, right } from '@/core/either';
 import { Company } from '@/domain/enterprise/entities';
+import { Injectable } from '@nestjs/common';
 
 import { CompaniesRepository } from '../../repositories';
 
@@ -15,6 +16,7 @@ type FetchNearbyCompaniesUseCaseResponse = Either<
   }
 >;
 
+@Injectable()
 export class FetchNearbyCompaniesUseCase {
   constructor(private companiesRepository: CompaniesRepository) {}
 
