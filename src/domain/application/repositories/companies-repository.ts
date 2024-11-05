@@ -3,7 +3,10 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
 import { Company } from '../../enterprise/entities';
 
-export type PaginationCompanyParams = PaginationParamsOptions<{}>;
+export type PaginationCompanyParams = PaginationParamsOptions<{
+  cnpj?: string;
+  name?: string;
+}>;
 export type PaginatedCompanyResult = PaginatedResult<Company>;
 
 export interface FindManyNearbyParams {

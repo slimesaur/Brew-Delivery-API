@@ -6,10 +6,11 @@ import {
 } from '@/domain/application/repositories/companies-repository';
 import { Company } from '@/domain/enterprise/entities/company';
 import { Injectable } from '@nestjs/common';
-import { Company as PrismaCompany } from '@prisma/client';
+import { Prisma, Company as PrismaCompany } from '@prisma/client';
 
 import { PrismaCompanyMapper } from '../mappers/prisma-company-mapper';
 import { PrismaService } from '../prisma.service';
+import { applyFilters } from '../utils/apply-filters';
 
 @Injectable()
 export class PrismaCompaniesRepository implements CompaniesRepository {
@@ -38,16 +39,44 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
     const radius = params.radius || 10;
 
     const companies = await this.prisma.$queryRaw<PrismaCompany[]>`
-      SELECT * from gyms
+      SELECT * from companies
       WHERE ( 6371 * acos( cos( radians(${params.latitude}) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians(${params.longitude}) ) + sin( radians(${params.latitude}) ) * sin( radians( latitude ) ) ) ) <= ${radius}
     `;
 
     return companies.map(PrismaCompanyMapper.toDomain);
   }
   async findMany(params: PaginationCompanyParams) {
-    const { page, limit } = params;
+    const { page, limit, filter } = params;
+
+    const where = await applyFilters<Prisma.CompanyWhereInput>({
+      appliedFiltersInput: {
+        name: filter?.name,
+        cnpj: filter?.cnpj,
+      },
+      availableFilters: {
+        cnpj: async (cnpj) => {
+          return {
+            where: {
+              cnpj: {
+                contains: cnpj.filter as string,
+              },
+            },
+          };
+        },
+        name: async (filter) => {
+          return {
+            where: {
+              name: {
+                contains: filter.filter as string,
+              },
+            },
+          };
+        },
+      },
+    });
 
     const companies = await this.prisma.company.findMany({
+      where: where,
       skip: (page - 1) * limit,
       take: limit,
     });
