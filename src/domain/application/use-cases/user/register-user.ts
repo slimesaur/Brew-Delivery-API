@@ -6,7 +6,7 @@ import {
   PhoneBadFormattedError,
   ResourceNotFoundError,
   UserWithDataBannedError,
-  UserWithDocumentInvalid,
+  DocumentInvalid,
   UserWithoutPermissionError,
 } from '@/core/errors';
 import { User } from '@/domain/enterprise/entities/user';
@@ -35,7 +35,7 @@ interface RegisterUserUseCaseRequest {
 
 type RegisterUserUseCaseResponse = Either<
   | AlreadyExistsError
-  | UserWithDocumentInvalid
+  | DocumentInvalid
   | UserWithoutPermissionError
   | UserWithDataBannedError
   | EmailBadFormattedError
@@ -109,7 +109,7 @@ export class RegisterUserUseCase {
     const documentValidation = await this.documentValidator.check(document);
 
     if (!documentValidation.success) {
-      return left(new UserWithDocumentInvalid(document));
+      return left(new DocumentInvalid(document));
     }
 
     const isBanned = await this.bansRepository.isBanned(

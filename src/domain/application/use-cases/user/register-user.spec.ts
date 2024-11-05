@@ -4,7 +4,7 @@ import {
   PhoneBadFormattedError,
   ResourceNotFoundError,
   UserWithDataBannedError,
-  UserWithDocumentInvalid,
+  DocumentInvalid,
   UserWithoutPermissionError,
 } from '@/core/errors';
 import { FakeHasher } from 'test/cryptography/fake-hasher';
@@ -90,7 +90,7 @@ describe('Register User', () => {
     });
 
     expect(result.isLeft()).toBe(true);
-    expect(result.value).instanceOf(UserWithDocumentInvalid);
+    expect(result.value).instanceOf(DocumentInvalid);
   });
 
   it('should not be able to register a user with an invalid email', async () => {

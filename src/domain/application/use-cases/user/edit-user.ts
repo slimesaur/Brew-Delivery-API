@@ -6,7 +6,7 @@ import {
   PhoneBadFormattedError,
   ResourceNotFoundError,
   UserWithDataBannedError,
-  UserWithDocumentInvalid,
+  DocumentInvalid,
   UserWithoutPermissionError,
 } from '@/core/errors';
 import { User, Email, Phone } from '@/domain/enterprise/entities';
@@ -32,7 +32,7 @@ interface EditUserUseCaseRequest {
 
 type EditUserUseCaseResponse = Either<
   | AlreadyExistsError
-  | UserWithDocumentInvalid
+  | DocumentInvalid
   | UserWithoutPermissionError
   | UserWithDataBannedError
   | EmailBadFormattedError
@@ -108,7 +108,7 @@ export class EditUserUseCase {
       const documentValidation = await this.documentValidator.check(document);
 
       if (!documentValidation.success) {
-        return left(new UserWithDocumentInvalid(document));
+        return left(new DocumentInvalid(document));
       }
 
       user.update({

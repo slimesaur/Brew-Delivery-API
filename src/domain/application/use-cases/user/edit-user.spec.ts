@@ -3,7 +3,7 @@ import {
   EmailBadFormattedError,
   PhoneBadFormattedError,
   ResourceNotFoundError,
-  UserWithDocumentInvalid,
+  DocumentInvalid,
   UserWithoutPermissionError,
 } from '@/core/errors';
 import { FakeHasher } from 'test/cryptography/fake-hasher';
@@ -89,7 +89,7 @@ describe('Edit Company', () => {
     }
 
     expect(response.isLeft()).toBeTruthy();
-    expect(response.value).toBeInstanceOf(UserWithDocumentInvalid);
+    expect(response.value).toBeInstanceOf(DocumentInvalid);
   });
 
   it('should not be able to update a user with a email already exists', async () => {
