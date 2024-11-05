@@ -1,5 +1,5 @@
 import { GetBansUseCase } from '@/domain/application/use-cases';
-import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
+import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { Roles } from '@/infra/auth/roles';
 import { Controller, Get, Query } from '@nestjs/common';
 

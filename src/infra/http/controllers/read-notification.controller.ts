@@ -1,5 +1,5 @@
 import { ReadNotificationUseCase } from '@/domain/application/use-cases';
-import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
+import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import {
   BadRequestException,
   Controller,

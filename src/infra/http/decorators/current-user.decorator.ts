@@ -1,6 +1,5 @@
+import { UserPayload } from '@/infra/auth/jwt.helper';
 import { ExecutionContext, createParamDecorator } from '@nestjs/common';
-
-import { UserPayload } from './jwt.helper';
 
 export { UserPayload };
 

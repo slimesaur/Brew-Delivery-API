@@ -1,7 +1,8 @@
 import { GetCompaniesUseCase } from '@/domain/application/use-cases';
-import { CurrentUser, UserPayload } from '@/infra/auth/current-user-decorator';
+import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { Roles } from '@/infra/auth/roles';
-import { Controller, Get, Query } from '@nestjs/common';
+import { SearchParams, SearchParamsType } from '@/infra/http/decorators';
+import { Controller, Get } from '@nestjs/common';
 
 @Controller('/companies')
 @Roles(['admin'])
@@ -11,20 +12,21 @@ export class GetCompaniesController {
   @Get()
   async handle(
     @CurrentUser() user: UserPayload,
-    @Query('limit') limit: number,
-    @Query('page') page: number,
-    @Query('search') search: string,
-    @Query('name') name: string,
-    @Query('cnpj') cnpj: string,
+    @SearchParams({
+      filterKeys: ['name', 'cnpj'],
+    })
+    {
+      limit,
+      page,
+      search,
+      filter,
+    }: SearchParamsType<{ name?: string; cnpj?: string }>,
   ) {
     const companies = await this.getCompanies.execute({
       limit,
       page,
       company: user.company_id,
-      filter: {
-        name,
-        cnpj,
-      },
+      filter,
       search,
     });
 
