@@ -2,7 +2,7 @@ import { NotificationsRepository } from '@/domain/application/repositories/notif
 import { Notification } from '@/domain/enterprise/entities/notification';
 import { Injectable } from '@nestjs/common';
 
-import { PrismaNotificationMapper } from '../mappers/prisma-notification-mapper';
+import { PrismaNotificationMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
 
 @Injectable()

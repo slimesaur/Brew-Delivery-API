@@ -1,7 +1,7 @@
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Freight, FreightProps } from '@/domain/enterprise/entities';
-import { PrismaFreightMapper } from '@/infra/database/prisma/mappers/prisma-freight-mapper';
+import { PrismaFreightMapper } from '@/infra/database/prisma/mappers';
 import { PrismaService } from '@/infra/database/prisma/prisma.service';
 import { faker } from '@faker-js/faker';
 import { Injectable } from '@nestjs/common';

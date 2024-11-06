@@ -1,6 +1,6 @@
 import { EditUserUseCase } from '@/domain/application/use-cases';
 import { CurrentUser, UserPayload } from '@/infra/http/decorators';
-import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
+import { ZodValidationPipe } from '@/infra/http/pipes';
 import { Body, Controller, Param, Patch } from '@nestjs/common';
 import { z } from 'zod';
 

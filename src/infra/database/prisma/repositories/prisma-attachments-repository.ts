@@ -2,7 +2,7 @@ import { AttachmentsRepository } from '@/domain/application/repositories/attachm
 import { Attachment } from '@/domain/enterprise/entities/attachment';
 import { Injectable } from '@nestjs/common';
 
-import { PrismaAttachmentMapper } from '../mappers/prisma-attachment-mapper';
+import { PrismaAttachmentMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
 
 @Injectable()

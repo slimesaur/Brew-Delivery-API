@@ -1,6 +1,6 @@
 import { RegisterBannerUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
-import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
+import { ZodValidationPipe } from '@/infra/http/pipes';
 import { Body, Controller, Post } from '@nestjs/common';
 import { z } from 'zod';
 

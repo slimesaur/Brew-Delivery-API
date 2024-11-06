@@ -6,7 +6,7 @@ import {
 import { ProductProduct } from '@/domain/enterprise/entities/product-product';
 import { Injectable } from '@nestjs/common';
 
-import { PrismaProductProductMapper } from '../mappers/prisma-product-product-mapper';
+import { PrismaProductProductMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
 
 @Injectable()

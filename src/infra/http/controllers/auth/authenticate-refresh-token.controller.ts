@@ -1,7 +1,7 @@
 import { AppError } from '@/core/errors/app-error';
 import { AuthenticateRefreshTokenUseCase } from '@/domain/application/use-cases';
 import { Public } from '@/infra/auth/public';
-import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
+import { ZodValidationPipe } from '@/infra/http/pipes';
 import { Body, Controller, Post, UsePipes } from '@nestjs/common';
 import { z } from 'zod';
 

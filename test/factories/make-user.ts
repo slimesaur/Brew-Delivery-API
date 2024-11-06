@@ -1,6 +1,6 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { User, UserProps } from '@/domain/enterprise/entities/user';
-import { PrismaUserMapper } from '@/infra/database/prisma/mappers/prisma-user-mapper';
+import { PrismaUserMapper } from '@/infra/database/prisma/mappers';
 import { PrismaService } from '@/infra/database/prisma/prisma.service';
 import { faker } from '@faker-js/faker';
 import { Injectable } from '@nestjs/common';

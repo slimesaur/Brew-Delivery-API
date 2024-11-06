@@ -1,6 +1,6 @@
 import { EditBannerUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
-import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
+import { ZodValidationPipe } from '@/infra/http/pipes';
 import { Controller, HttpCode, Param, Body, Patch } from '@nestjs/common';
 import { z } from 'zod';
 

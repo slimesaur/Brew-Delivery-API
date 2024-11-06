@@ -1,7 +1,7 @@
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Company, CompanyProps } from '@/domain/enterprise/entities/company';
-import { PrismaCompanyMapper } from '@/infra/database/prisma/mappers/prisma-company-mapper';
+import { PrismaCompanyMapper } from '@/infra/database/prisma/mappers';
 import { PrismaService } from '@/infra/database/prisma/prisma.service';
 import { faker } from '@faker-js/faker';
 import { Injectable } from '@nestjs/common';

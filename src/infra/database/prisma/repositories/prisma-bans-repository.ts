@@ -6,7 +6,7 @@ import {
 import { Ban } from '@/domain/enterprise/entities/ban';
 import { Injectable } from '@nestjs/common';
 
-import { PrismaBanMapper } from '../mappers/prisma-ban-mapper';
+import { PrismaBanMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
 
 @Injectable()

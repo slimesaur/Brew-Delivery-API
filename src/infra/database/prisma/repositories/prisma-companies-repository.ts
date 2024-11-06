@@ -8,7 +8,7 @@ import { Company } from '@/domain/enterprise/entities/company';
 import { Injectable } from '@nestjs/common';
 import { Prisma, Company as PrismaCompany } from '@prisma/client';
 
-import { PrismaCompanyMapper } from '../mappers/prisma-company-mapper';
+import { PrismaCompanyMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
 import { applyFilters } from '../utils/apply-filters';
 

@@ -2,7 +2,7 @@ import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { CategoryDetails } from '@/domain/enterprise/entities';
 import { Attachment, Category } from '@prisma/client';
 
-import { PrismaAttachmentMapper } from './prisma-attachment-mapper';
+import { PrismaAttachmentMapper } from './prisma-attachment.mapper';
 
 interface RawCategoryDetails extends Category {
   image: Attachment | null;

@@ -6,7 +6,7 @@ import {
 import { Banner } from '@/domain/enterprise/entities/banner';
 import { Injectable } from '@nestjs/common';
 
-import { PrismaBannerMapper } from '../mappers/prisma-banner-mapper';
+import { PrismaBannerMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
 
 @Injectable()

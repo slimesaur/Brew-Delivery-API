@@ -1,7 +1,7 @@
 import { RegisterUserUseCase } from '@/domain/application/use-cases';
 import { Public } from '@/infra/auth/public';
 import { CurrentUser, UserPayload } from '@/infra/http/decorators';
-import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
+import { ZodValidationPipe } from '@/infra/http/pipes';
 import { Body, Controller, Post } from '@nestjs/common';
 import { z } from 'zod';
 

@@ -4,7 +4,7 @@ import {
   ProductProduct,
   ProductProductProps,
 } from '@/domain/enterprise/entities';
-import { PrismaProductProductMapper } from '@/infra/database/prisma/mappers/prisma-product-product-mapper';
+import { PrismaProductProductMapper } from '@/infra/database/prisma/mappers';
 import { PrismaService } from '@/infra/database/prisma/prisma.service';
 import { faker } from '@faker-js/faker';
 import { Injectable } from '@nestjs/common';

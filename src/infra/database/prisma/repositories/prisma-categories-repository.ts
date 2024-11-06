@@ -6,8 +6,7 @@ import {
 import { Category } from '@/domain/enterprise/entities/category';
 import { Injectable } from '@nestjs/common';
 
-import { PrismaCategoryDetailMapper } from '../mappers/prisma-category-detail-mapper';
-import { PrismaCategoryMapper } from '../mappers/prisma-category-mapper';
+import { PrismaCategoryDetailMapper, PrismaCategoryMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
 
 @Injectable()

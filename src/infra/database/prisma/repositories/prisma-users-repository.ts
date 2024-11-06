@@ -2,7 +2,7 @@ import { UsersRepository } from '@/domain/application/repositories/users-reposit
 import { User } from '@/domain/enterprise/entities/user';
 import { Injectable } from '@nestjs/common';
 
-import { PrismaUserMapper } from '../mappers/prisma-user-mapper';
+import { PrismaUserMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
 
 @Injectable()
