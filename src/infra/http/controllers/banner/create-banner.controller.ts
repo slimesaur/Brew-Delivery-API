@@ -26,12 +26,16 @@ export class CreateBannerController {
     const { name, sequence, sub_category_id, attachment_id, category_id } =
       body;
 
-    await this.registerBanner.execute({
+    const result = await this.registerBanner.execute({
       name,
       sequence,
       subCategoryId: sub_category_id,
       attachmentId: attachment_id,
       categoryId: category_id,
     });
+
+    if (result.isLeft()) {
+      throw result.value;
+    }
   }
 }

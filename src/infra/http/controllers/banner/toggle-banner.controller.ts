@@ -10,8 +10,14 @@ export class ToggleBannerController {
   @Post()
   @HttpCode(204)
   async handle(@Param('id') id: string) {
-    await this.useCase.execute({
+    const result = await this.useCase.execute({
       bannerId: id,
     });
+
+    if (result.isLeft()) {
+      throw result.value;
+    }
+
+    return result.value;
   }
 }

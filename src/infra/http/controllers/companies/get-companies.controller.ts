@@ -30,6 +30,10 @@ export class GetCompaniesController {
       search,
     });
 
+    if (companies.isLeft()) {
+      throw companies.value;
+    }
+
     return companies;
   }
 }

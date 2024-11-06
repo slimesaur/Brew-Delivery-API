@@ -1,4 +1,3 @@
-import { AppError } from '@/core/errors/app-error';
 import { RegisterUserUseCase } from '@/domain/application/use-cases';
 import { Public } from '@/infra/auth/public';
 import { CurrentUser, UserPayload } from '@/infra/http/decorators';
@@ -45,13 +44,7 @@ export class CreateAccountController {
     });
 
     if (result.isLeft()) {
-      const error = result.value;
-
-      if (error instanceof AppError) {
-        throw error;
-      }
-
-      throw error;
+      throw result.value;
     }
 
     return result.value.user;

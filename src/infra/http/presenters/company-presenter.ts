@@ -21,6 +21,8 @@ export class Presenter {
       foody_token: hideToken(company.get('foodyToken')),
       foody_webhook: hideToken(company.get('foodyWebhook')),
       updated_at: company.get('updatedAt') || undefined,
+      deleted_at: company.get('deletedAt') || undefined,
+      is_open: company.get('isOpen'),
     };
   }
 }

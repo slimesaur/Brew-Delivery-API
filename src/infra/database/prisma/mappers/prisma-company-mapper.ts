@@ -49,7 +49,7 @@ export class PrismaCompanyMapper {
       foody_webhook: company.get('foodyWebhook'),
       created_at: company.get('createdAt'),
       updated_at: company.get('updatedAt') || undefined,
-      deleted_at: company.get('deletedAt') || undefined,
+      deleted_at: company.get('deletedAt'),
       is_open: company.get('isOpen'),
     };
   }

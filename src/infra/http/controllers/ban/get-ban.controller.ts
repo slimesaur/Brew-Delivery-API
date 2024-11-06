@@ -24,6 +24,10 @@ export class GetBanController {
       search,
     });
 
+    if (bans.isLeft()) {
+      throw bans.value;
+    }
+
     return bans;
   }
 }

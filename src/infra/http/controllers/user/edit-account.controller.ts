@@ -1,4 +1,3 @@
-import { AppError } from '@/core/errors/app-error';
 import { EditUserUseCase } from '@/domain/application/use-cases';
 import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { ZodValidationPipe } from '@/infra/http/pipes/zod-validation-pipe';
@@ -55,13 +54,7 @@ export class EditAccountController {
     });
 
     if (result.isLeft()) {
-      const error = result.value;
-
-      if (error instanceof AppError) {
-        throw error;
-      }
-
-      throw error;
+      throw result.value;
     }
 
     return result.value.user;

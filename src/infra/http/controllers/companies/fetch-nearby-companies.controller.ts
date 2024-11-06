@@ -19,6 +19,10 @@ export class FetchNearbyCompaniesController {
       radius: Number(radius),
     });
 
+    if (companies.isLeft()) {
+      throw companies.value;
+    }
+
     return companies;
   }
 }

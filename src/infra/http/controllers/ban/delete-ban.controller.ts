@@ -14,9 +14,13 @@ export class DeleteBanController {
     @Query('idQuery') idQuery: string,
     @Query('value') value: string,
   ) {
-    await this.useCase.execute({
+    const result = await this.useCase.execute({
       banId: id || idQuery,
       banValue: value,
     });
+
+    if (result.isLeft()) {
+      throw result.value;
+    }
   }
 }

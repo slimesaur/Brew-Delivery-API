@@ -40,7 +40,7 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
 
     const companies = await this.prisma.$queryRaw<PrismaCompany[]>`
       SELECT * from companies
-      WHERE deleted_at is NULL and is_open is True ( 6371 * acos( cos( radians(${params.latitude}) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians(${params.longitude}) ) + sin( radians(${params.latitude}) ) * sin( radians( latitude ) ) ) ) <= ${radius}
+      WHERE deleted_at is NULL and is_open is True and ( 6371 * acos( cos( radians(${params.latitude}) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians(${params.longitude}) ) + sin( radians(${params.latitude}) ) * sin( radians( latitude ) ) ) ) <= ${radius}
     `;
 
     return companies.map(PrismaCompanyMapper.toDomain);

@@ -31,10 +31,14 @@ export class CreateBanController {
   ) {
     const { type, value } = body;
 
-    await this.registerBan.execute({
+    const result = await this.registerBan.execute({
       type,
       value,
       createdBy: user.sub,
     });
+
+    if (result.isLeft()) {
+      throw result.value;
+    }
   }
 }
