@@ -55,9 +55,11 @@ model Company {
   latitude    Decimal
   longitude   Decimal
   tax         Int     @default(1000)
+  is_open     Boolean @default(true)
 
-  created_at DateTime @default(now())
-  updated_at DateTime @default(now()) @updatedAt
+  created_at DateTime  @default(now())
+  updated_at DateTime  @default(now()) @updatedAt
+  deleted_at DateTime?
 
   foody_token   String?
   foody_webhook String?

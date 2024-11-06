@@ -23,6 +23,8 @@ export class PrismaCompanyMapper {
         updatedAt: raw.updated_at || undefined,
         foodyToken: raw.foody_token || undefined,
         foodyWebhook: raw.foody_webhook || undefined,
+        deletedAt: raw.deleted_at || undefined,
+        isOpen: raw.is_open,
       },
       new UniqueEntityID(raw.id),
     );
@@ -47,6 +49,8 @@ export class PrismaCompanyMapper {
       foody_webhook: company.get('foodyWebhook'),
       created_at: company.get('createdAt'),
       updated_at: company.get('updatedAt') || undefined,
+      deleted_at: company.get('deletedAt') || undefined,
+      is_open: company.get('isOpen'),
     };
   }
 }

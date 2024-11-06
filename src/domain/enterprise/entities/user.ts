@@ -47,9 +47,17 @@ export class User extends Entity<UserProps> {
     this.props.isEmployee = Boolean(companyId);
   }
 
+  get companyId() {
+    return this.props.companyId ? this.props.companyId : null;
+  }
+
   set isAdmin(isAdmin: boolean | null) {
     this.props.isAdmin = isAdmin;
     this.props.isEmployee = Boolean(isAdmin);
+  }
+
+  get isAdmin() {
+    return Boolean(this.props.isAdmin);
   }
 
   static create(
