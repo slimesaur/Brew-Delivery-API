@@ -14,12 +14,6 @@ export class ApiDocumentValidator extends DocumentValidator {
     return this.validateCnpj(document);
   }
 
-  private isCpf(document: string): boolean {
-    const numbers = document.replace(/[^\d]+/g, '');
-
-    return numbers.length !== 11;
-  }
-
   private async validateCnpj(document: string): Promise<ICheck> {
     if (!cnpj.isValid(document)) {
       return {
