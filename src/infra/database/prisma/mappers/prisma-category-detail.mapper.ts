@@ -21,6 +21,7 @@ export class PrismaCategoryDetailMapper {
       parentId: raw.parent_id ? new UniqueEntityID(raw.parent_id) : null,
       sequence: raw.sequence,
       name: raw.name,
+      description: raw.description,
       imageId: image?.id,
       imageUrl: image?.get('url'),
       selectedImageId: selectedImage?.id,

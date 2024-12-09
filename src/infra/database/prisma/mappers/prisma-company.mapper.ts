@@ -36,7 +36,7 @@ export class PrismaCompanyMapper {
       name: company.get('name'),
       phone: company.get('phone'),
       email: company.get('email'),
-      cnpj: company.get('cnpj'),
+      cnpj: company.get('cnpj')?.replace(/\D/g, ''),
       address: company.get('address'),
       city: company.get('city'),
       country: company.get('country'),

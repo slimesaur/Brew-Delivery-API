@@ -16,13 +16,13 @@ interface EditCategoryUseCaseRequest {
   description?: string;
   sequence?: number;
   parentId?: string;
-  imageId?: null;
+  imageId?: null | string;
   image?: {
     fileName: string;
     fileType: string;
     file: Buffer;
   };
-  selectedImageId?: null;
+  selectedImageId?: null | string;
   selectedImage?: {
     fileName: string;
     fileType: string;

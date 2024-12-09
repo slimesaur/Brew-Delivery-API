@@ -34,6 +34,6 @@ export class GetCompaniesController {
       throw companies.value;
     }
 
-    return companies;
+    return companies.value;
   }
 }

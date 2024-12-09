@@ -1,5 +1,5 @@
 import { OrderNotification } from '@/domain/application/notifications';
-import { Model } from '@/infra/http/presenters/order-presenter';
+import { Model } from '@/infra/http/presenters/order.presenter';
 import { Injectable } from '@nestjs/common';
 
 import { WebSocketService } from '../websocket.service';

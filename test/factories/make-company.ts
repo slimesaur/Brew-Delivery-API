@@ -14,7 +14,7 @@ export function makeCompany(
   const company = Company.create(
     {
       name: faker.person.fullName(),
-      phone: faker.phone.number(),
+      phone: faker.helpers.fromRegExp('+[0-9]{11,13}'),
       email: faker.internet.email(),
       cnpj: cnpj.generate(),
       address: faker.location.streetAddress(),

@@ -1,0 +1,77 @@
+import { EditCompanyUseCase } from '@/domain/application/use-cases';
+import { Roles } from '@/infra/auth/roles';
+import { ZodValidationPipe } from '@/infra/http/pipes';
+import { Controller, HttpCode, Param, Body, Patch } from '@nestjs/common';
+import { z } from 'zod';
+
+const bodySchema = z.object({
+  name: z.string().optional(),
+  cnpj: z.string().optional(),
+  phone: z.string().optional(),
+  email: z.string().optional(),
+  address: z.string().optional(),
+  city: z.string().optional(),
+  state: z.string().optional(),
+  country: z.string().optional(),
+  postal_code: z.string().optional(),
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
+  tax: z.number().optional(),
+  foody_token: z.string().optional(),
+});
+
+const bodyValidationPipe = new ZodValidationPipe(bodySchema);
+
+type BodySchema = z.infer<typeof bodySchema>;
+
+@Controller('/companies/:id')
+@Roles(['admin'])
+export class EditCompanyController {
+  constructor(private useCase: EditCompanyUseCase) {}
+
+  @Patch()
+  @HttpCode(204)
+  async handle(
+    @Body(bodyValidationPipe) body: BodySchema,
+    @Param('id') id: string,
+  ) {
+    const {
+      address,
+      city,
+      cnpj,
+      country,
+      email,
+      latitude,
+      longitude,
+      name,
+      phone,
+      postal_code,
+      state,
+      tax,
+      foody_token,
+    } = body;
+
+    const response = await this.useCase.execute({
+      companyId: id,
+      address,
+      city,
+      cnpj,
+      country,
+      email,
+      latitude,
+      longitude,
+      name,
+      phone,
+      postalCode: postal_code,
+      state,
+      tax,
+      foodyToken: foody_token,
+    });
+
+    if (response.isLeft()) {
+      throw response.value;
+    }
+
+    return response.value;
+  }
+}

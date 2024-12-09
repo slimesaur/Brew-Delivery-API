@@ -6,6 +6,7 @@ export interface CategoryDetailsProps {
   parentId: UniqueEntityID | null;
   name: string;
   sequence: number | null;
+  description: string | null;
   createdAt: Date;
   imageId?: UniqueEntityID | null;
   imageUrl?: string;

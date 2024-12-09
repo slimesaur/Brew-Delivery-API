@@ -1,9 +1,9 @@
 import { FetchNearbyCompaniesUseCase } from '@/domain/application/use-cases';
-import { Roles } from '@/infra/auth/roles';
+import { Public } from '@/infra/auth/public';
 import { Controller, Get, Query } from '@nestjs/common';
 
 @Controller('/companies/nearby')
-@Roles(['admin'])
+@Public()
 export class FetchNearbyCompaniesController {
   constructor(private fetchNearby: FetchNearbyCompaniesUseCase) {}
 
@@ -23,6 +23,6 @@ export class FetchNearbyCompaniesController {
       throw companies.value;
     }
 
-    return companies;
+    return companies.value.companies;
   }
 }

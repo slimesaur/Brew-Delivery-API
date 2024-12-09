@@ -1,13 +1,16 @@
 import { Either, left, right } from '@/core/either';
 import {
   AlreadyExistsError,
+  DocumentInvalid,
   EmailBadFormattedError,
+  PhoneBadFormattedError,
   ResourceNotFoundError,
 } from '@/core/errors';
-import { Company, Email } from '@/domain/enterprise/entities';
+import { Company, Email, Phone } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
 import { CompaniesRepository } from '../../repositories';
+import { DocumentValidator } from '../../validator';
 
 interface EditCompanyUseCaseRequest {
   companyId: string;
@@ -29,7 +32,11 @@ interface EditCompanyUseCaseRequest {
 }
 
 type EditCompanyUseCaseResponse = Either<
-  AlreadyExistsError | EmailBadFormattedError | ResourceNotFoundError,
+  | AlreadyExistsError
+  | EmailBadFormattedError
+  | ResourceNotFoundError
+  | PhoneBadFormattedError
+  | DocumentInvalid,
   {
     company: Company;
   }
@@ -37,7 +44,10 @@ type EditCompanyUseCaseResponse = Either<
 
 @Injectable()
 export class EditCompanyUseCase {
-  constructor(private companiesRepository: CompaniesRepository) {}
+  constructor(
+    private companiesRepository: CompaniesRepository,
+    private documentValidator: DocumentValidator,
+  ) {}
 
   async execute({
     companyId,
@@ -69,11 +79,23 @@ export class EditCompanyUseCase {
       return left(emailParsed.value);
     }
 
+    const phoneParsed = Phone.create(phone || company.get('phone'));
+
+    if (phoneParsed.isLeft()) {
+      return left(phoneParsed.value);
+    }
+
     if (cnpj) {
       const companyWithCnpj = await this.companiesRepository.findByCnpj(cnpj);
 
       if (companyWithCnpj && !companyWithCnpj.id.equals(company.id)) {
         return left(new AlreadyExistsError('Company', cnpj));
+      }
+
+      const documentValidation = await this.documentValidator.check(cnpj);
+
+      if (!documentValidation.success) {
+        return left(new DocumentInvalid(cnpj));
       }
     }
 
@@ -86,8 +108,8 @@ export class EditCompanyUseCase {
     company.update({
       name: name,
       cnpj: cnpj,
-      phone: phone,
       email: emailParsed.value.value,
+      phone: phoneParsed.value.value,
       address: address,
       city: city,
       state: state,

@@ -15,7 +15,6 @@ export function makeCategory(
       description: faker.lorem.sentence(),
       sequence: faker.helpers.rangeToNumber({ min: 0, max: 100 }),
       parentId: new UniqueEntityID(),
-      attachmentId: new UniqueEntityID(),
       ...override,
     },
     id,

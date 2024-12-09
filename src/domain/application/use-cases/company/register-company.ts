@@ -4,8 +4,9 @@ import {
   AlreadyExistsError,
   DocumentInvalid,
   EmailBadFormattedError,
+  PhoneBadFormattedError,
 } from '@/core/errors';
-import { Company, Email } from '@/domain/enterprise/entities';
+import { Company, Email, Phone } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
 import { CompaniesRepository } from '../../repositories';
@@ -28,7 +29,10 @@ interface RegisterCompanyUseCaseRequest {
 }
 
 type RegisterCompanyUseCaseResponse = Either<
-  AlreadyExistsError | EmailBadFormattedError,
+  | AlreadyExistsError
+  | EmailBadFormattedError
+  | PhoneBadFormattedError
+  | DocumentInvalid,
   {
     company: Company;
   }
@@ -68,6 +72,12 @@ export class RegisterCompanyUseCase {
       return left(emailParsed.value);
     }
 
+    const phoneParsed = Phone.create(phone);
+
+    if (phoneParsed.isLeft()) {
+      return left(phoneParsed.value);
+    }
+
     const documentValidation = await this.documentValidator.check(cnpj);
 
     if (!documentValidation.success) {
@@ -79,8 +89,8 @@ export class RegisterCompanyUseCase {
     const company = Company.create({
       name,
       cnpj,
-      phone,
-      email,
+      email: emailParsed.value.value,
+      phone: phoneParsed.value.value,
       address,
       city,
       state,
