@@ -11,6 +11,7 @@ interface RegisterProductProductUseCaseRequest {
   productTemplateId: string;
   price: number;
   active?: boolean;
+  metadata?: Record<string, any>;
 }
 
 type RegisterProductProductUseCaseResponse = Either<
@@ -29,12 +30,14 @@ export class RegisterProductProductUseCase {
     price,
     productTemplateId,
     active,
+    metadata,
   }: RegisterProductProductUseCaseRequest): Promise<RegisterProductProductUseCaseResponse> {
     const productProduct = ProductProduct.create({
       active: active ?? true,
       companyId: new UniqueEntityID(companyId),
       price: new Amount({ amount: price }),
       productTemplateId: new UniqueEntityID(productTemplateId),
+      metadata: metadata || {},
     });
 
     await this.productProductsRepository.create(productProduct);

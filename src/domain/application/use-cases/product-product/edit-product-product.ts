@@ -10,6 +10,7 @@ interface EditProductProductUseCaseRequest {
   productProductId: string;
   price?: number;
   active?: boolean;
+  metadata?: Record<string, any>;
 }
 
 type EditProductProductUseCaseResponse = Either<
@@ -27,6 +28,7 @@ export class EditProductProductUseCase {
     productProductId,
     active,
     price,
+    metadata,
   }: EditProductProductUseCaseRequest): Promise<EditProductProductUseCaseResponse> {
     const productProduct =
       await this.productProductsRepository.findById(productProductId);
@@ -38,6 +40,7 @@ export class EditProductProductUseCase {
     productProduct.update({
       active: active ?? productProduct.props.active,
       price: price ? new Amount({ amount: price }) : productProduct.props.price,
+      metadata: metadata || {},
     });
 
     await this.productProductsRepository.save(productProduct);

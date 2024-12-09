@@ -11,6 +11,7 @@ export interface ProductProductProps {
   createdAt: Date;
   updatedAt?: Date;
   deletedAt?: Date | null;
+  metadata: Record<string, any>;
 }
 
 export class ProductProduct extends Entity<ProductProductProps> {

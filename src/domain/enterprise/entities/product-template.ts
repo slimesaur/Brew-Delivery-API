@@ -38,4 +38,10 @@ export class ProductTemplate extends Entity<ProductTemplateProps> {
     this.props.deletedAt = this.props.deletedAt ? null : new Date();
     this.touch();
   }
+
+  set metadata(metadata: Record<string, any>) {
+    const old = this.props.metadata || {};
+
+    this.props.metadata = { ...old, ...metadata };
+  }
 }
