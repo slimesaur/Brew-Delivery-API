@@ -27,6 +27,7 @@ export class PrismaFreightMapper {
   static toPrisma(freight: Freight): Prisma.FreightUncheckedCreateInput {
     return {
       id: freight.id.toString(),
+      company_id: freight.get('companyId')?.toString() || null,
       max_distance: freight.get('maxDistance'),
       base_value: freight.get('baseValue').integer,
       per_km: freight.get('perKmValue').integer,

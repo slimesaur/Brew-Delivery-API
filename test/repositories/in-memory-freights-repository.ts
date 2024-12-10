@@ -22,6 +22,14 @@ export class InMemoryFreightsRepository implements FreightsRepository {
     });
   }
 
+  async findByCompanyId(companyId?: string): Promise<Freight | null> {
+    return (
+      this.items.find(
+        (item) => companyId === item.props.companyId?.toString(),
+      ) || null
+    );
+  }
+
   async create(freight: Freight) {
     this.items.push(freight);
   }

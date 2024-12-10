@@ -27,6 +27,20 @@ export class PrismaFreightsRepository implements FreightsRepository {
     return PrismaFreightMapper.toDomain(freight);
   }
 
+  async findByCompanyId(companyId?: string): Promise<Freight | null> {
+    const freight = await this.prisma.freight.findFirst({
+      where: {
+        company_id: companyId,
+      },
+    });
+
+    if (!freight) {
+      return null;
+    }
+
+    return PrismaFreightMapper.toDomain(freight);
+  }
+
   async findMany({ limit, page }: PaginationFreightParams) {
     const freights = await this.prisma.freight.findMany();
 

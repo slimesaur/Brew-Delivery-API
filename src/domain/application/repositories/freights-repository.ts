@@ -8,6 +8,7 @@ export type PaginatedFreightResult = PaginatedResult<Freight>;
 
 export abstract class FreightsRepository {
   abstract findById(id: string): Promise<Freight | null>;
+  abstract findByCompanyId(companyId?: string): Promise<Freight | null>;
   abstract findMany(
     params: PaginationFreightParams,
   ): Promise<PaginatedFreightResult>;

@@ -1,10 +1,13 @@
 import { Either, left, right } from '@/core/either';
 import { Amount } from '@/core/entities/amount';
-import { ResourceNotFoundError } from '@/core/errors';
+import {
+  ResourceNotFoundError,
+  UserWithoutPermissionError,
+} from '@/core/errors';
 import { Freight } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { FreightsRepository } from '../../repositories';
+import { FreightsRepository, UsersRepository } from '../../repositories';
 
 interface EditFreightUseCaseRequest {
   freightId: string;
@@ -12,10 +15,11 @@ interface EditFreightUseCaseRequest {
   perKmValue?: number;
   maxDistance?: number;
   otherValues?: Record<string, number>;
+  updatedBy: string;
 }
 
 type EditFreightUseCaseResponse = Either<
-  ResourceNotFoundError,
+  ResourceNotFoundError | UserWithoutPermissionError,
   {
     freight: Freight;
   }
@@ -23,7 +27,10 @@ type EditFreightUseCaseResponse = Either<
 
 @Injectable()
 export class EditFreightUseCase {
-  constructor(private freightsRepository: FreightsRepository) {}
+  constructor(
+    private freightsRepository: FreightsRepository,
+    private usersRepository: UsersRepository,
+  ) {}
 
   async execute({
     freightId,
@@ -31,11 +38,25 @@ export class EditFreightUseCase {
     maxDistance,
     otherValues,
     perKmValue,
+    updatedBy,
   }: EditFreightUseCaseRequest): Promise<EditFreightUseCaseResponse> {
     const freight = await this.freightsRepository.findById(freightId);
 
     if (!freight) {
       return left(new ResourceNotFoundError('id', freightId));
+    }
+
+    const user = await this.usersRepository.findById(updatedBy);
+
+    if (!user) {
+      return left(new ResourceNotFoundError('updated_by', updatedBy));
+    }
+
+    if (
+      !user.isAdmin &&
+      user.companyId?.toString() !== freight.get('companyId')?.toString()
+    ) {
+      return left(new UserWithoutPermissionError());
     }
 
     const values = otherValues
