@@ -15,7 +15,19 @@ export class UniqueEntityID {
     this.value = value ?? randomUUID();
   }
 
-  public equals(id: UniqueEntityID) {
-    return id.toValue() === this.value;
+  public equals(id: UniqueEntityID | undefined | null) {
+    if (id instanceof UniqueEntityID) {
+      return id.toValue() === this.value;
+    }
+
+    if (id === null && this.value === null) {
+      return true;
+    }
+
+    if (typeof id === 'undefined' && typeof this.value === 'undefined') {
+      return true;
+    }
+
+    return false;
   }
 }
