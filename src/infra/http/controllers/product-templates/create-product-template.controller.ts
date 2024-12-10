@@ -7,7 +7,7 @@ import { z } from 'zod';
 const bodySchema = z.object({
   name: z.string(),
   sequence: z.number(),
-  standardPrice: z.number(),
+  standard_price: z.number(),
   sku: z.string().optional(),
   attachment_id: z.string().optional(),
   category_id: z.string().optional(),
@@ -35,7 +35,7 @@ export class CreateProductTemplateController {
       sub_category_id,
       attachment_id,
       category_id,
-      standardPrice,
+      standard_price,
       description,
       metadata,
       sku,
@@ -48,7 +48,7 @@ export class CreateProductTemplateController {
       subCategoryId: sub_category_id,
       attachmentId: attachment_id,
       categoryId: category_id,
-      standardPrice,
+      standardPrice: standard_price,
       description,
       metadata,
     });
