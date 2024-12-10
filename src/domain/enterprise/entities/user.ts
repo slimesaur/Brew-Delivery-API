@@ -53,7 +53,6 @@ export class User extends Entity<UserProps> {
 
   set isAdmin(isAdmin: boolean | null) {
     this.props.isAdmin = isAdmin;
-    this.props.isEmployee = Boolean(isAdmin);
   }
 
   get isAdmin() {

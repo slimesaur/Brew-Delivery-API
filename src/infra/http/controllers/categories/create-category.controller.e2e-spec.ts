@@ -38,6 +38,7 @@ describe('Create Category (E2E)', () => {
     const accessToken = jwt.sign({
       sub: user.id.toString(),
       roles: user.roles,
+      company_id: user.companyId?.toString(),
     });
 
     let response = await request(app.getHttpServer())

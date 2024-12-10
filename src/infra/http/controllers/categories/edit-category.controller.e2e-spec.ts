@@ -46,6 +46,7 @@ describe('Edit Category (E2E)', () => {
     const accessToken = jwt.sign({
       sub: user.id.toString(),
       roles: user.roles,
+      company_id: user.companyId?.toString(),
     });
 
     const name = (category.props.name += ' - Edited');

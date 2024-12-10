@@ -5,4 +5,6 @@ export * from './bans';
 export * from './categories';
 export * from './companies';
 export * from './notifications';
+export * from './product-products';
+export * from './product-templates';
 export * from './sessions';

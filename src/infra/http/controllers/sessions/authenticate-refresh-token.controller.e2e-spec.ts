@@ -35,6 +35,7 @@ describe('Authenticate (E2E)', () => {
       {
         sub: user.id.toString(),
         roles: user.roles,
+        company_id: user.companyId?.toString(),
       },
       'access',
     );
@@ -43,6 +44,7 @@ describe('Authenticate (E2E)', () => {
       {
         sub: user.id.toString(),
         roles: user.roles,
+        company_id: user.companyId?.toString(),
       },
       'refresh',
     );

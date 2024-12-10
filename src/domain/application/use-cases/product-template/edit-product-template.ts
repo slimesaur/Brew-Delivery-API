@@ -22,7 +22,7 @@ interface EditProductTemplateUseCaseRequest {
   categoryId?: string | null;
   subCategoryId?: string | null;
   metadata?: Record<string, any>;
-  attachmentId?: null;
+  attachmentId?: null | string;
   attachment?: {
     fileName: string;
     fileType: string;

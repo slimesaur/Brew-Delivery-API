@@ -42,6 +42,7 @@ describe('Read notification (E2E)', () => {
     const accessToken = jwt.sign({
       sub: user.id.toString(),
       roles: user.roles,
+      company_id: user.companyId?.toString(),
     });
 
     const notification = await notificationFactory.makePrismaNotification({

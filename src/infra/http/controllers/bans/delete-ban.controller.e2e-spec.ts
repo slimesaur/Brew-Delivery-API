@@ -43,6 +43,7 @@ describe('Delete Ban (E2E)', () => {
     const accessToken = jwt.sign({
       sub: user.id.toString(),
       roles: user.roles,
+      company_id: user.companyId?.toString(),
     });
 
     const response = await request(app.getHttpServer())
