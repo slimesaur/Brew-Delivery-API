@@ -195,8 +195,6 @@ model ProductTemplate {
   category_id    String?
   subcategory_id String?
 
-  // jsonb used to store additional user data.
-  // For example, the user ids of external systems.
   meta Json?
 
   attachment  Attachment?      @relation(fields: [attachment_id], references: [id])
@@ -218,6 +216,8 @@ model ProductProduct {
   created_at DateTime  @default(now())
   updated_at DateTime  @default(now()) @updatedAt
   deleted_at DateTime?
+
+  meta Json?
 
   company Company         @relation(fields: [company_id], references: [id])
   product ProductTemplate @relation(fields: [product_id], references: [id])
