@@ -32,7 +32,7 @@ export class DirectFreightCalculator implements FreightCalculator {
         `Distance between company and order is greater than max distance allowed: ${distance}`,
       );
 
-      // need raise an exception here
+      return new Amount({ amount: -1 });
     }
 
     const value = new Amount(freight.get('baseValue'));
