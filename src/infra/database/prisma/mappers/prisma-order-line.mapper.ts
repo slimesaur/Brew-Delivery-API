@@ -1,6 +1,7 @@
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { OrderLine } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import { OrderLine as PrismaOrderLine, Prisma } from '@prisma/client';
 
 export class PrismaOrderLineMapper {
@@ -10,7 +11,11 @@ export class PrismaOrderLineMapper {
         companyId: new UniqueEntityID(raw.company_id),
         orderId: new UniqueEntityID(raw.order_id),
         productId: new UniqueEntityID(raw.product_id),
-        couponId: raw.coupon_id ? new UniqueEntityID(raw.coupon_id) : null,
+        couponId: resolveValue(
+          raw.coupon_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
         sku: raw.sku,
         name: raw.name,
         quantity: raw.quantity,

@@ -1,13 +1,18 @@
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Freight } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import { Freight as PrismaFreight, Prisma } from '@prisma/client';
 
 export class PrismaFreightMapper {
   static toDomain(raw: PrismaFreight): Freight {
     return Freight.create(
       {
-        companyId: raw.company_id ? new UniqueEntityID(raw.company_id) : null,
+        companyId: resolveValue(
+          raw.company_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
         maxDistance: raw.max_distance,
         baseValue: new Amount({ amount: raw.base_value, isInteger: true }),
         perKmValue: new Amount({ amount: raw.per_km, isInteger: true }),

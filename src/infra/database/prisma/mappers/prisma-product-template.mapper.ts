@@ -4,6 +4,7 @@ import {
   ProductTemplate,
   ProductTemplateProps,
 } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import {
   ProductTemplate as PrismaProductTemplate,
   Prisma,
@@ -17,15 +18,21 @@ export class PrismaProductTemplateMapper {
         sku: raw.sku,
         description: raw.description,
         sequence: raw.sequence,
-        attachmentId: raw.attachment_id
-          ? new UniqueEntityID(raw.attachment_id)
-          : null,
-        categoryId: raw.category_id
-          ? new UniqueEntityID(raw.category_id)
-          : null,
-        subCategoryId: raw.subcategory_id
-          ? new UniqueEntityID(raw.subcategory_id)
-          : null,
+        attachmentId: resolveValue(
+          raw.attachment_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
+        categoryId: resolveValue(
+          raw.category_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
+        subCategoryId: resolveValue(
+          raw.subcategory_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
         standardPrice: new Amount({ amount: raw.standard_price }),
         metadata: raw.meta as ProductTemplateProps['metadata'],
         deletedAt: raw.deleted_at,

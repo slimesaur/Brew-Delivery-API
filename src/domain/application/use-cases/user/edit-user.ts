@@ -10,6 +10,7 @@ import {
   UserWithoutPermissionError,
 } from '@/core/errors';
 import { User, Email, Phone } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import { Injectable } from '@nestjs/common';
 
 import { HashGenerator } from '../../cryptography/hash-generator';
@@ -140,7 +141,11 @@ export class EditUserUseCase {
       }
 
       user.update({
-        companyId: companyId ? new UniqueEntityID(companyId) : null,
+        companyId: resolveValue(
+          companyId,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
       });
     }
 

@@ -1,6 +1,7 @@
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Payment, PaymentProps } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import { Payment as PrismaPayment, Prisma } from '@prisma/client';
 
 export class PrismaPaymentMapper {
@@ -11,8 +12,16 @@ export class PrismaPaymentMapper {
         method: raw.method,
         orderId: new UniqueEntityID(raw.order_id),
         companyId: new UniqueEntityID(raw.company_id),
-        paymentId: raw.payment_id ? new UniqueEntityID(raw.payment_id) : null,
-        cardId: raw.card_id ? new UniqueEntityID(raw.card_id) : null,
+        paymentId: resolveValue(
+          raw.payment_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
+        cardId: resolveValue(
+          raw.card_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
         metadata: raw.meta as PaymentProps['metadata'],
         amount: new Amount({ amount: raw.amount }),
         createdAt: raw.created_at,

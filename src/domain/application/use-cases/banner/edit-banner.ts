@@ -2,6 +2,7 @@ import { Either, left, right } from '@/core/either';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { ResourceNotFoundError } from '@/core/errors';
 import { Banner } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import { Injectable } from '@nestjs/common';
 
 import { BannersRepository } from '../../repositories';
@@ -76,21 +77,27 @@ export class EditBannerUseCase {
         });
       }
       banner.update({
-        attachmentId: attachmentId ? new UniqueEntityID(attachmentId) : null,
+        attachmentId: resolveValue(
+          attachmentId,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
       });
     }
 
     banner.update({
       name,
       sequence,
-      categoryId:
-        typeof categoryId === 'string'
-          ? new UniqueEntityID(categoryId)
-          : banner.get('categoryId'),
-      subCategoryId:
-        typeof subCategoryId === 'string'
-          ? new UniqueEntityID(subCategoryId)
-          : banner.get('subCategoryId'),
+      categoryId: resolveValue(
+        categoryId,
+        banner.get('categoryId'),
+        (value) => new UniqueEntityID(value),
+      ),
+      subCategoryId: resolveValue(
+        subCategoryId,
+        banner.get('subCategoryId'),
+        (value) => new UniqueEntityID(value),
+      ),
     });
 
     await this.bannersRepository.save(banner);

@@ -10,6 +10,7 @@ export class PrismaProductProductMapper {
         companyId: new UniqueEntityID(raw.company_id),
         productTemplateId: new UniqueEntityID(raw.product_id),
         price: new Amount({ amount: raw.price }),
+        metadata: raw.meta || {},
         active: Boolean(raw.active),
         deletedAt: raw.deleted_at,
         createdAt: raw.created_at,

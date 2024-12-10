@@ -1,6 +1,7 @@
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Order, OrderProps } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import { Order as PrismaOrder, Prisma } from '@prisma/client';
 
 export class PrismaOrderMapper {
@@ -19,15 +20,21 @@ export class PrismaOrderMapper {
         finishedAt: raw.finished_at,
         clientId: new UniqueEntityID(raw.client_id),
         createdBy: new UniqueEntityID(raw.created_by),
-        approvedBy: raw.approved_by
-          ? new UniqueEntityID(raw.approved_by)
-          : null,
-        rejectedBy: raw.rejected_by
-          ? new UniqueEntityID(raw.rejected_by)
-          : null,
-        cancelledBy: raw.cancelled_by
-          ? new UniqueEntityID(raw.cancelled_by)
-          : null,
+        approvedBy: resolveValue(
+          raw.approved_by,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
+        rejectedBy: resolveValue(
+          raw.rejected_by,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
+        cancelledBy: resolveValue(
+          raw.cancelled_by,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
         companyId: new UniqueEntityID(raw.company_id),
         latitude: raw.latitude.toNumber(),
         longitude: raw.longitude.toNumber(),

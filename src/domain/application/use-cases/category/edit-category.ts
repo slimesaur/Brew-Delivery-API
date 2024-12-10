@@ -2,6 +2,7 @@ import { Either, left, right } from '@/core/either';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { ResourceNotFoundError } from '@/core/errors';
 import { Category } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import { Injectable } from '@nestjs/common';
 
 import { CategoriesRepository } from '../../repositories';
@@ -15,7 +16,7 @@ interface EditCategoryUseCaseRequest {
   name?: string;
   description?: string;
   sequence?: number;
-  parentId?: string;
+  parentId?: string | null;
   imageId?: null | string;
   image?: {
     fileName: string;
@@ -122,9 +123,11 @@ export class EditCategoryUseCase {
       name,
       description,
       sequence,
-      parentId: parentId
-        ? new UniqueEntityID(parentId)
-        : category.get('parentId'),
+      parentId: resolveValue(
+        parentId,
+        category.get('parentId'),
+        (value) => new UniqueEntityID(value),
+      ),
     });
 
     await this.categoriesRepository.save(category);

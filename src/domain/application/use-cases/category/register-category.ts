@@ -1,6 +1,7 @@
 import { Either, right } from '@/core/either';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Category } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import { Injectable } from '@nestjs/common';
 
 import { CategoriesRepository } from '../../repositories';
@@ -33,11 +34,21 @@ export class RegisterCategoryUseCase {
   }: RegisterCategoryUseCaseRequest): Promise<RegisterCategoryUseCaseResponse> {
     const category = Category.create({
       name,
-      imageId: imageId ? new UniqueEntityID(imageId) : undefined,
-      selectedImageId: selectedImageId
-        ? new UniqueEntityID(selectedImageId)
-        : undefined,
-      parentId: parentId ? new UniqueEntityID(parentId) : undefined,
+      imageId: resolveValue(
+        imageId,
+        undefined,
+        (value) => new UniqueEntityID(value),
+      ),
+      selectedImageId: resolveValue(
+        selectedImageId,
+        undefined,
+        (value) => new UniqueEntityID(value),
+      ),
+      parentId: resolveValue(
+        parentId,
+        undefined,
+        (value) => new UniqueEntityID(value),
+      ),
     });
 
     await this.categoriesRepository.create(category);

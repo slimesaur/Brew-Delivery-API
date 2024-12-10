@@ -1,5 +1,6 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { User } from '@/domain/enterprise/entities/user';
+import { resolveValue } from '@/utils/resolve-value';
 import { User as PrismaUser, Prisma } from '@prisma/client';
 
 export class PrismaUserMapper {
@@ -11,7 +12,11 @@ export class PrismaUserMapper {
         password: raw.password,
         document: raw.document,
         phone: raw.phone,
-        companyId: raw.company_id ? new UniqueEntityID(raw.company_id) : null,
+        companyId: resolveValue(
+          raw.company_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
         isAdmin: raw.is_admin,
         isEmployee: raw.is_employee,
         createdAt: raw.created_at,

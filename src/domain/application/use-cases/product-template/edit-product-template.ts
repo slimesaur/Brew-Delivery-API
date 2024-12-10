@@ -3,6 +3,7 @@ import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { ResourceNotFoundError } from '@/core/errors';
 import { ProductTemplate } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import { Injectable } from '@nestjs/common';
 
 import { ProductTemplatesRepository } from '../../repositories';
@@ -18,8 +19,8 @@ interface EditProductTemplateUseCaseRequest {
   description?: string;
   sequence?: number;
   standardPrice?: number;
-  categoryId?: string;
-  subCategoryId?: string;
+  categoryId?: string | null;
+  subCategoryId?: string | null;
   metadata?: Record<string, any>;
   attachmentId?: null;
   attachment?: {
@@ -98,15 +99,21 @@ export class EditProductTemplateUseCase {
       description,
       metadata: metadata || {},
       sequence,
-      standardPrice: standardPrice
-        ? new Amount({ amount: standardPrice })
-        : productTemplate.get('standardPrice'),
-      categoryId: categoryId
-        ? new UniqueEntityID(categoryId)
-        : productTemplate.get('categoryId'),
-      subCategoryId: subCategoryId
-        ? new UniqueEntityID(subCategoryId)
-        : productTemplate.get('subCategoryId'),
+      standardPrice: resolveValue(
+        standardPrice,
+        productTemplate.get('standardPrice'),
+        (value) => new Amount({ amount: value }),
+      ) as Amount,
+      categoryId: resolveValue(
+        categoryId,
+        productTemplate.get('categoryId'),
+        (value) => new UniqueEntityID(value),
+      ),
+      subCategoryId: resolveValue(
+        subCategoryId,
+        productTemplate.get('subCategoryId'),
+        (value) => new UniqueEntityID(value),
+      ),
     });
 
     await this.productTemplatesRepository.save(productTemplate);

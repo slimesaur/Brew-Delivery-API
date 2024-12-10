@@ -21,6 +21,7 @@ export function makeProductProduct(
       active: true,
       companyId: new UniqueEntityID(),
       productTemplateId: new UniqueEntityID(),
+      metadata: override.metadata || {},
       ...override,
     },
     id,

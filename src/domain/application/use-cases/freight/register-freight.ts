@@ -2,6 +2,7 @@ import { Either, right } from '@/core/either';
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Freight } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import { Injectable } from '@nestjs/common';
 
 import { FreightsRepository } from '../../repositories';
@@ -44,7 +45,11 @@ export class RegisterFreightUseCase {
       otherValues: values,
       baseValue: new Amount({ amount: baseValue }),
       perKmValue: new Amount({ amount: perKmValue }),
-      companyId: companyId ? new UniqueEntityID(companyId) : null,
+      companyId: resolveValue(
+        companyId,
+        null,
+        (value) => new UniqueEntityID(value),
+      ),
     });
 
     await this.freightsRepository.create(freight);

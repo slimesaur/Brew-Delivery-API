@@ -1,5 +1,6 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Banner } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import { Banner as PrismaBanner, Prisma } from '@prisma/client';
 
 export class PrismaBannerMapper {
@@ -7,16 +8,22 @@ export class PrismaBannerMapper {
     return Banner.create(
       {
         name: raw.name,
-        attachmentId: raw.attachment_id
-          ? new UniqueEntityID(raw.attachment_id)
-          : null,
+        attachmentId: resolveValue(
+          raw.attachment_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
         sequence: raw.sequence,
-        categoryId: raw.category_id
-          ? new UniqueEntityID(raw.category_id)
-          : null,
-        subCategoryId: raw.subcategory_id
-          ? new UniqueEntityID(raw.subcategory_id)
-          : null,
+        categoryId: resolveValue(
+          raw.category_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
+        subCategoryId: resolveValue(
+          raw.subcategory_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
         createdAt: raw.created_at,
         deletedAt: raw.deleted_at,
       },

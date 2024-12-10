@@ -2,6 +2,7 @@ import { Either, right } from '@/core/either';
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { ProductTemplate } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import { Injectable } from '@nestjs/common';
 
 import { ProductTemplatesRepository } from '../../repositories';
@@ -47,11 +48,21 @@ export class RegisterProductTemplateUseCase {
       metadata: metadata || {},
       sequence,
       standardPrice: new Amount({ amount: standardPrice }),
-      attachmentId: attachmentId ? new UniqueEntityID(attachmentId) : undefined,
-      categoryId: categoryId ? new UniqueEntityID(categoryId) : undefined,
-      subCategoryId: subCategoryId
-        ? new UniqueEntityID(subCategoryId)
-        : undefined,
+      attachmentId: resolveValue(
+        attachmentId,
+        undefined,
+        (value) => new UniqueEntityID(value),
+      ),
+      categoryId: resolveValue(
+        categoryId,
+        undefined,
+        (value) => new UniqueEntityID(value),
+      ),
+      subCategoryId: resolveValue(
+        subCategoryId,
+        undefined,
+        (value) => new UniqueEntityID(value),
+      ),
     });
 
     await this.productTemplatesRepository.create(productTemplate);

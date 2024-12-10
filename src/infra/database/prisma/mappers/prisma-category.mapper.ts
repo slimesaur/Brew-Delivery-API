@@ -1,5 +1,6 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Category } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import { Category as PrismaCategory, Prisma } from '@prisma/client';
 
 export class PrismaCategoryMapper {
@@ -9,11 +10,21 @@ export class PrismaCategoryMapper {
         name: raw.name,
         sequence: raw.sequence,
         description: raw.description,
-        imageId: raw.image_id ? new UniqueEntityID(raw.image_id) : null,
-        selectedImageId: raw.selected_image_id
-          ? new UniqueEntityID(raw.selected_image_id)
-          : null,
-        parentId: raw.parent_id ? new UniqueEntityID(raw.parent_id) : null,
+        imageId: resolveValue(
+          raw.image_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
+        selectedImageId: resolveValue(
+          raw.selected_image_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
+        parentId: resolveValue(
+          raw.parent_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
         createdAt: raw.created_at,
         updatedAt: raw.updated_at,
         deletedAt: raw.deleted_at,

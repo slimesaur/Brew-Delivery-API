@@ -1,5 +1,6 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { CategoryDetails } from '@/domain/enterprise/entities';
+import { resolveValue } from '@/utils/resolve-value';
 import { Attachment, Category } from '@prisma/client';
 
 import { PrismaAttachmentMapper } from './prisma-attachment.mapper';
@@ -18,7 +19,11 @@ export class PrismaCategoryDetailMapper {
 
     return CategoryDetails.create({
       categoryId: new UniqueEntityID(raw.id),
-      parentId: raw.parent_id ? new UniqueEntityID(raw.parent_id) : null,
+      parentId: resolveValue(
+        raw.parent_id,
+        null,
+        (value) => new UniqueEntityID(value),
+      ),
       sequence: raw.sequence,
       name: raw.name,
       description: raw.description,
