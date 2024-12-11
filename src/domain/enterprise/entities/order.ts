@@ -18,6 +18,14 @@ export type OrderStatus =
   | 'DELIVERING' // This status is used to represent an order that is being delivered.
   | 'FINISHED'; // This status is used to represent an order that has been delivered and finished.
 
+export type OrderDeliveryStatus =
+  | 'CREATED' // This status is used to represent an order that has been created.
+  | 'PENDING' // This status is used to represent an order that is waiting for delivery.
+  | 'ON_GOING' // This status is used to represent an order that is being delivered.
+  | 'DELIVERED' // This status is used to represent an order that has been delivered.
+  | 'CANCELLED' // This status is used to represent an order that has been cancelled.
+  | 'REJECTED'; // This status is used to represent an order that has been rejected.
+
 export interface OrderProps {
   status: OrderStatus;
   createdAt: Date;
@@ -48,6 +56,7 @@ export interface OrderProps {
   deliveryPostalCode: string;
   deliveryComplement?: string | null;
   deliveryInstructions?: string | null;
+  deliveryStatus?: OrderDeliveryStatus;
   deliveryId?: string | null;
 
   clientName: string;
