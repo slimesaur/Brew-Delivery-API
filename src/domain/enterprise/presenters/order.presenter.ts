@@ -1,8 +1,8 @@
 import { Order } from '@/domain/enterprise/entities';
 
-import { Presenter as OrderCouponPresenter } from './order-coupon.presenter';
-import { Presenter as OrderEventPresenter } from './order-event.presenter';
-import { Presenter as OrderLinePresenter } from './order-line.presenter';
+import { OrderCouponPresenter } from './order-coupon.presenter';
+import { OrderEventPresenter } from './order-event.presenter';
+import { OrderLinePresenter } from './order-line.presenter';
 
 class Presenter {
   static serialize(order: Order) {
@@ -48,12 +48,18 @@ class Presenter {
       subtotal: order.get('subtotal').float,
       total: order.get('total').float,
       meta: order.get('metadata'),
-      events: order.get('events').getItems().map(OrderEventPresenter.serialize),
-      lines: order.get('lines').getItems().map(OrderLinePresenter.serialize),
+      events: order
+        .get('events')
+        .getItems()
+        .map(OrderEventPresenter.Presenter.serialize),
+      lines: order
+        .get('lines')
+        .getItems()
+        .map(OrderLinePresenter.Presenter.serialize),
       coupons: order
         .get('coupons')
         .getItems()
-        .map(OrderCouponPresenter.serialize),
+        .map(OrderCouponPresenter.Presenter.serialize),
     };
   }
 }
