@@ -30,7 +30,7 @@ export class PrismaFreightsRepository implements FreightsRepository {
   async findByCompanyId(companyId?: string): Promise<Freight | null> {
     const freight = await this.prisma.freight.findFirst({
       where: {
-        company_id: companyId,
+        company_id: companyId || null,
       },
     });
 

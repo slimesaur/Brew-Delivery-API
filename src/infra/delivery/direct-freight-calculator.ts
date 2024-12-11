@@ -5,8 +5,9 @@ import {
   getDistanceBetweenCoordinates,
   Coordinate,
 } from '@/utils/get-distance-between-coordinates';
-import { Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 
+@Injectable()
 export class DirectFreightCalculator implements FreightCalculator {
   private readonly logger = new Logger(DirectFreightCalculator.name);
 
@@ -25,7 +26,13 @@ export class DirectFreightCalculator implements FreightCalculator {
       longitude: order.get('longitude'),
     };
 
+    this.logger.log(
+      `From: ${JSON.stringify(from)} \t To: ${JSON.stringify(to)}`,
+    );
+
     const distance = getDistanceBetweenCoordinates(from, to);
+
+    this.logger.log(`Distance between company and order: ${distance}`);
 
     if (distance > freight.get('maxDistance')) {
       this.logger.warn(

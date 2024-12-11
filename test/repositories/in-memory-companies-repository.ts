@@ -25,6 +25,16 @@ export class InMemoryCompaniesRepository implements CompaniesRepository {
     });
   }
 
+  async findByFoodyToken(token: string): Promise<Company | null> {
+    const company = this.items.find((item) => item.props.foodyToken === token);
+
+    if (!company) {
+      return null;
+    }
+
+    return company;
+  }
+
   async findMany({ limit, page }: PaginationCompanyParams) {
     const start = (page - 1) * limit;
     const end = start + limit;
