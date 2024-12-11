@@ -99,7 +99,13 @@ const level = () => {
             error.message ? `- ${error.message}` : ''
           }`;
         },
-        redact: ['document', 'email', 'password', 'password_confirmation'],
+        redact: [
+          'document',
+          'email',
+          'password',
+          'password_confirmation',
+          'accessToken',
+        ],
         transport:
           process.env.NODE_ENV !== 'production'
             ? {

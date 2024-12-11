@@ -8,6 +8,7 @@ import { envSchema } from './env/env';
 import { EnvModule } from './env/env.module';
 import { EventsModule } from './events/events.module';
 import { HttpModule } from './http/http.module';
+import { IntegrationsModule } from './integrations/integrations.module';
 import { LoggerModule } from './logger/logger.module';
 import { NotificationsModule } from './notifications/notifications.module';
 
@@ -25,6 +26,7 @@ import { NotificationsModule } from './notifications/notifications.module';
     NotificationsModule,
     EventsModule,
     DeliveryModule,
+    IntegrationsModule,
   ],
 })
 export class AppModule {}
