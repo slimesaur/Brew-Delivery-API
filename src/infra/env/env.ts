@@ -54,6 +54,12 @@ export const envSchema = z.object({
 
   // foody delivery
   FOODY_DELIVERY_URL: z.string(),
+
+  // ifood
+  IFOOD_URL: z.string().url(),
+  IFOOD_WEBHOOK_SECRET: z.string(),
+  IFOOD_CLIENT_ID: z.string(),
+  IFOOD_CLIENT_SECRET: z.string(),
 });
 
 export type Env = z.infer<typeof envSchema>;
