@@ -1,9 +1,46 @@
-import { Freight } from '@/domain/application/delivery';
-import { Company, Order, OrderEvent } from '@/domain/enterprise/entities';
+import { left, right } from '@/core/either';
+import { BadFormattedError, ResourceNotFoundError } from '@/core/errors';
+import { Freight, WebHookResponse } from '@/domain/application/delivery';
+import {
+  CompaniesRepository,
+  OrdersRepository,
+} from '@/domain/application/repositories';
+import {
+  Company,
+  Order,
+  OrderDeliveryStatus,
+  OrderEvent,
+} from '@/domain/enterprise/entities';
 import { EnvService } from '@/infra/env/env.service';
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance } from 'axios';
 
+type WebHookStatus =
+  | 'open'
+  | 'ready'
+  | 'dispatched'
+  | 'accepted'
+  | 'onGoing'
+  | 'delivered'
+  | 'closed'
+  | 'cancelled'
+  | 'rejected';
+
+interface WebHook {
+  uid: string;
+  updateDate: string; // yyyy-MM-dd'T'HH:mm:ssXXX
+  event: string;
+  token: string;
+  status: WebHookStatus;
+}
+
+const WEBHOOK_SAMPLE: WebHook = {
+  uid: '4228df3a-a54a-40d7-b30f-1385eca4c3dd',
+  updateDate: '2020-06-19T17:42:12Z',
+  event: 'order_status_updated',
+  token: '2b100082b90d4ad9b4fezzed960cf652',
+  status: 'dispatched',
+};
 interface Payload {
   id: string;
   date?: string; // yyyy-MM-dd'T'HH:mm:ssXXX
@@ -49,7 +86,11 @@ export class FoodyDeliveryFreight implements Freight {
   private readonly api: AxiosInstance;
   private readonly logger = new Logger(FoodyDeliveryFreight.name);
 
-  constructor(private envService: EnvService) {
+  constructor(
+    private envService: EnvService,
+    private companiesRepository: CompaniesRepository,
+    private ordersRepository: OrdersRepository,
+  ) {
     this.api = axios.create({
       baseURL: this.envService.get('FOODY_DELIVERY_URL'),
     });
@@ -117,15 +158,22 @@ export class FoodyDeliveryFreight implements Freight {
     };
 
     try {
+      this.logger.log(
+        `Requesting delivery to ${order.id.toString()} with ${JSON.stringify(payload)}`,
+      );
       const response = await this.api.post('/orders', payload, {
         headers: {
           Authorization: token,
         },
       });
 
+      this.logger.log(
+        `Delivery requested to ${order.id.toString()} with ${JSON.stringify(response.data)}`,
+      );
+
       const uid = response.data.uid;
 
-      order.update({ deliveryId: uid });
+      order.update({ deliveryId: uid, deliveryStatus: 'CREATED' });
     } catch (err) {
       this.logger.error(
         `Error on request delivery to ${order.id.toString()} with company ${company.id.toString()}`,
@@ -157,5 +205,65 @@ export class FoodyDeliveryFreight implements Freight {
     }
 
     return order;
+  }
+
+  async webhook(payload: unknown): WebHookResponse {
+    const { uid, event, token, status } = payload as WebHook;
+
+    this.logger.log(`Webhook received: ${JSON.stringify(payload)}`);
+
+    if (!uid || !event || !token || !status) {
+      this.logger.log(
+        `Webhook invalid to Foody Delivery: ${JSON.stringify(payload)}`,
+      );
+      return left(new BadFormattedError(payload, WEBHOOK_SAMPLE));
+    }
+
+    const order = await this.ordersRepository.findByDeliveryId(uid);
+
+    if (!order) {
+      this.logger.log(`Order not found with deliveryId: ${uid}`);
+      return left(new ResourceNotFoundError('deliveryId', uid));
+    }
+
+    const company = await this.companiesRepository.findByFoodyToken(token);
+
+    if (!company) {
+      this.logger.log(`Company not found with token: ${token}`);
+      return left(new ResourceNotFoundError('token', token));
+    }
+
+    const statusParsed = this.parseStatus(status);
+
+    this.logger.log(
+      `Order ${order.id.toString()} delivery status updated to ${status}`,
+    );
+
+    order.update({ deliveryStatus: statusParsed });
+
+    return right(order);
+  }
+
+  private parseStatus(status: WebHookStatus): OrderDeliveryStatus {
+    switch (status) {
+      case 'open':
+        return 'CREATED';
+      case 'ready':
+        return 'PENDING';
+      case 'dispatched':
+        return 'ON_GOING';
+      case 'accepted':
+        return 'PENDING';
+      case 'onGoing':
+        return 'ON_GOING';
+      case 'delivered':
+        return 'DELIVERED';
+      case 'closed':
+        return 'DELIVERED';
+      case 'cancelled':
+        return 'CANCELLED';
+      case 'rejected':
+        return 'REJECTED';
+    }
   }
 }
