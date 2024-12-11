@@ -344,15 +344,16 @@ model Order {
   // For example, the user ids of external systems.
   meta Json?
 
-  company     Company     @relation(fields: [company_id], references: [id])
-  client      User        @relation(fields: [client_id], references: [id])
-  createdBy   User        @relation("CreatedBy", fields: [created_by], references: [id])
-  approvedBy  User?       @relation("ApprovedBy", fields: [approved_by], references: [id])
-  rejectedBy  User?       @relation("RejectedBy", fields: [rejected_by], references: [id])
-  cancelledBy User?       @relation("CancelledBy", fields: [cancelled_by], references: [id])
+  company     Company      @relation(fields: [company_id], references: [id])
+  client      User         @relation(fields: [client_id], references: [id])
+  createdBy   User         @relation("CreatedBy", fields: [created_by], references: [id])
+  approvedBy  User?        @relation("ApprovedBy", fields: [approved_by], references: [id])
+  rejectedBy  User?        @relation("RejectedBy", fields: [rejected_by], references: [id])
+  cancelledBy User?        @relation("CancelledBy", fields: [cancelled_by], references: [id])
   lines       OrderLine[]
   payments    Payment[]
   coupons     Coupon[]
+  OrderEvent  OrderEvent[]
 
   @@index([status])
   @@index([updated_at])
@@ -384,6 +385,21 @@ model OrderLine {
   coupon  Coupon?         @relation(fields: [coupon_id], references: [id])
 
   @@map("order_lines")
+}
+
+model OrderEvent {
+  id          String   @id @default(uuid())
+  order_id    String
+  code        String
+  name        String
+  description String
+  external_id String?
+  meta        Json?
+  created_at  DateTime @default(now())
+
+  order Order @relation(fields: [order_id], references: [id])
+
+  @@map("order_events")
 }
 
 model Card {
