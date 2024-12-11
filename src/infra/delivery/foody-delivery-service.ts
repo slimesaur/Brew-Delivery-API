@@ -1,6 +1,9 @@
 import { left, right } from '@/core/either';
 import { BadFormattedError, ResourceNotFoundError } from '@/core/errors';
-import { Freight, WebHookResponse } from '@/domain/application/delivery';
+import {
+  DeliveryService,
+  WebHookResponse,
+} from '@/domain/application/delivery';
 import {
   CompaniesRepository,
   OrdersRepository,
@@ -82,9 +85,9 @@ interface Payload {
 }
 
 @Injectable()
-export class FoodyDeliveryFreight implements Freight {
+export class FoodyDeliveryService implements DeliveryService {
   private readonly api: AxiosInstance;
-  private readonly logger = new Logger(FoodyDeliveryFreight.name);
+  private readonly logger = new Logger(FoodyDeliveryService.name);
 
   constructor(
     private envService: EnvService,

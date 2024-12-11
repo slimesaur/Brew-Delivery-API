@@ -4,12 +4,12 @@ import { ClassProvider, Module } from '@nestjs/common';
 import { DatabaseModule } from '../database/database.module';
 import { EnvModule } from '../env/env.module';
 import { DirectFreightCalculator } from './direct-freight-calculator';
-import { FoodyDeliveryFreight } from './foody-delivery-freight';
+import { FoodyDeliveryService } from './foody-delivery-service';
 
 const providers: ClassProvider[] = [
   {
-    provide: D.Freight,
-    useClass: FoodyDeliveryFreight,
+    provide: D.DeliveryService,
+    useClass: FoodyDeliveryService,
   },
   {
     provide: D.FreightCalculator,

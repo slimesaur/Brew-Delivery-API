@@ -2,7 +2,7 @@ import { Either } from '@/core/either';
 import { BadFormattedError, ResourceNotFoundError } from '@/core/errors';
 import { Company, Order } from '@/domain/enterprise/entities';
 
-export const enum FreightStatus {
+export const enum DeliveryServiceStatus {
   open = 'open',
   ready = 'ready',
   dispatched = 'dispatched',
@@ -18,7 +18,7 @@ export type WebHookResponse = Promise<
   Either<BadFormattedError | ResourceNotFoundError, Order>
 >;
 
-export abstract class Freight {
+export abstract class DeliveryService {
   abstract request(order: Order, company: Company): Promise<Order>;
   abstract webhook(payload: unknown): WebHookResponse;
 }

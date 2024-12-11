@@ -1,6 +1,9 @@
 import { left, right } from '@/core/either';
 import { BadFormattedError, ResourceNotFoundError } from '@/core/errors';
-import { Freight, WebHookResponse } from '@/domain/application/delivery';
+import {
+  DeliveryService,
+  WebHookResponse,
+} from '@/domain/application/delivery';
 import {
   CompaniesRepository,
   OrdersRepository,
@@ -40,7 +43,7 @@ const WEBHOOK_SAMPLE: WebHook = {
   status: 'dispatched',
 };
 
-export class FakeFreight implements Freight {
+export class FakeDeliveryService implements DeliveryService {
   constructor(
     private companiesRepository: CompaniesRepository,
     private ordersRepository: OrdersRepository,

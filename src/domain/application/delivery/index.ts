@@ -1,2 +1,2 @@
 export * from './freight-calculator';
-export * from './freight';
+export * from './delivery-service';
