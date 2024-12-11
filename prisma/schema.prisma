@@ -37,6 +37,7 @@ model User {
   rejectedOrders  Order[]        @relation("RejectedBy")
   cancelledOrders Order[]        @relation("CancelledBy")
   bans            Ban[]
+  OrderCoupon     OrderCoupon[]
 
   @@index([phone])
   @@index([company_id])
@@ -269,11 +270,11 @@ model Coupon {
   deleted_at          DateTime?
   expires_at          DateTime
 
-  products   ProductTemplate[]
-  categories Category[]
-  users      User[]
-  lines      OrderLine[]
-  orders     Order[]
+  products    ProductTemplate[]
+  categories  Category[]
+  users       User[]
+  lines       OrderLine[]
+  OrderCoupon OrderCoupon[]
 
   @@index([expires_at])
   @@map("coupons")
@@ -344,16 +345,16 @@ model Order {
   // For example, the user ids of external systems.
   meta Json?
 
-  company     Company      @relation(fields: [company_id], references: [id])
-  client      User         @relation(fields: [client_id], references: [id])
-  createdBy   User         @relation("CreatedBy", fields: [created_by], references: [id])
-  approvedBy  User?        @relation("ApprovedBy", fields: [approved_by], references: [id])
-  rejectedBy  User?        @relation("RejectedBy", fields: [rejected_by], references: [id])
-  cancelledBy User?        @relation("CancelledBy", fields: [cancelled_by], references: [id])
+  company     Company       @relation(fields: [company_id], references: [id])
+  client      User          @relation(fields: [client_id], references: [id])
+  createdBy   User          @relation("CreatedBy", fields: [created_by], references: [id])
+  approvedBy  User?         @relation("ApprovedBy", fields: [approved_by], references: [id])
+  rejectedBy  User?         @relation("RejectedBy", fields: [rejected_by], references: [id])
+  cancelledBy User?         @relation("CancelledBy", fields: [cancelled_by], references: [id])
   lines       OrderLine[]
   payments    Payment[]
-  coupons     Coupon[]
   events      OrderEvent[]
+  OrderCoupon OrderCoupon[]
 
   @@index([status])
   @@index([updated_at])
@@ -400,6 +401,22 @@ model OrderEvent {
   order Order @relation(fields: [order_id], references: [id])
 
   @@map("order_events")
+}
+
+model OrderCoupon {
+  id         String   @id @default(uuid())
+  order_id   String
+  coupon_id  String
+  type       String
+  applied_by String
+  total      Int
+  created_at DateTime @default(now())
+
+  appliedBy User   @relation(fields: [applied_by], references: [id])
+  order     Order  @relation(fields: [order_id], references: [id])
+  coupon    Coupon @relation(fields: [coupon_id], references: [id])
+
+  @@map("order_coupons")
 }
 
 model Card {
