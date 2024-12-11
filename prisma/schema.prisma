@@ -296,6 +296,7 @@ enum OrderStatus {
 
 model Order {
   id           String      @id @default(uuid())
+  external_id  String?
   status       OrderStatus
   created_at   DateTime    @default(now())
   updated_at   DateTime    @default(now()) @updatedAt
@@ -358,6 +359,7 @@ model Order {
   events      OrderEvent[]
   coupons     OrderCoupon[]
 
+  @@index([external_id])
   @@index([status])
   @@index([updated_at])
   @@index([company_id])
