@@ -8,6 +8,7 @@ export type PaginatedOrderResult = PaginatedResult<Order>;
 
 export abstract class OrdersRepository {
   abstract findById(id: string): Promise<Order | null>;
+  abstract findByExternalId(externalId: string): Promise<Order | null>;
   abstract findByDeliveryId(deliveryId: string): Promise<Order | null>;
   abstract findMany(
     params: PaginationOrderParams,

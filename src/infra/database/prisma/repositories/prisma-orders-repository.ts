@@ -19,6 +19,27 @@ export class PrismaOrdersRepository implements OrdersRepository {
         id,
       },
       include: {
+        events: true,
+        lines: true,
+        coupons: true,
+        payments: true,
+      },
+    });
+
+    if (!order) {
+      return null;
+    }
+
+    return PrismaOrderMapper.toDomain(order);
+  }
+
+  async findByExternalId(externalId: string): Promise<Order | null> {
+    const order = await this.prisma.order.findFirst({
+      where: {
+        external_id: externalId,
+      },
+      include: {
+        events: true,
         lines: true,
         coupons: true,
         payments: true,
@@ -38,6 +59,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
         delivery_id: deliveryId,
       },
       include: {
+        events: true,
         lines: true,
         coupons: true,
         payments: true,
