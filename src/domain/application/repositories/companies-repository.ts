@@ -18,6 +18,7 @@ export interface FindManyNearbyParams {
 export abstract class CompaniesRepository {
   abstract findById(id: string): Promise<Company | null>;
   abstract findByCnpj(cnpj: string): Promise<Company | null>;
+  abstract findByFoodyToken(token: string): Promise<Company | null>;
   abstract findManyNearby(params: FindManyNearbyParams): Promise<Company[]>;
   abstract findMany(
     params: PaginationCompanyParams,
