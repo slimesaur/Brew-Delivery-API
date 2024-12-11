@@ -1,6 +1,6 @@
 import { Category } from '@/domain/enterprise/entities';
 
-export class Presenter {
+class Presenter {
   static serialize(category: Category) {
     return {
       id: category.id.toString(),
@@ -17,4 +17,4 @@ export class Presenter {
   }
 }
 
-export { Category as Model };
+export const CategoryPresenter = { Presenter, Model: Category };

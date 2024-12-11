@@ -4,7 +4,7 @@ import { Presenter as OrderCouponPresenter } from './order-coupon.presenter';
 import { Presenter as OrderEventPresenter } from './order-event.presenter';
 import { Presenter as OrderLinePresenter } from './order-line.presenter';
 
-export class Presenter {
+class Presenter {
   static serialize(order: Order) {
     return {
       id: order.id.toString(),
@@ -58,4 +58,4 @@ export class Presenter {
   }
 }
 
-export { Order as Model };
+export const OrderPresenter = { Presenter, Model: Order };

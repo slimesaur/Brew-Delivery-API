@@ -1,6 +1,6 @@
 import { Notification } from '@/domain/enterprise/entities/notification';
 
-export class Presenter {
+class Presenter {
   static serialize(notification: Notification) {
     return {
       id: notification.id.toString(),
@@ -13,4 +13,4 @@ export class Presenter {
   }
 }
 
-export { Notification as Model };
+export const NotificationPresenter = { Presenter, Model: Notification };

@@ -1,7 +1,7 @@
 import { Company } from '@/domain/enterprise/entities/company';
 import { hideToken } from '@/utils/hide-token';
 
-export class Presenter {
+class Presenter {
   static serialize(company: Company) {
     return {
       id: company.id.toString(),
@@ -27,4 +27,4 @@ export class Presenter {
   }
 }
 
-export { Company as Model };
+export const CompanyPresenter = { Presenter, Model: Company };
