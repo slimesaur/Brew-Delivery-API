@@ -1,4 +1,5 @@
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import * as Presenters from '@/domain/enterprise/presenters';
 import {
   CallHandler,
   ExecutionContext,
@@ -7,8 +8,6 @@ import {
 } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-
-import * as Presenters from '../presenters';
 
 @Injectable()
 export class TransformInterceptor implements NestInterceptor {
@@ -37,10 +36,10 @@ export class TransformInterceptor implements NestInterceptor {
 
     if (presenter) {
       if (Array.isArray(data)) {
-        return data.map((item) => presenter.Presenter.toHTTP(item));
+        return data.map((item) => presenter.Presenter.serialize(item));
       }
 
-      return presenter.Presenter.toHTTP(data);
+      return presenter.Presenter.serialize(data);
     }
 
     if (data === null || typeof data === 'undefined') return data;

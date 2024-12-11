@@ -1,7 +1,7 @@
 import { Ban } from '@/domain/enterprise/entities';
 
 export class Presenter {
-  static toHTTP(ban: Ban) {
+  static serialize(ban: Ban) {
     return {
       id: ban.id.toString(),
       created_by: ban.get('createdBy').toString(),

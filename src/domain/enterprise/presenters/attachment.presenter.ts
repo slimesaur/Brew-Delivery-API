@@ -1,7 +1,7 @@
 import { Attachment } from '@/domain/enterprise/entities';
 
 export class Presenter {
-  static toHTTP(attachment: Attachment) {
+  static serialize(attachment: Attachment) {
     return {
       id: attachment.id.toString(),
       title: attachment.get('title'),

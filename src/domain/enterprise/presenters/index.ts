@@ -12,3 +12,5 @@ export * as PaymentPresenter from './payment.presenter';
 export * as ProductProductPresenter from './product-product.presenter';
 export * as ProductTemplatePresenter from './product-template.presenter';
 export * as UserPresenter from './user.presenter';
+export * as OrderCouponPresenter from './order-coupon.presenter';
+export * as OrderEventPresenter from './order-event.presenter';

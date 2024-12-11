@@ -2,7 +2,7 @@ import { Company } from '@/domain/enterprise/entities/company';
 import { hideToken } from '@/utils/hide-token';
 
 export class Presenter {
-  static toHTTP(company: Company) {
+  static serialize(company: Company) {
     return {
       id: company.id.toString(),
       name: company.get('name'),

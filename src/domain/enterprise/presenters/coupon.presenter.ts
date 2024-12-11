@@ -1,7 +1,7 @@
 import { Coupon } from '@/domain/enterprise/entities';
 
 export class Presenter {
-  static toHTTP(coupon: Coupon) {
+  static serialize(coupon: Coupon) {
     return {
       id: coupon.id.toString(),
       name: coupon.get('name'),

@@ -1,7 +1,7 @@
 import { User } from '@/domain/enterprise/entities/user';
 
 export class Presenter {
-  static toHTTP(user: User) {
+  static serialize(user: User) {
     return {
       id: user.id.toString(),
       name: user.get('name'),

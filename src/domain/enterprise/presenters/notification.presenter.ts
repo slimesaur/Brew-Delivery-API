@@ -1,7 +1,7 @@
 import { Notification } from '@/domain/enterprise/entities/notification';
 
 export class Presenter {
-  static toHTTP(notification: Notification) {
+  static serialize(notification: Notification) {
     return {
       id: notification.id.toString(),
       recipient_id: notification.get('recipientId').toString(),
