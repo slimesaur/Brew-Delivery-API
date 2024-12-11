@@ -64,16 +64,18 @@ model Company {
   updated_at DateTime  @default(now()) @updatedAt
   deleted_at DateTime?
 
-  foody_token   String?
-  foody_webhook String?
-  freight       Json?
+  foody_token        String?
+  foody_webhook      String?
+  ifood_id           String?
+  ifood_use_delivery Boolean? @default(false)
 
-  users    User[]
-  products ProductProduct[]
-  orders   Order[]
-  lines    OrderLine[]
-  payments Payment[]
-  freights Freight[]
+  users     User[]
+  products  ProductProduct[]
+  orders    Order[]
+  lines     OrderLine[]
+  payments  Payment[]
+  freights  Freight[]
+  metadatas Metadata[]
 
   @@index([city, state, country])
   @@index([latitude, longitude])
@@ -475,4 +477,20 @@ model Payment {
   @@index([method])
   @@index([order_id])
   @@map("payments")
+}
+
+model Metadata {
+  id         String    @id @default(uuid())
+  code       String
+  provider   String
+  meta       Json
+  expires_at DateTime?
+  created_at DateTime  @default(now())
+
+  company_id String?
+
+  company Company? @relation(fields: [company_id], references: [id])
+
+  @@index([code, provider])
+  @@map("metadata")
 }
