@@ -353,7 +353,7 @@ model Order {
   lines       OrderLine[]
   payments    Payment[]
   coupons     Coupon[]
-  OrderEvent  OrderEvent[]
+  events      OrderEvent[]
 
   @@index([status])
   @@index([updated_at])
