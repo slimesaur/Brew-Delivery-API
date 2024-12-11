@@ -21,3 +21,4 @@ export * from './product-product';
 export * from './product-template';
 export * from './user';
 export * from './freight';
+export * from './metadata';

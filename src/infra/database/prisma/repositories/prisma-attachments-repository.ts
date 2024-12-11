@@ -28,7 +28,7 @@ export class PrismaAttachmentsRepository implements AttachmentsRepository {
       return null;
     }
 
-    return attachment ? PrismaAttachmentMapper.toDomain(attachment) : null;
+    return PrismaAttachmentMapper.toDomain(attachment);
   }
 
   async delete(id: string): Promise<void> {

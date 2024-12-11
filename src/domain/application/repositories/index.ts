@@ -11,3 +11,4 @@ export * from './freights-repository';
 export * from './freights-repository';
 export * from './product-products-repository';
 export * from './orders-repository';
+export * from './metadata-repository';

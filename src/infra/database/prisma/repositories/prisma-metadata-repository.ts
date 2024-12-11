@@ -1,0 +1,72 @@
+import { MetadataRepository } from '@/domain/application/repositories/metadata-repository';
+import { Metadata } from '@/domain/enterprise/entities/metadata';
+import { Injectable } from '@nestjs/common';
+
+import { PrismaMetadataMapper } from '../mappers';
+import { PrismaService } from '../prisma.service';
+
+@Injectable()
+export class PrismaMetadataRepository implements MetadataRepository {
+  constructor(private prisma: PrismaService) {}
+
+  async create(metadata: Metadata): Promise<void> {
+    const data = PrismaMetadataMapper.toPrisma(metadata);
+
+    await this.prisma.metadata.create({
+      data,
+    });
+  }
+
+  async findById(id: string): Promise<Metadata | null> {
+    const metadata = await this.prisma.metadata.findUnique({
+      where: {
+        id,
+      },
+    });
+
+    if (!metadata) {
+      return null;
+    }
+
+    return metadata ? PrismaMetadataMapper.toDomain(metadata) : null;
+  }
+
+  async find(
+    code: string,
+    provider: string,
+    companyId?: string,
+  ): Promise<Metadata[]> {
+    const metadata = await this.prisma.metadata.findMany({
+      where: {
+        code,
+        provider,
+        company_id: companyId || null,
+      },
+    });
+
+    if (!metadata) {
+      return [];
+    }
+
+    return metadata.map(PrismaMetadataMapper.toDomain);
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.metadata.delete({
+      where: {
+        id,
+      },
+    });
+  }
+
+  async save(metadata: Metadata): Promise<void> {
+    const data = PrismaMetadataMapper.toPrisma(metadata);
+
+    await this.prisma.metadata.update({
+      where: {
+        id: metadata.id.toValue(),
+      },
+      data,
+    });
+  }
+}
