@@ -1,0 +1,18 @@
+import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
+
+import { Order } from '../../enterprise/entities';
+
+export type PaginationOrderParams = PaginationParamsOptions<{}>;
+export type PaginatedOrderResult = PaginatedResult<Order>;
+
+export abstract class OrdersRepository {
+  abstract findById(id: string): Promise<Order | null>;
+  abstract findByDeliveryId(deliveryId: string): Promise<Order | null>;
+  abstract findMany(
+    params: PaginationOrderParams,
+  ): Promise<PaginatedOrderResult>;
+  abstract create(order: Order): Promise<void>;
+  abstract save(order: Order): Promise<void>;
+  abstract delete(order: Order): Promise<void>;
+}

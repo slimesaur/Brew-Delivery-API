@@ -44,22 +44,22 @@ export class PrismaProductTemplateMapper {
   }
 
   static toPrisma(
-    producttemplate: ProductTemplate,
+    product: ProductTemplate,
   ): Prisma.ProductTemplateUncheckedCreateInput {
     return {
-      id: producttemplate.id.toString(),
-      name: producttemplate.get('name'),
-      sku: producttemplate.get('sku'),
-      description: producttemplate.get('description'),
-      sequence: producttemplate.get('sequence'),
-      attachment_id: producttemplate.get('attachmentId')?.toString(),
-      category_id: producttemplate.get('categoryId')?.toString(),
-      subcategory_id: producttemplate.get('subCategoryId')?.toString(),
-      standard_price: producttemplate.get('standardPrice').integer,
-      meta: producttemplate.get('metadata'),
-      deleted_at: producttemplate.get('deletedAt'),
-      created_at: producttemplate.get('createdAt'),
-      updated_at: producttemplate.get('updatedAt'),
+      id: product.id.toString(),
+      name: product.get('name'),
+      sku: product.get('sku'),
+      description: product.get('description'),
+      sequence: product.get('sequence'),
+      attachment_id: product.get('attachmentId')?.toString(),
+      category_id: product.get('categoryId')?.toString(),
+      subcategory_id: product.get('subCategoryId')?.toString(),
+      standard_price: product.get('standardPrice').integer,
+      meta: product.get('metadata'),
+      deleted_at: product.get('deletedAt'),
+      created_at: product.get('createdAt'),
+      updated_at: product.get('updatedAt'),
     };
   }
 }

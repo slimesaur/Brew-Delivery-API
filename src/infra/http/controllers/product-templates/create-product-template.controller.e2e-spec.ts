@@ -47,7 +47,7 @@ describe('Create ProductTemplate (E2E)', () => {
       .send({
         name: 'My ProductTemplate',
         sequence: 1,
-        standardPrice: 1,
+        standard_price: 1,
       });
 
     expect(response.statusCode).toBe(201);

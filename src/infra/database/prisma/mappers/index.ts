@@ -14,3 +14,5 @@ export * from './prisma-payment.mapper';
 export * from './prisma-product-product.mapper';
 export * from './prisma-product-template.mapper';
 export * from './prisma-user.mapper';
+export * from './prisma-order-event.mapper';
+export * from './prisma-order-coupon.mapper';

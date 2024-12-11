@@ -1,11 +1,33 @@
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { Order, OrderProps } from '@/domain/enterprise/entities';
+import {
+  Order,
+  OrderCouponList,
+  OrderEventList,
+  OrderLineList,
+  OrderProps,
+} from '@/domain/enterprise/entities';
 import { resolveValue } from '@/utils/resolve-value';
-import { Order as PrismaOrder, Prisma } from '@prisma/client';
+import {
+  Order as PrismaOrder,
+  OrderEvent as PrismaOrderEvent,
+  OrderLine as PrismaOrderLine,
+  OrderCoupon as PrismaOrderCoupon,
+  Prisma,
+} from '@prisma/client';
+
+import { PrismaOrderCouponMapper } from './prisma-order-coupon.mapper';
+import { PrismaOrderEventMapper } from './prisma-order-event.mapper';
+import { PrismaOrderLineMapper } from './prisma-order-line.mapper';
 
 export class PrismaOrderMapper {
-  static toDomain(raw: PrismaOrder): Order {
+  static toDomain(
+    raw: PrismaOrder & {
+      events?: PrismaOrderEvent[];
+      coupons?: PrismaOrderCoupon[];
+      lines?: PrismaOrderLine[];
+    },
+  ): Order {
     return Order.create(
       {
         status: raw.status,
@@ -60,14 +82,67 @@ export class PrismaOrderMapper {
         subtotal: new Amount({ amount: raw.subtotal }),
         total: new Amount({ amount: raw.total }),
         metadata: raw.meta as OrderProps['metadata'],
-        // coupons: raw.coupons.map(PrismaCouponMapper.toDomain),
-        // lines: raw.lines.map(PrismaOrderLineMapper.toDomain),
+        events: new OrderEventList(
+          raw.events?.map(PrismaOrderEventMapper.toDomain),
+        ),
+        coupons: new OrderCouponList(
+          raw.coupons?.map(PrismaOrderCouponMapper.toDomain),
+        ),
+        lines: new OrderLineList(
+          raw.lines?.map(PrismaOrderLineMapper.toDomain),
+        ),
       },
       new UniqueEntityID(raw.id),
     );
   }
 
   static toPrisma(order: Order): Prisma.OrderUncheckedCreateInput {
+    const events = order.get('events');
+    const coupons = order.get('coupons');
+    const lines = order.get('lines');
+
+    const prismaNestedFields: Prisma.OrderUncheckedUpdateInput = {
+      events: {
+        disconnect: events.getRemovedItems().map((event) => ({
+          id: event.id.toString(),
+        })),
+        connectOrCreate: events.getNewItems().map((event) => ({
+          where: { id: event.id.toString() },
+          create: PrismaOrderEventMapper.toPrisma(event),
+        })),
+        update: events.getItems().map((event) => ({
+          where: { id: event.id.toString() },
+          data: PrismaOrderEventMapper.toPrisma(event),
+        })),
+      },
+      coupons: {
+        disconnect: coupons.getRemovedItems().map((coupon) => ({
+          id: coupon.id.toString(),
+        })),
+        connectOrCreate: coupons.getNewItems().map((coupon) => ({
+          where: { id: coupon.id.toString() },
+          create: PrismaOrderCouponMapper.toPrisma(coupon),
+        })),
+        update: coupons.getItems().map((coupon) => ({
+          where: { id: coupon.id.toString() },
+          data: PrismaOrderCouponMapper.toPrisma(coupon),
+        })),
+      },
+      lines: {
+        delete: lines.getRemovedItems().map((line) => ({
+          id: line.id.toString(),
+        })),
+        connectOrCreate: lines.getNewItems().map((line) => ({
+          where: { id: line.id.toString() },
+          create: PrismaOrderLineMapper.toPrisma(line),
+        })),
+        update: lines.getItems().map((line) => ({
+          where: { id: line.id.toString() },
+          data: PrismaOrderLineMapper.toPrisma(line),
+        })),
+      },
+    };
+
     return {
       id: order.id.toString(),
       status: order.get('status'),
@@ -110,6 +185,9 @@ export class PrismaOrderMapper {
       subtotal: order.get('subtotal').integer,
       total: order.get('total').integer,
       meta: order.get('metadata'),
+      events: prismaNestedFields.events,
+      coupons: prismaNestedFields.coupons,
+      lines: prismaNestedFields.lines,
     };
   }
 }

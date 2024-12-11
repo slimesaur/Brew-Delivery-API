@@ -35,6 +35,19 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
 
     return PrismaCompanyMapper.toDomain(company);
   }
+
+  async findByFoodyToken(token: string): Promise<Company | null> {
+    const company = await this.prisma.company.findFirst({
+      where: { foody_token: token },
+    });
+
+    if (!company) {
+      return null;
+    }
+
+    return PrismaCompanyMapper.toDomain(company);
+  }
+
   async findManyNearby(params: FindManyNearbyParams): Promise<Company[]> {
     const radius = params.radius || 10;
 
@@ -45,6 +58,7 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
 
     return companies.map(PrismaCompanyMapper.toDomain);
   }
+
   async findMany(params: PaginationCompanyParams) {
     const { page, limit, filter } = params;
 

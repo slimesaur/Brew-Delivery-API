@@ -8,3 +8,4 @@ export * from './prisma-attachments-repository';
 export * from './prisma-product-templates-repository';
 export * from './prisma-product-products-repository';
 export * from './prisma-freights-repository';
+export * from './prisma-orders-repository';

@@ -10,3 +10,4 @@ export * from './product-templates-repository';
 export * from './freights-repository';
 export * from './freights-repository';
 export * from './product-products-repository';
+export * from './orders-repository';
