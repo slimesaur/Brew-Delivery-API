@@ -3,6 +3,7 @@ import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
 
+import { OrderCreatedEvent } from '../events';
 import { OrderCouponList } from './order-coupon-list';
 import { OrderEventList } from './order-event-list';
 import { OrderLineList } from './order-line-list';
@@ -98,5 +99,13 @@ export class Order extends AggregateRoot<OrderProps> {
     );
 
     return order;
+  }
+
+  public update(props: Partial<Pick<OrderProps, keyof OrderProps>>) {
+    super.update(props);
+
+    if (this.props.status !== 'PENDING') {
+      this.addDomainEvent(new OrderCreatedEvent(this));
+    }
   }
 }
