@@ -8,6 +8,6 @@ export abstract class MetadataRepository {
     provider: string,
     companyId?: string,
   ): Promise<Metadata[]>;
-  abstract delete(id: string): Promise<void>;
+  abstract delete(id: string | string[]): Promise<void>;
   abstract save(metadata: Metadata): Promise<void>;
 }

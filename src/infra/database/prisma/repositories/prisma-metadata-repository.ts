@@ -51,10 +51,13 @@ export class PrismaMetadataRepository implements MetadataRepository {
     return metadata.map(PrismaMetadataMapper.toDomain);
   }
 
-  async delete(id: string): Promise<void> {
-    await this.prisma.metadata.delete({
+  async delete(id: string | string[]): Promise<void> {
+    const parsed = Array.isArray(id) ? id : [id];
+    await this.prisma.metadata.deleteMany({
       where: {
-        id,
+        id: {
+          in: parsed,
+        },
       },
     });
   }
