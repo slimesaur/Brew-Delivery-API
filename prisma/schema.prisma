@@ -38,6 +38,8 @@ model User {
   cancelledOrders Order[]        @relation("CancelledBy")
   bans            Ban[]
 
+  @@index([phone])
+  @@index([company_id])
   @@map("users")
 }
 
@@ -72,6 +74,8 @@ model Company {
   payments Payment[]
   freights Freight[]
 
+  @@index([city, state, country])
+  @@index([latitude, longitude])
   @@map("companies")
 }
 
@@ -89,6 +93,8 @@ model Freight {
 
   company Company? @relation(fields: [company_id], references: [id])
 
+  @@index([max_distance])
+  @@index([company_id])
   @@map("freights")
 }
 
@@ -103,6 +109,8 @@ model Notification {
 
   recipient User @relation(fields: [recipient_id], references: [id])
 
+  @@index([recipient_id])
+  @@index([read_at])
   @@map("notifications")
 }
 
@@ -161,6 +169,9 @@ model Category {
   product_subcategories ProductTemplate[] @relation("ProductToSubcategory")
   coupons               Coupon[]
 
+  @@index([parent_id])
+  @@index([image_id])
+  @@index([selected_image_id])
   @@map("categories")
 }
 
@@ -223,6 +234,8 @@ model ProductProduct {
   product ProductTemplate @relation(fields: [product_id], references: [id])
 
   @@unique([company_id, product_id])
+  @@index([company_id])
+  @@index([product_id])
   @@map("product_products")
 }
 
@@ -262,6 +275,7 @@ model Coupon {
   lines      OrderLine[]
   orders     Order[]
 
+  @@index([expires_at])
   @@map("coupons")
 }
 
@@ -340,6 +354,10 @@ model Order {
   payments    Payment[]
   coupons     Coupon[]
 
+  @@index([status])
+  @@index([updated_at])
+  @@index([company_id])
+  @@index([client_id])
   @@map("orders")
 }
 
@@ -416,10 +434,12 @@ model Payment {
 
   // jsonb used to store additional user data.
   // For example, the user ids of external systems.
-  meta Json?
-
+  meta    Json?
   order   Order   @relation(fields: [order_id], references: [id])
   company Company @relation(fields: [company_id], references: [id])
 
+  @@index([status])
+  @@index([method])
+  @@index([order_id])
   @@map("payments")
 }
