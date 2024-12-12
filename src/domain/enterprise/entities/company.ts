@@ -10,6 +10,7 @@ export interface CompanyProps {
   email: string;
   address: string;
   addressNumber: string;
+  neighborhood: string;
   city: string;
   state: string;
   country: string;

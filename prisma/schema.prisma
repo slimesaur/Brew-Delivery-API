@@ -45,21 +45,22 @@ model User {
 }
 
 model Company {
-  id          String  @id @default(uuid())
-  name        String
-  cnpj        String  @unique
-  phone       String
-  email       String
-  address     String
-  address_num String
-  city        String
-  state       String
-  country     String
-  postal_code String
-  latitude    Decimal
-  longitude   Decimal
-  tax         Int     @default(1000)
-  is_open     Boolean @default(true)
+  id           String  @id @default(uuid())
+  name         String
+  cnpj         String  @unique
+  phone        String
+  email        String
+  address      String
+  address_num  String
+  neighborhood String
+  city         String
+  state        String
+  country      String
+  postal_code  String
+  latitude     Decimal
+  longitude    Decimal
+  tax          Int     @default(1000)
+  is_open      Boolean @default(true)
 
   created_at DateTime  @default(now())
   updated_at DateTime  @default(now()) @updatedAt
