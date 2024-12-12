@@ -1,3 +1,5 @@
+import { DomainEvent } from '../events/domain-event';
+import { DomainEvents } from '../events/domain-events';
 import { UniqueEntityID } from './unique-entity-id';
 
 export abstract class Entity<
@@ -8,6 +10,7 @@ export abstract class Entity<
   protected readonly READABLE_PROPS: ReadableProps[] | null = null;
   protected readonly UPDATEABLE_PROPS: UpdateableProps[] | null = null;
   protected readonly _id: UniqueEntityID;
+  private _domainEvents: DomainEvent[] = [];
   public readonly props: Props;
 
   get id() {
@@ -92,5 +95,18 @@ export abstract class Entity<
     }
 
     return false;
+  }
+
+  get domainEvents(): DomainEvent[] {
+    return this._domainEvents;
+  }
+
+  protected addDomainEvent(domainEvent: DomainEvent): void {
+    this._domainEvents.push(domainEvent);
+    DomainEvents.markEntityForDispatch(this as unknown as Entity<{}>);
+  }
+
+  public clearEvents() {
+    this._domainEvents = [];
   }
 }

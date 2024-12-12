@@ -1,4 +1,4 @@
-import { AggregateRoot } from '../entities/aggregate-root';
+import { Entity } from '../entities/entity';
 import { UniqueEntityID } from '../entities/unique-entity-id';
 import { DomainEvent } from './domain-event';
 
@@ -6,45 +6,39 @@ type DomainEventCallback = (event: {}) => void;
 
 export class DomainEvents {
   private static handlersMap: Record<string, DomainEventCallback[]> = {};
-  private static markedAggregates: AggregateRoot<{}>[] = [];
+  private static markedEntities: Map<string, Entity<{}>> = new Map();
 
   public static shouldRun = true;
 
-  public static markAggregateForDispatch(aggregate: AggregateRoot<{}>) {
-    const aggregateFound = !!this.findMarkedAggregateByID(aggregate.id);
+  public static markEntityForDispatch(entity: Entity<{}>) {
+    const entityFound = !!this.findMarkedEntityByID(entity.id);
 
-    if (!aggregateFound) {
-      this.markedAggregates.push(aggregate);
+    if (!entityFound) {
+      this.markedEntities.set(entity.id.toString(), entity);
     }
   }
 
-  private static dispatchAggregateEvents(aggregate: AggregateRoot<{}>) {
-    aggregate.domainEvents.forEach((event: DomainEvent) =>
-      this.dispatch(event),
-    );
+  private static dispatchEntityEvents(entity: Entity<{}>) {
+    entity.domainEvents.forEach((event: DomainEvent) => this.dispatch(event));
   }
 
-  private static removeAggregateFromMarkedDispatchList(
-    aggregate: AggregateRoot<{}>,
-  ) {
-    const index = this.markedAggregates.findIndex((a) => a.equals(aggregate));
-
-    this.markedAggregates.splice(index, 1);
+  private static removeEntityFromMarkedDispatchList(entity: Entity<{}>) {
+    this.markedEntities.delete(entity.id.toString());
   }
 
-  private static findMarkedAggregateByID(
+  private static findMarkedEntityByID(
     id: UniqueEntityID,
-  ): AggregateRoot<{}> | undefined {
-    return this.markedAggregates.find((aggregate) => aggregate.id.equals(id));
+  ): Entity<{}> | undefined {
+    return this.markedEntities.get(id.toString());
   }
 
-  public static dispatchEventsForAggregate(id: UniqueEntityID) {
-    const aggregate = this.findMarkedAggregateByID(id);
+  public static dispatchEventsForEntity(id: UniqueEntityID) {
+    const entity = this.findMarkedEntityByID(id);
 
-    if (aggregate) {
-      this.dispatchAggregateEvents(aggregate);
-      aggregate.clearEvents();
-      this.removeAggregateFromMarkedDispatchList(aggregate);
+    if (entity) {
+      this.dispatchEntityEvents(entity);
+      entity.clearEvents();
+      this.removeEntityFromMarkedDispatchList(entity);
     }
   }
 
@@ -65,8 +59,8 @@ export class DomainEvents {
     this.handlersMap = {};
   }
 
-  public static clearMarkedAggregates() {
-    this.markedAggregates = [];
+  public static clearMarkedEntitys() {
+    this.markedEntities.clear();
   }
 
   private static dispatch(event: DomainEvent) {

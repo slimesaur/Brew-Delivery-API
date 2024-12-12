@@ -1,15 +1,15 @@
 import { DomainEvents } from '@/core/events/domain-events';
 
-import { AggregateRoot } from '../entities/aggregate-root';
+import { Entity } from '../entities/entity';
 import { UniqueEntityID } from '../entities/unique-entity-id';
 import { DomainEvent } from '../events/domain-event';
 import { EventHandler } from './event-handler';
 
-class CustomAggregateCreated implements DomainEvent {
+class CustomCreated implements DomainEvent {
   public ocurredAt: Date;
-  private aggregate: CustomAggregate;
+  private aggregate: Custom;
 
-  constructor(aggregate: CustomAggregate) {
+  constructor(aggregate: Custom) {
     this.aggregate = aggregate;
     this.ocurredAt = new Date();
   }
@@ -19,24 +19,24 @@ class CustomAggregateCreated implements DomainEvent {
   }
 }
 
-class CustomAggregate extends AggregateRoot<{}> {
+class Custom extends Entity<{}> {
   static create() {
-    const aggregate = new CustomAggregate({});
+    const aggregate = new Custom({});
 
-    aggregate.addDomainEvent(new CustomAggregateCreated(aggregate));
+    aggregate.addDomainEvent(new CustomCreated(aggregate));
 
     return aggregate;
   }
 }
 
-class CustomAggregateSubscriber extends EventHandler {
+class CustomSubscriber extends EventHandler {
   called = 0;
 
   setupSubscriptions(): void {
-    DomainEvents.register(this.handle.bind(this), CustomAggregateCreated.name);
+    DomainEvents.register(this.handle.bind(this), CustomCreated.name);
   }
 
-  handle(_event: CustomAggregateCreated) {
+  handle(_event: CustomCreated) {
     this.called++;
   }
 }
@@ -44,16 +44,16 @@ class CustomAggregateSubscriber extends EventHandler {
 describe('domain events', () => {
   it('should be able to dispatch and listen to events', async () => {
     // Subscriber cadastrado (ouvindo o evento de "resposta criada")
-    const subscriber = new CustomAggregateSubscriber();
+    const subscriber = new CustomSubscriber();
 
     // Estou criando uma resposta porém SEM salvar no banco
-    const aggregate = CustomAggregate.create();
+    const aggregate = Custom.create();
 
     // Estou assegurando que o evento foi criado porém NÃO foi disparado
     expect(aggregate.domainEvents).toHaveLength(1);
 
     // Estou salvando a resposta no banco de dados e assim disparando o evento
-    DomainEvents.dispatchEventsForAggregate(aggregate.id);
+    DomainEvents.dispatchEventsForEntity(aggregate.id);
 
     // O subscriber ouve o evento e faz o que precisa ser feito com o dado
     expect(subscriber.called).toBe(1);
