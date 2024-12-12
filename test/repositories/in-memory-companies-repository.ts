@@ -35,6 +35,16 @@ export class InMemoryCompaniesRepository implements CompaniesRepository {
     return company;
   }
 
+  async findByIfoodId(id: string): Promise<Company | null> {
+    const company = this.items.find((item) => item.props.ifoodId === id);
+
+    if (!company) {
+      return null;
+    }
+
+    return company;
+  }
+
   async findMany({ limit, page }: PaginationCompanyParams) {
     const start = (page - 1) * limit;
     const end = start + limit;
