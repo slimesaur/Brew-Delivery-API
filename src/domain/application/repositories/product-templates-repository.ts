@@ -3,7 +3,9 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
 import { ProductTemplate } from '../../enterprise/entities';
 
-export type PaginationProductTemplateParams = PaginationParamsOptions<{}>;
+export type PaginationProductTemplateParams = PaginationParamsOptions<{
+  sku: string | string[];
+}>;
 export type PaginatedProductTemplateResult = PaginatedResult<ProductTemplate>;
 
 export abstract class ProductTemplatesRepository {

@@ -29,10 +29,24 @@ export class PrismaProductTemplatesRepository
     return PrismaProductTemplateMapper.toDomain(productTemplate);
   }
 
-  async findMany({ limit, page }: PaginationProductTemplateParams) {
-    const productTemplates = await this.prisma.productTemplate.findMany();
+  async findMany({ limit, page, filter }: PaginationProductTemplateParams) {
+    const sku = (
+      Array.isArray(filter?.sku) ? filter.sku : [filter?.sku]
+    ).filter(Boolean) as string[];
 
-    const total = await this.prisma.productTemplate.count();
+    const productTemplates = await this.prisma.productTemplate.findMany({
+      take: limit,
+      skip: (page - 1) * limit,
+      where: {
+        sku: sku?.length ? { in: sku } : undefined,
+      },
+    });
+
+    const total = await this.prisma.productTemplate.count({
+      where: {
+        sku: sku?.length ? { in: sku } : undefined,
+      },
+    });
 
     return new PaginatedResult({
       total,
