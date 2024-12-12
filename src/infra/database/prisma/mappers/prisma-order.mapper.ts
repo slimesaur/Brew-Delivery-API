@@ -7,18 +7,21 @@ import {
   OrderLineList,
   OrderProps,
 } from '@/domain/enterprise/entities';
+import { PaymentList } from '@/domain/enterprise/entities/payment-list';
 import { resolveValue } from '@/utils/resolve-value';
 import {
   Order as PrismaOrder,
   OrderEvent as PrismaOrderEvent,
   OrderLine as PrismaOrderLine,
   OrderCoupon as PrismaOrderCoupon,
+  Payment as PrismaPayment,
   Prisma,
 } from '@prisma/client';
 
 import { PrismaOrderCouponMapper } from './prisma-order-coupon.mapper';
 import { PrismaOrderEventMapper } from './prisma-order-event.mapper';
 import { PrismaOrderLineMapper } from './prisma-order-line.mapper';
+import { PrismaPaymentMapper } from './prisma-payment.mapper';
 
 export class PrismaOrderMapper {
   static toDomain(
@@ -26,11 +29,13 @@ export class PrismaOrderMapper {
       events?: PrismaOrderEvent[];
       coupons?: PrismaOrderCoupon[];
       lines?: PrismaOrderLine[];
+      payments?: PrismaPayment[];
     },
   ): Order {
     return Order.create(
       {
         status: raw.status,
+        externalId: raw.external_id || undefined,
         createdAt: raw.created_at,
         updatedAt: raw.updated_at,
         rejectedReason: raw.rejected_reason,
@@ -40,8 +45,16 @@ export class PrismaOrderMapper {
         cancelledAt: raw.cancelled_at,
         deliveredAt: raw.delivered_at,
         finishedAt: raw.finished_at,
-        clientId: new UniqueEntityID(raw.client_id),
-        createdBy: new UniqueEntityID(raw.created_by),
+        clientId: resolveValue(
+          raw.client_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
+        createdBy: resolveValue(
+          raw.created_by,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
         approvedBy: resolveValue(
           raw.approved_by,
           null,
@@ -91,6 +104,9 @@ export class PrismaOrderMapper {
         lines: new OrderLineList(
           raw.lines?.map(PrismaOrderLineMapper.toDomain),
         ),
+        payments: new PaymentList(
+          raw?.payments?.map(PrismaPaymentMapper.toDomain),
+        ),
       },
       new UniqueEntityID(raw.id),
     );
@@ -100,6 +116,7 @@ export class PrismaOrderMapper {
     const events = order.get('events');
     const coupons = order.get('coupons');
     const lines = order.get('lines');
+    const payments = order.get('payments');
 
     const prismaNestedFields: Prisma.OrderUncheckedUpdateInput = {
       events: {
@@ -141,10 +158,17 @@ export class PrismaOrderMapper {
           data: PrismaOrderLineMapper.toPrisma(line),
         })),
       },
+      payments: {
+        connectOrCreate: payments.getNewItems().map((payment) => ({
+          where: { id: payment.id.toString() },
+          create: PrismaPaymentMapper.toPrisma(payment),
+        })),
+      },
     };
 
     return {
       id: order.id.toString(),
+      external_id: order.get('externalId'),
       provider: order.get('provider'),
       status: order.get('status'),
       created_at: order.get('createdAt'),
@@ -157,8 +181,8 @@ export class PrismaOrderMapper {
       rejected_reason: order.get('rejectedReason'),
       cancelled_reason: order.get('cancelledReason'),
       company_id: order.get('companyId').toString(),
-      client_id: order.get('clientId').toString(),
-      created_by: order.get('createdBy').toString(),
+      client_id: order.get('clientId')?.toString(),
+      created_by: order.get('createdBy')?.toString(),
       approved_by: order.get('approvedBy')?.toString(),
       rejected_by: order.get('rejectedBy')?.toString(),
       cancelled_by: order.get('cancelledBy')?.toString(),
@@ -189,6 +213,7 @@ export class PrismaOrderMapper {
       events: prismaNestedFields.events,
       coupons: prismaNestedFields.coupons,
       lines: prismaNestedFields.lines,
+      payments: prismaNestedFields.payments,
     };
   }
 }

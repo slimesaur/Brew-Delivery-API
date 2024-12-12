@@ -7,6 +7,7 @@ class Presenter {
       order_id: orderEvent.get('orderId').toString(),
       code: orderEvent.get('code'),
       name: orderEvent.get('name'),
+      processed: orderEvent.get('processed'),
       description: orderEvent.get('description'),
       external_id: orderEvent.get('externalId'),
       metadata: orderEvent.get('metadata'),

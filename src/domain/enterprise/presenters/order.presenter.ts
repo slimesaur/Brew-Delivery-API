@@ -3,11 +3,14 @@ import { Order } from '@/domain/enterprise/entities';
 import { OrderCouponPresenter } from './order-coupon.presenter';
 import { OrderEventPresenter } from './order-event.presenter';
 import { OrderLinePresenter } from './order-line.presenter';
+import { PaymentPresenter } from './payment.presenter';
 
 class Presenter {
   static serialize(order: Order) {
     return {
       id: order.id.toString(),
+      external_id: order.get('externalId'),
+      provider: order.get('provider'),
       status: order.get('status'),
       created_at: order.get('createdAt'),
       updated_at: order.get('updatedAt'),
@@ -19,8 +22,8 @@ class Presenter {
       rejected_reason: order.get('rejectedReason'),
       cancelled_reason: order.get('cancelledReason'),
       company_id: order.get('companyId').toString(),
-      client_id: order.get('clientId').toString(),
-      created_by: order.get('createdBy').toString(),
+      client_id: order.get('clientId')?.toString(),
+      created_by: order.get('createdBy')?.toString(),
       approved_by: order.get('approvedBy')?.toString(),
       rejected_by: order.get('rejectedBy')?.toString(),
       cancelled_by: order.get('cancelledBy')?.toString(),
@@ -60,6 +63,10 @@ class Presenter {
         .get('coupons')
         .getItems()
         .map(OrderCouponPresenter.Presenter.serialize),
+      payments: order
+        .get('payments')
+        .getItems()
+        .map(PaymentPresenter.Presenter.serialize),
     };
   }
 }

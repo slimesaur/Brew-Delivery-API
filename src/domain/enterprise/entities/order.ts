@@ -7,7 +7,9 @@ import { OrderChangeEvent } from '../events';
 import { OrderCouponList } from './order-coupon-list';
 import { OrderEvent, OrderEventProps } from './order-event';
 import { OrderEventList } from './order-event-list';
+import { OrderLine, OrderLineProps } from './order-line';
 import { OrderLineList } from './order-line-list';
+import { PaymentList } from './payment-list';
 
 export type OrderStatus =
   | 'DRAFT' // This status is used to represent an order that is being created but not yet submitted.
@@ -30,6 +32,7 @@ export type OrderDeliveryStatus =
 
 export interface OrderProps {
   status: OrderStatus;
+  externalId?: string;
   provider:
     | 'APP'
     | 'BACKOFFICE'
@@ -89,13 +92,14 @@ export interface OrderProps {
   events: OrderEventList;
   lines: OrderLineList;
   coupons: OrderCouponList;
+  payments: PaymentList;
 }
 
 export class Order extends AggregateRoot<OrderProps> {
   static create(
     props: Optional<
       OrderProps,
-      'createdAt' | 'lines' | 'coupons' | 'events' | 'provider'
+      'createdAt' | 'lines' | 'coupons' | 'events' | 'payments' | 'provider'
     >,
     id?: UniqueEntityID,
   ) {
@@ -107,6 +111,7 @@ export class Order extends AggregateRoot<OrderProps> {
         lines: props.lines ?? new OrderLineList(),
         coupons: props.coupons ?? new OrderCouponList(),
         events: props.events ?? new OrderEventList(),
+        payments: props.payments ?? new PaymentList(),
       },
       id,
     );
@@ -118,6 +123,17 @@ export class Order extends AggregateRoot<OrderProps> {
     event: Optional<OrderEventProps, 'createdAt' | 'processed' | 'orderId'>,
   ) {
     this.props.events.add(OrderEvent.create({ ...event, orderId: this.id }));
+    this.dispatchChangeEvent();
+  }
+
+  addLine(line: Optional<OrderLineProps, 'createdAt' | 'companyId'>) {
+    this.props.lines.add(
+      OrderLine.create({
+        ...line,
+        orderId: this.id,
+        companyId: this.props.companyId,
+      }),
+    );
     this.dispatchChangeEvent();
   }
 

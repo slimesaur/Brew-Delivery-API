@@ -6,8 +6,9 @@ import { Optional } from '@/core/types/optional';
 export interface OrderLineProps {
   companyId: UniqueEntityID;
   orderId: UniqueEntityID;
-  productId: UniqueEntityID;
+  productId?: UniqueEntityID | null;
   couponId?: UniqueEntityID | null;
+  metadata?: Record<string, any>;
   sku: string;
   name: string;
   quantity: number;
