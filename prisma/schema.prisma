@@ -399,6 +399,7 @@ model OrderEvent {
   code        String
   name        String
   description String
+  processed   Boolean  @default(false)
   external_id String?
   meta        Json?
   created_at  DateTime @default(now())

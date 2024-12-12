@@ -7,6 +7,7 @@ export interface OrderEventProps {
   code: string;
   name: string;
   description: string;
+  processed: boolean;
   externalId?: string;
   metadata?: Record<string, any>;
   createdAt: Date;
@@ -14,12 +15,13 @@ export interface OrderEventProps {
 
 export class OrderEvent extends Entity<OrderEventProps> {
   static create(
-    props: Optional<OrderEventProps, 'createdAt'>,
+    props: Optional<OrderEventProps, 'createdAt' | 'processed'>,
     id?: UniqueEntityID,
   ) {
     const event = new OrderEvent(
       {
         ...props,
+        processed: props.processed ?? false,
         createdAt: props.createdAt ?? new Date(),
       },
       id,
