@@ -311,8 +311,8 @@ model Order {
   cancelled_reason String?
 
   company_id   String
-  client_id    String
-  created_by   String
+  client_id    String?
+  created_by   String?
   approved_by  String?
   rejected_by  String?
   cancelled_by String?
@@ -350,8 +350,8 @@ model Order {
   meta Json?
 
   company     Company       @relation(fields: [company_id], references: [id])
-  client      User          @relation(fields: [client_id], references: [id])
-  createdBy   User          @relation("CreatedBy", fields: [created_by], references: [id])
+  client      User?         @relation(fields: [client_id], references: [id])
+  createdBy   User?         @relation("CreatedBy", fields: [created_by], references: [id])
   approvedBy  User?         @relation("ApprovedBy", fields: [approved_by], references: [id])
   rejectedBy  User?         @relation("RejectedBy", fields: [rejected_by], references: [id])
   cancelledBy User?         @relation("CancelledBy", fields: [cancelled_by], references: [id])

@@ -5,7 +5,7 @@ import { Optional } from '@/core/types/optional';
 
 import { OrderChangeEvent } from '../events';
 import { OrderCouponList } from './order-coupon-list';
-import { OrderEvent } from './order-event';
+import { OrderEvent, OrderEventProps } from './order-event';
 import { OrderEventList } from './order-event-list';
 import { OrderLineList } from './order-line-list';
 
@@ -48,8 +48,8 @@ export interface OrderProps {
   deliveredAt?: Date | null;
   finishedAt?: Date | null;
 
-  clientId: UniqueEntityID;
-  createdBy: UniqueEntityID;
+  clientId?: UniqueEntityID | null;
+  createdBy?: UniqueEntityID | null;
   approvedBy?: UniqueEntityID | null;
   rejectedBy?: UniqueEntityID | null;
   cancelledBy?: UniqueEntityID | null;
@@ -114,8 +114,10 @@ export class Order extends AggregateRoot<OrderProps> {
     return order;
   }
 
-  addEvent(event: OrderEvent) {
-    this.props.events.add(event);
+  addEvent(
+    event: Optional<OrderEventProps, 'createdAt' | 'processed' | 'orderId'>,
+  ) {
+    this.props.events.add(OrderEvent.create({ ...event, orderId: this.id }));
     this.dispatchChangeEvent();
   }
 
