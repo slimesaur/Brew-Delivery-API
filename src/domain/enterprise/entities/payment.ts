@@ -11,7 +11,7 @@ export interface PaymentProps {
   companyId: UniqueEntityID;
   status: PaymentStatus;
   method: PaymentMethod;
-  paymentId?: UniqueEntityID | null;
+  paymentId?: string;
   cardId?: UniqueEntityID | null;
   metadata: Record<string, any>;
   createdAt: Date;
