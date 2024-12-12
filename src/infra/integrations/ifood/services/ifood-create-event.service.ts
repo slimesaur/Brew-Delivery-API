@@ -141,6 +141,7 @@ export class IFoodCreateEvent {
     const delivery = orderDetails.delivery;
 
     order = Order.create({
+      externalId: event.orderId,
       status: 'PENDING',
       provider: 'IFOOD',
       createdAt: new Date(orderDetails.createdAt || event.createdAt),
