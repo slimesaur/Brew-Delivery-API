@@ -12,6 +12,7 @@ export class PrismaCompanyMapper {
         email: raw.email,
         cnpj: raw.cnpj,
         address: raw.address,
+        addressNumber: raw.address_number,
         city: raw.city,
         country: raw.country,
         latitude: Number(raw.latitude),
@@ -25,6 +26,8 @@ export class PrismaCompanyMapper {
         foodyWebhook: raw.foody_webhook || undefined,
         deletedAt: raw.deleted_at || undefined,
         isOpen: raw.is_open,
+        ifoodId: raw.ifood_id || undefined,
+        ifoodUseDelivery: raw.ifood_use_delivery || false,
       },
       new UniqueEntityID(raw.id),
     );
@@ -38,6 +41,7 @@ export class PrismaCompanyMapper {
       email: company.get('email'),
       cnpj: company.get('cnpj')?.replace(/\D/g, ''),
       address: company.get('address'),
+      address_number: company.get('addressNumber'),
       city: company.get('city'),
       country: company.get('country'),
       latitude: company.get('latitude'),
@@ -51,6 +55,8 @@ export class PrismaCompanyMapper {
       updated_at: company.get('updatedAt') || undefined,
       deleted_at: company.get('deletedAt'),
       is_open: company.get('isOpen'),
+      ifood_id: company.get('ifoodId'),
+      ifood_use_delivery: company.get('ifoodUseDelivery'),
     };
   }
 }

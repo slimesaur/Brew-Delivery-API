@@ -18,6 +18,7 @@ export function makeCompany(
       email: faker.internet.email(),
       cnpj: cnpj.generate(),
       address: faker.location.streetAddress(),
+      addressNumber: faker.location.buildingNumber(),
       city: faker.location.city(),
       country: faker.location.country(),
       latitude: faker.location.latitude(),

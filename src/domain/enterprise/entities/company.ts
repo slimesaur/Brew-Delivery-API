@@ -9,6 +9,7 @@ export interface CompanyProps {
   phone: string;
   email: string;
   address: string;
+  addressNumber: string;
   city: string;
   state: string;
   country: string;
@@ -22,6 +23,8 @@ export interface CompanyProps {
   deletedAt?: Date | null;
   foodyToken?: string;
   foodyWebhook?: string;
+  ifoodId?: string;
+  ifoodUseDelivery?: boolean;
 }
 
 export class Company extends Entity<CompanyProps> {
