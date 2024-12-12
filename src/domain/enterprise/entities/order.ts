@@ -9,6 +9,7 @@ import { OrderEvent, OrderEventProps } from './order-event';
 import { OrderEventList } from './order-event-list';
 import { OrderLine, OrderLineProps } from './order-line';
 import { OrderLineList } from './order-line-list';
+import { Payment, PaymentProps } from './payment';
 import { PaymentList } from './payment-list';
 
 export type OrderStatus =
@@ -126,10 +127,25 @@ export class Order extends AggregateRoot<OrderProps> {
     this.dispatchChangeEvent();
   }
 
-  addLine(line: Optional<OrderLineProps, 'createdAt' | 'companyId'>) {
+  addLine(
+    line: Optional<OrderLineProps, 'createdAt' | 'companyId' | 'orderId'>,
+  ) {
     this.props.lines.add(
       OrderLine.create({
         ...line,
+        orderId: this.id,
+        companyId: this.props.companyId,
+      }),
+    );
+    this.dispatchChangeEvent();
+  }
+
+  addPayment(
+    payment: Optional<PaymentProps, 'createdAt' | 'companyId' | 'orderId'>,
+  ) {
+    this.props.payments.add(
+      Payment.create({
+        ...payment,
         orderId: this.id,
         companyId: this.props.companyId,
       }),
