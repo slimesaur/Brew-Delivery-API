@@ -1,6 +1,6 @@
 import { DomainEvents } from '@/core/events/domain-events';
 import { EventHandler } from '@/core/events/event-handler';
-import { OrderCreatedEvent } from '@/domain/enterprise/events';
+import { OrderChangeEvent } from '@/domain/enterprise/events';
 import { Injectable } from '@nestjs/common';
 
 import { OrderNotification } from '../notifications';
@@ -14,11 +14,11 @@ export class OnOrderCreated implements EventHandler {
   setupSubscriptions(): void {
     DomainEvents.register(
       this.sendNewOrderNotification.bind(this),
-      OrderCreatedEvent.name,
+      OrderChangeEvent.name,
     );
   }
 
-  private async sendNewOrderNotification({ order }: OrderCreatedEvent) {
+  private async sendNewOrderNotification({ order }: OrderChangeEvent) {
     await this.orderNotification.notify(order);
   }
 }
