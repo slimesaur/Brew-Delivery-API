@@ -12,11 +12,7 @@ export class PrismaPaymentMapper {
         method: raw.method,
         orderId: new UniqueEntityID(raw.order_id),
         companyId: new UniqueEntityID(raw.company_id),
-        paymentId: resolveValue(
-          raw.payment_id,
-          null,
-          (value) => new UniqueEntityID(value),
-        ),
+        paymentId: raw.payment_id || undefined,
         cardId: resolveValue(
           raw.card_id,
           null,
@@ -37,7 +33,7 @@ export class PrismaPaymentMapper {
       status: payment.get('status'),
       method: payment.get('method'),
       company_id: payment.get('companyId').toString(),
-      payment_id: payment.get('paymentId')?.toString(),
+      payment_id: payment.get('paymentId'),
       order_id: payment.get('orderId')?.toString(),
       card_id: payment.get('cardId')?.toString(),
       meta: payment.get('metadata'),

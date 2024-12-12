@@ -7,7 +7,7 @@ class Presenter {
       status: payment.get('status'),
       method: payment.get('method'),
       company_id: payment.get('companyId').toString(),
-      payment_id: payment.get('paymentId')?.toString(),
+      payment_id: payment.get('paymentId'),
       order_id: payment.get('orderId')?.toString(),
       card_id: payment.get('cardId')?.toString(),
       meta: payment.get('metadata'),
