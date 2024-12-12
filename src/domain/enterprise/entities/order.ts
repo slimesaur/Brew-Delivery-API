@@ -29,6 +29,14 @@ export type OrderDeliveryStatus =
 
 export interface OrderProps {
   status: OrderStatus;
+  provider:
+    | 'APP'
+    | 'BACKOFFICE'
+    | 'IFOOD'
+    | 'UBER_EATS'
+    | 'RAPPI'
+    | 'DELIVERY_CENTER'
+    | 'OTHER';
   createdAt: Date;
   updatedAt?: Date;
   rejectedReason?: string | null;
@@ -84,12 +92,16 @@ export interface OrderProps {
 
 export class Order extends AggregateRoot<OrderProps> {
   static create(
-    props: Optional<OrderProps, 'createdAt' | 'lines' | 'coupons' | 'events'>,
+    props: Optional<
+      OrderProps,
+      'createdAt' | 'lines' | 'coupons' | 'events' | 'provider'
+    >,
     id?: UniqueEntityID,
   ) {
     const order = new Order(
       {
         ...props,
+        provider: props.provider ?? 'BACKOFFICE',
         createdAt: props.createdAt ?? new Date(),
         lines: props.lines ?? new OrderLineList(),
         coupons: props.coupons ?? new OrderCouponList(),
