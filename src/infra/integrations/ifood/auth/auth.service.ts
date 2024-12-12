@@ -4,13 +4,13 @@ import { EnvService } from '@/infra/env/env.service';
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance } from 'axios';
 
-import { Routes } from '../ifood.service';
+import { Routes } from './api.service';
 
 @Injectable()
-export class IfoodAuthService {
+export class IFoodAuthService {
   private readonly METADATA_KEY = 'ifood-auth';
   private readonly METADATA_PROVIDER = 'ifood';
-  private readonly logger = new Logger(IfoodAuthService.name);
+  private readonly logger = new Logger(IFoodAuthService.name);
   private readonly clientId: string;
   private readonly clientSecret: string;
   private readonly api: AxiosInstance;

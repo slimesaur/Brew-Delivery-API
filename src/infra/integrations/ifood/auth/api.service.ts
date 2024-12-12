@@ -2,7 +2,7 @@ import { EnvService } from '@/infra/env/env.service';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
-import { IfoodAuthService } from './services';
+import { IFoodAuthService } from './auth.service';
 
 export enum Routes {
   AUTH = '/authentication/v1.0/oauth/token',
@@ -24,15 +24,28 @@ export enum Routes {
 interface RouteValues {
   [Routes.AUTH]: {};
   [Routes.MERCHANT_STATUS]: { merchantId: string };
+  [Routes.MERCHANT_STATUS]: { merchantId: string };
+  [Routes.INTERRUPTIONS]: { merchantId: string; interruptionId: string };
+  [Routes.INTERRUPTION_DELETE]: { orderId: string };
+  [Routes.ORDERS]: { orderId: string };
+  [Routes.CONFIRM_ORDER]: { orderId: string };
+  [Routes.START_ORDER]: { orderId: string };
+  [Routes.READY_ORDER]: { orderId: string };
+  [Routes.DISPATCH_ORDER]: { orderId: string };
+  [Routes.LIST_CANCELLATIONS_ORDER]: { orderId: string };
+  [Routes.CANCELLATION_ORDER]: { orderId: string };
+  [Routes.ACCEPT_DISPUTE]: { disputeId: string };
+  [Routes.REJECT_DISPUTE]: { disputeId: string };
+  [Routes.ALTERNATIVE_DISPUTE]: { disputeId: string; alternativeId: string };
 }
 
 @Injectable()
-export class IfoodService {
+export class IFoodService {
   private static TOKEN: string;
   private static EXPIRES_AT: Date;
   private static API = axios.create({});
 
-  private readonly logger = new Logger(IfoodService.name);
+  private readonly logger = new Logger(IFoodService.name);
 
   public readonly METADATA_PROVIDER = 'ifood';
 
@@ -40,15 +53,15 @@ export class IfoodService {
 
   constructor(
     private envService: EnvService,
-    private auth: IfoodAuthService,
+    private auth: IFoodAuthService,
   ) {
     const url = this.envService.get('IFOOD_URL');
 
-    IfoodService.API.defaults.baseURL = url;
-    IfoodService.API.interceptors.request.use(async (config) => {
+    IFoodService.API.defaults.baseURL = url;
+    IFoodService.API.interceptors.request.use(async (config) => {
       const { token, expiresAt, diff } = await this.auth.execute(
-        IfoodService.TOKEN,
-        IfoodService.EXPIRES_AT,
+        IFoodService.TOKEN,
+        IFoodService.EXPIRES_AT,
       );
 
       this.token = token;
@@ -64,7 +77,7 @@ export class IfoodService {
   }
 
   public get api() {
-    return IfoodService.API;
+    return IFoodService.API;
   }
 
   private mountUri<T extends keyof RouteValues>(
@@ -88,19 +101,19 @@ export class IfoodService {
   }
 
   private get token() {
-    return IfoodService.TOKEN;
+    return IFoodService.TOKEN;
   }
 
   private set token(token: string) {
-    IfoodService.TOKEN = token;
-    IfoodService.API.defaults.headers.common.Authorization = `Bearer ${token}`;
+    IFoodService.TOKEN = token;
+    IFoodService.API.defaults.headers.common.Authorization = `Bearer ${token}`;
   }
 
   private get expiresAt() {
-    return IfoodService.EXPIRES_AT;
+    return IFoodService.EXPIRES_AT;
   }
 
   private set expiresAt(expiresAt: Date) {
-    IfoodService.EXPIRES_AT = expiresAt;
+    IFoodService.EXPIRES_AT = expiresAt;
   }
 }

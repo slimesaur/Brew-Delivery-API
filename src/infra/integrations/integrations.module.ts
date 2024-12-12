@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 
-import { IfoodModule } from './ifood/ifood.module';
+import { IFoodModule } from './ifood/ifood.module';
 
 @Module({
-  imports: [IfoodModule],
-  exports: [IfoodModule],
+  imports: [IFoodModule],
+  exports: [],
 })
 export class IntegrationsModule {}

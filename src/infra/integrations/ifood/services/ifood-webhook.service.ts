@@ -1,20 +1,15 @@
-import { OrdersRepository } from '@/domain/application/repositories';
-import { OrderEvent } from '@/domain/enterprise/entities';
 import { EnvService } from '@/infra/env/env.service';
 import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 import * as crypto from 'crypto';
 
-import { Events, IEventIFood } from '../dtos';
+import { IEventIFood } from '../dtos';
 
 @Injectable()
-export class IfoodWebhookService {
-  private readonly logger = new Logger(IfoodWebhookService.name);
+export class IFoodWebhookService {
+  private readonly logger = new Logger(IFoodWebhookService.name);
 
   private readonly secret: string;
-  constructor(
-    private envService: EnvService,
-    private orderRepository: OrdersRepository,
-  ) {
+  constructor(private envService: EnvService) {
     this.secret = this.envService.get('IFOOD_WEBHOOK_SECRET');
   }
 
@@ -23,13 +18,18 @@ export class IfoodWebhookService {
     rawBody?: Buffer,
     signature?: string,
   ): Promise<{
-    status: number;
+    status?: number;
     error?: string;
+    event: IEventIFood;
   }> {
     const isValid = this.validateSignature(rawBody, signature);
 
     if (!isValid.valid) {
-      return { status: HttpStatus.UNAUTHORIZED, error: isValid.error };
+      return {
+        status: HttpStatus.UNAUTHORIZED,
+        error: isValid.error,
+        event: body as IEventIFood,
+      };
     }
 
     const event = this.parseBody(body);
@@ -38,37 +38,11 @@ export class IfoodWebhookService {
       return {
         status: HttpStatus.BAD_REQUEST,
         error: 'Missing code, fullCode and id in body',
+        event: body as IEventIFood,
       };
     }
 
-    if (event.code === Events.KEEPALIVE) {
-      return { status: HttpStatus.ACCEPTED };
-    }
-
-    if (event.orderId) {
-      const order = await this.orderRepository.findByExternalId(event.orderId);
-
-      if (!order) {
-        return { status: HttpStatus.NOT_FOUND, error: 'Order not found' };
-      }
-
-      order.get('events').add(
-        OrderEvent.create({
-          orderId: order.id,
-          externalId: event.id,
-          name: 'Webhook iFood Event',
-          description: 'iFood event received',
-          code: event.code,
-          metadata: event,
-        }),
-      );
-
-      if (order.get('events').getNewItems().length) {
-        await this.orderRepository.save(order);
-      }
-    }
-
-    return { status: HttpStatus.ACCEPTED };
+    return { event };
   }
 
   private parseBody(body: unknown): IEventIFood | null {

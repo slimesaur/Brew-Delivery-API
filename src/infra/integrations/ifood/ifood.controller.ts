@@ -9,12 +9,15 @@ import {
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 
-import { IfoodWebhookService } from './services/ifood-webhook.service';
+import { IFoodCreateEvent, IFoodWebhookService } from './services';
 
 @Controller('/ifood/webhook')
 @Public()
-export class IfoodController {
-  constructor(private service: IfoodWebhookService) {}
+export class IFoodController {
+  constructor(
+    private validator: IFoodWebhookService,
+    private createEvent: IFoodCreateEvent,
+  ) {}
 
   @Post()
   async handle(
@@ -24,12 +27,19 @@ export class IfoodController {
   ) {
     const { rawBody, body } = req;
 
-    const { status, error } = await this.service.execute(
+    const { status, error, event } = await this.validator.execute(
       body,
       rawBody,
       signature,
     );
 
-    res.status(status).send({ error });
+    if (status) {
+      res.status(status).send({ error });
+      return;
+    }
+
+    const data = await this.createEvent.execute(event);
+
+    res.status(data.status).send({ error: data.error });
   }
 }
