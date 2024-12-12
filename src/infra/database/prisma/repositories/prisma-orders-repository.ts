@@ -1,3 +1,4 @@
+import { DomainEvents } from '@/core/events/domain-events';
 import { PaginatedResult } from '@/core/repositories/paginated-result';
 import {
   OrdersRepository,
@@ -95,6 +96,8 @@ export class PrismaOrdersRepository implements OrdersRepository {
       },
       data,
     });
+
+    DomainEvents.dispatchEventsForEntity(order.id);
   }
 
   async delete(order: Order): Promise<void> {
@@ -111,5 +114,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
     await this.prisma.order.create({
       data,
     });
+
+    DomainEvents.dispatchEventsForEntity(order.id);
   }
 }
