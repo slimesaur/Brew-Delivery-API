@@ -145,6 +145,7 @@ export class PrismaOrderMapper {
 
     return {
       id: order.id.toString(),
+      provider: order.get('provider'),
       status: order.get('status'),
       created_at: order.get('createdAt'),
       updated_at: order.get('updatedAt'),

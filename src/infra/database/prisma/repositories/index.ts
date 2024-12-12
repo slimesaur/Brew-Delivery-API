@@ -10,3 +10,4 @@ export * from './prisma-product-products-repository';
 export * from './prisma-freights-repository';
 export * from './prisma-orders-repository';
 export * from './prisma-metadata-repository';
+export * from './prisma-order-events-repository';
