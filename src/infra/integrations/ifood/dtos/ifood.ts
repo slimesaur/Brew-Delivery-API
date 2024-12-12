@@ -36,6 +36,11 @@ export interface ICard {
   brand: string;
 }
 
+export interface ITransaction {
+  authorizationCode: string;
+  acquirerDocument: string;
+}
+
 export interface IPaymentMethod {
   wallet?: {
     name: string;
@@ -43,10 +48,11 @@ export interface IPaymentMethod {
   method: string;
   prepaid: boolean;
   currency: string;
-  type: string;
+  type: 'ONLINE' | 'OFFLINE';
   value: number;
   cash?: ICash;
   card?: ICard;
+  transaction?: ITransaction;
 }
 
 export interface IPayments {
