@@ -13,11 +13,14 @@ export class WebSocketOrderNotification extends OrderNotification {
   async notify(order: Order): Promise<void> {
     const parsed = OrderPresenter.Presenter.serialize(order);
 
-    await this.websocketService.emitToUser(
-      order.get('clientId').toString(),
-      'order:created',
-      parsed,
-    );
+    const client = order.get('clientId');
+
+    if (client)
+      await this.websocketService.emitToUser(
+        client.toString(),
+        'order:created',
+        parsed,
+      );
 
     await this.websocketService.emitToUser(
       order.get('companyId').toString(),
