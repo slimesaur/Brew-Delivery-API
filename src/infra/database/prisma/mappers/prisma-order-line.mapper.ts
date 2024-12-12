@@ -10,7 +10,11 @@ export class PrismaOrderLineMapper {
       {
         companyId: new UniqueEntityID(raw.company_id),
         orderId: new UniqueEntityID(raw.order_id),
-        productId: new UniqueEntityID(raw.product_id),
+        productId: resolveValue(
+          raw.product_id,
+          null,
+          (value) => new UniqueEntityID(value),
+        ),
         couponId: resolveValue(
           raw.coupon_id,
           null,

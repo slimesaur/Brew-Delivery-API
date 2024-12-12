@@ -112,59 +112,13 @@ export class PrismaOrderMapper {
     );
   }
 
-  static toPrisma(order: Order): Prisma.OrderUncheckedCreateInput {
-    const events = order.get('events');
-    const coupons = order.get('coupons');
-    const lines = order.get('lines');
-    const payments = order.get('payments');
-
-    const prismaNestedFields: Prisma.OrderUncheckedUpdateInput = {
-      events: {
-        disconnect: events.getRemovedItems().map((event) => ({
-          id: event.id.toString(),
-        })),
-        connectOrCreate: events.getNewItems().map((event) => ({
-          where: { id: event.id.toString() },
-          create: PrismaOrderEventMapper.toPrisma(event),
-        })),
-        update: events.getItems().map((event) => ({
-          where: { id: event.id.toString() },
-          data: PrismaOrderEventMapper.toPrisma(event),
-        })),
-      },
-      coupons: {
-        disconnect: coupons.getRemovedItems().map((coupon) => ({
-          id: coupon.id.toString(),
-        })),
-        connectOrCreate: coupons.getNewItems().map((coupon) => ({
-          where: { id: coupon.id.toString() },
-          create: PrismaOrderCouponMapper.toPrisma(coupon),
-        })),
-        update: coupons.getItems().map((coupon) => ({
-          where: { id: coupon.id.toString() },
-          data: PrismaOrderCouponMapper.toPrisma(coupon),
-        })),
-      },
-      lines: {
-        delete: lines.getRemovedItems().map((line) => ({
-          id: line.id.toString(),
-        })),
-        connectOrCreate: lines.getNewItems().map((line) => ({
-          where: { id: line.id.toString() },
-          create: PrismaOrderLineMapper.toPrisma(line),
-        })),
-        update: lines.getItems().map((line) => ({
-          where: { id: line.id.toString() },
-          data: PrismaOrderLineMapper.toPrisma(line),
-        })),
-      },
-      payments: {
-        connectOrCreate: payments.getNewItems().map((payment) => ({
-          where: { id: payment.id.toString() },
-          create: PrismaPaymentMapper.toPrisma(payment),
-        })),
-      },
-    };
+  static toPrisma(
+    order: Order,
+    isCreate = false,
+  ): Prisma.OrderUncheckedCreateInput {
+    const prismaNestedFields = isCreate
+      ? this.toNestedFieldsCreate(order)
+      : this.toNestedFieldsUpdate(order);
 
     return {
       id: order.id.toString(),
@@ -214,6 +168,147 @@ export class PrismaOrderMapper {
       coupons: prismaNestedFields.coupons,
       lines: prismaNestedFields.lines,
       payments: prismaNestedFields.payments,
+    };
+  }
+
+  static removeOrderId(obj: any) {
+    delete obj.order_id;
+
+    return obj;
+  }
+
+  static toNestedFieldsUpdate(
+    order: Order,
+  ): Pick<
+    Prisma.OrderUncheckedUpdateInput,
+    'events' | 'lines' | 'coupons' | 'payments'
+  > {
+    return {
+      events: {
+        disconnect: order
+          .get('events')
+          .getRemovedItems()
+          .map((event) => ({
+            id: event.id.toString(),
+          })),
+        connectOrCreate: order
+          .get('events')
+          .getNewItems()
+          .map((event) => ({
+            where: { id: event.id.toString() },
+            create: this.removeOrderId(PrismaOrderEventMapper.toPrisma(event)),
+          })),
+        update: order
+          .get('events')
+          .getUpdatedItems()
+          .map((event) => ({
+            where: { id: event.id.toString() },
+            data: this.removeOrderId(PrismaOrderEventMapper.toPrisma(event)),
+          })),
+      },
+      coupons: {
+        disconnect: order
+          .get('coupons')
+          .getRemovedItems()
+          .map((coupon) => ({
+            id: coupon.id.toString(),
+          })),
+        connectOrCreate: order
+          .get('coupons')
+          .getNewItems()
+          .map((coupon) => ({
+            where: { id: coupon.id.toString() },
+            create: this.removeOrderId(
+              PrismaOrderCouponMapper.toPrisma(coupon),
+            ),
+          })),
+        update: order
+          .get('coupons')
+          .getUpdatedItems()
+          .map((coupon) => ({
+            where: { id: coupon.id.toString() },
+            data: this.removeOrderId(PrismaOrderCouponMapper.toPrisma(coupon)),
+          })),
+      },
+      lines: {
+        delete: order
+          .get('lines')
+          .getRemovedItems()
+          .map((line) => ({
+            id: line.id.toString(),
+          })),
+        connectOrCreate: order
+          .get('lines')
+          .getNewItems()
+          .map((line) => ({
+            where: { id: line.id.toString() },
+            create: this.removeOrderId(PrismaOrderLineMapper.toPrisma(line)),
+          })),
+        update: order
+          .get('lines')
+          .getUpdatedItems()
+          .map((line) => ({
+            where: { id: line.id.toString() },
+            data: this.removeOrderId(PrismaOrderLineMapper.toPrisma(line)),
+          })),
+      },
+      payments: {
+        connectOrCreate: order
+          .get('payments')
+          .getNewItems()
+          .map((payment) => ({
+            where: { id: payment.id.toString() },
+            create: this.removeOrderId(PrismaPaymentMapper.toPrisma(payment)),
+          })),
+      },
+    };
+  }
+
+  static toNestedFieldsCreate(
+    order: Order,
+  ): Pick<
+    Prisma.OrderUncheckedCreateInput,
+    'events' | 'lines' | 'coupons' | 'payments'
+  > {
+    return {
+      events: {
+        connectOrCreate: order
+          .get('events')
+          .getItems()
+          .map((event) => ({
+            where: { id: event.id.toString() },
+            create: this.removeOrderId(PrismaOrderEventMapper.toPrisma(event)),
+          })),
+      },
+      coupons: {
+        connectOrCreate: order
+          .get('coupons')
+          .getItems()
+          .map((coupon) => ({
+            where: { id: coupon.id.toString() },
+            create: this.removeOrderId(
+              PrismaOrderCouponMapper.toPrisma(coupon),
+            ),
+          })),
+      },
+      lines: {
+        connectOrCreate: order
+          .get('lines')
+          .getItems()
+          .map((line) => ({
+            where: { id: line.id.toString() },
+            create: this.removeOrderId(PrismaOrderLineMapper.toPrisma(line)),
+          })),
+      },
+      payments: {
+        connectOrCreate: order
+          .get('payments')
+          .getItems()
+          .map((payment) => ({
+            where: { id: payment.id.toString() },
+            create: this.removeOrderId(PrismaPaymentMapper.toPrisma(payment)),
+          })),
+      },
     };
   }
 }

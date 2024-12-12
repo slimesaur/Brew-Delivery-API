@@ -109,7 +109,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
   }
 
   async create(order: Order): Promise<void> {
-    const data = PrismaOrderMapper.toPrisma(order);
+    const data = PrismaOrderMapper.toPrisma(order, true);
 
     await this.prisma.order.create({
       data,
