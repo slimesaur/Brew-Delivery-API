@@ -50,6 +50,8 @@ describe('Create Company (E2E)', () => {
         phone: '+5541995245271',
         email: 'matheuscardozo4@gmail.com',
         address: 'São Rafael',
+        address_number: '123',
+        neighborhood: 'Jardim São Paulo',
         city: 'Almirante Tamandaré',
         state: 'PR',
         country: 'BR',

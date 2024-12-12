@@ -10,6 +10,8 @@ const bodySchema = z.object({
   phone: z.string(),
   email: z.string(),
   address: z.string(),
+  address_number: z.string(),
+  neighborhood: z.string(),
   city: z.string(),
   state: z.string(),
   country: z.string(),
@@ -34,6 +36,8 @@ export class CreateCompanyController {
   async handle(@Body(bodyValidationPipe) body: BodySchema) {
     const {
       address,
+      address_number,
+      neighborhood,
       city,
       cnpj,
       country,
@@ -50,6 +54,8 @@ export class CreateCompanyController {
 
     const result = await this.registerCompany.execute({
       address,
+      addressNumber: address_number,
+      neighborhood,
       city,
       cnpj,
       country,

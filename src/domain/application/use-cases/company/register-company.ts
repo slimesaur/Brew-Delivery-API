@@ -18,6 +18,8 @@ interface RegisterCompanyUseCaseRequest {
   phone: string;
   email: string;
   address: string;
+  addressNumber: string;
+  neighborhood: string;
   city: string;
   state: string;
   country: string;
@@ -51,6 +53,8 @@ export class RegisterCompanyUseCase {
     phone,
     email,
     address,
+    addressNumber,
+    neighborhood,
     city,
     state,
     country,
@@ -92,6 +96,8 @@ export class RegisterCompanyUseCase {
       email: emailParsed.value.value,
       phone: phoneParsed.value.value,
       address,
+      addressNumber,
+      neighborhood,
       city,
       state,
       country,
