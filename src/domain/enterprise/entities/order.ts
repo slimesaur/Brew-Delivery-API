@@ -32,6 +32,7 @@ export type OrderDeliveryStatus =
   | 'REJECTED'; // This status is used to represent an order that has been rejected.
 
 export interface OrderProps {
+  displayId?: string;
   status: OrderStatus;
   externalId?: string;
   provider:

@@ -9,14 +9,14 @@ import {
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 
-import { IFoodCreateEvent, IFoodWebhookService } from './services';
+import { IFoodProccessEvent, IFoodWebhookService } from './services';
 
 @Controller('/ifood/webhook')
 @Public()
 export class IFoodController {
   constructor(
     private validator: IFoodWebhookService,
-    private createEvent: IFoodCreateEvent,
+    private createEvent: IFoodProccessEvent,
   ) {}
 
   @Post()

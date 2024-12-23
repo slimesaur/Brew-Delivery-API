@@ -22,3 +22,4 @@ export * from './product-template';
 export * from './user';
 export * from './freight';
 export * from './metadata';
+export * from './sequence';

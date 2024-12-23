@@ -78,10 +78,25 @@ model Company {
   payments  Payment[]
   freights  Freight[]
   metadatas Metadata[]
+  sequences Sequence[]
 
   @@index([city, state, country])
   @@index([latitude, longitude])
   @@map("companies")
+}
+
+model Sequence {
+  id         String  @id @default(uuid())
+  key        String
+  name       String?
+  prefix     String?
+  suffix     String?
+  value      Int     @default(1)
+  company_id String
+  company    Company @relation(fields: [company_id], references: [id])
+
+  @@unique([key, company_id])
+  @@map("sequences")
 }
 
 model Freight {
@@ -298,6 +313,7 @@ enum OrderStatus {
 
 model Order {
   id           String      @id @default(uuid())
+  display_id   String?
   provider     String
   external_id  String?
   status       OrderStatus

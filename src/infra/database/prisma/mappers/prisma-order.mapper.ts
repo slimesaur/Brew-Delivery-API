@@ -34,6 +34,7 @@ export class PrismaOrderMapper {
   ): Order {
     return Order.create(
       {
+        displayId: raw.display_id || undefined,
         status: raw.status,
         externalId: raw.external_id || undefined,
         createdAt: raw.created_at,
@@ -122,6 +123,7 @@ export class PrismaOrderMapper {
 
     return {
       id: order.id.toString(),
+      display_id: order.get('displayId'),
       external_id: order.get('externalId'),
       provider: order.get('provider'),
       status: order.get('status'),

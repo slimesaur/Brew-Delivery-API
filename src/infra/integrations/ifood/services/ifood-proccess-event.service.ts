@@ -12,9 +12,9 @@ import { IFoodService } from '../auth/api.service';
 import { Events, IEventIFood, IIFood } from '../dtos';
 
 @Injectable()
-export class IFoodCreateEvent {
+export class IFoodProccessEvent {
   private readonly VERSION = '1.0.0';
-  private readonly logger = new Logger(IFoodCreateEvent.name);
+  private readonly logger = new Logger(IFoodProccessEvent.name);
 
   constructor(
     private service: IFoodService,
@@ -142,6 +142,7 @@ export class IFoodCreateEvent {
 
     order = Order.create({
       externalId: event.orderId,
+      displayId: 'IF' + orderDetails.displayId,
       status: 'PENDING',
       provider: 'IFOOD',
       createdAt: new Date(orderDetails.createdAt || event.createdAt),
