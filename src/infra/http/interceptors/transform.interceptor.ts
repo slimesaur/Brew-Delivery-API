@@ -20,7 +20,7 @@ export class TransformInterceptor implements NestInterceptor {
         page: data.page,
         limit: data.limit,
         total: data.total,
-        totalPages: data.totalPages,
+        total_pages: data.totalPages,
       };
     }
 

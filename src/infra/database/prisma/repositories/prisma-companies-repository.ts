@@ -77,7 +77,7 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
     const where = await applyFilters<Prisma.CompanyWhereInput>({
       appliedFiltersInput: {
         name: filter?.name,
-        cnpj: filter?.cnpj,
+        cnpj: String(filter?.cnpj).replace(/\D/g, ''),
       },
       availableFilters: {
         cnpj: async (cnpj) => {
@@ -89,11 +89,11 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
             },
           };
         },
-        name: async (filter) => {
+        name: async (name) => {
           return {
             where: {
               name: {
-                contains: filter.filter as string,
+                contains: name.filter as string,
               },
             },
           };

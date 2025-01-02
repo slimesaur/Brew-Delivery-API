@@ -22,10 +22,10 @@ export const SearchParams = createParamDecorator(
     };
 
     const filter: Partial<T> = {};
-    if (data && data.filterKeys) {
+    if (data && data.filterKeys && request.query.filter) {
       data.filterKeys.forEach((key) => {
-        if (request.query[key as string] !== undefined) {
-          filter[key] = request.query[key as string];
+        if (request.query.filter[key as string] !== undefined) {
+          filter[key] = request.query.filter[key as string];
         }
       });
     }
