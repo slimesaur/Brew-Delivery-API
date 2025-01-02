@@ -7,13 +7,13 @@ export type IAvailableFiltersOutput<T> = {
 };
 
 export type IAvailableFilters<T> = {
-  [key: string]: (
+  [key in keyof T]: (
     params: IAvailableFiltersInput,
-  ) => Promise<IAvailableFiltersOutput<T>>;
+  ) => Promise<IAvailableFiltersOutput<T>['where'][keyof T]>;
 };
 
 export type IDefaultFilters<T> = {
-  [key in keyof T]: () => Promise<IAvailableFiltersOutput<T>>;
+  [key in keyof T]: () => Promise<IAvailableFiltersOutput<T>['where'][keyof T]>;
 };
 
 export type IApplyFiltersInput<T> = {
@@ -37,20 +37,29 @@ export async function applyFilters<T extends {}>(
   const { defaultFilters, availableFilters, appliedFiltersInput } = params;
   const whereBuilder: T = {} as T;
 
+  function assign(where: Record<string, any>) {
+    Object.entries(where).map(([key, value]) => {
+      if (Array.isArray(value) && (key === 'OR' || key === 'AND')) {
+        if (!whereBuilder[key]) whereBuilder[key] = [];
+
+        whereBuilder[key].push(...value);
+      } else Object.assign(whereBuilder, where);
+    });
+  }
+
   if (defaultFilters) {
     for (const [key] of Object.entries(defaultFilters)) {
-      const { where } = await defaultFilters[key]();
-
-      Object.assign(whereBuilder, where);
+      const where = await defaultFilters[key]();
+      assign(where);
     }
   }
 
   for (const [key, value] of Object.entries(appliedFiltersInput)) {
     if (availableFilters[key] && value) {
-      const { where } = await availableFilters[key]({
+      const where = await availableFilters[key]({
         filter: value,
       });
-      Object.assign(whereBuilder, where);
+      assign(where);
     }
   }
 

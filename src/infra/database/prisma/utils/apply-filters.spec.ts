@@ -1,81 +1,112 @@
-import {
-  applyFilters,
-  IApplyFiltersInput,
-  IAvailableFiltersOutput,
-} from './apply-filters';
+import { applyFilters, IApplyFiltersInput } from './apply-filters';
 
 describe('applyFilters', () => {
-  type TestFilterType = {
-    key1?: string;
-    key2?: string;
-  };
+  it('should apply default filters correctly', async () => {
+    const defaultFilters = {
+      defaultKey: async () => ({
+        OR: [
+          {
+            key: { contains: 'defaultValue' },
+          },
+        ],
+      }),
+    };
 
-  const mockDefaultFilter = async (): Promise<
-    IAvailableFiltersOutput<TestFilterType>
-  > => ({
-    where: { key1: 'defaultValue' },
-  });
-
-  const mockAvailableFilter = async (params: {
-    filter: unknown;
-  }): Promise<IAvailableFiltersOutput<TestFilterType>> => ({
-    where: { key2: params.filter as string },
-  });
-
-  it('should apply default filters if provided', async () => {
-    const params: IApplyFiltersInput<TestFilterType> = {
-      defaultFilters: { key1: mockDefaultFilter },
+    const params: IApplyFiltersInput<any> = {
+      defaultFilters,
       availableFilters: {},
       appliedFiltersInput: {},
     };
 
     const result = await applyFilters(params);
 
-    expect(result).toEqual({ key1: 'defaultValue' });
+    expect(result).toEqual({
+      OR: [
+        {
+          key: { contains: 'defaultValue' },
+        },
+      ],
+    });
   });
 
-  it('should apply available filters based on appliedFiltersInput', async () => {
-    const params: IApplyFiltersInput<TestFilterType> = {
-      defaultFilters: {},
-      availableFilters: { key2: mockAvailableFilter },
-      appliedFiltersInput: { key2: 'appliedValue' },
+  it('should apply available filters with user input correctly', async () => {
+    const availableFilters = {
+      name: async (params: any) => ({
+        OR: [
+          {
+            name: { contains: params.filter },
+          },
+        ],
+      }),
     };
 
-    const result = await applyFilters(params);
+    const appliedFiltersInput = {
+      name: 'testName',
+    };
 
-    expect(result).toEqual({ key2: 'appliedValue' });
-  });
-
-  it('should combine default and available filters', async () => {
-    const params: IApplyFiltersInput<TestFilterType> = {
-      defaultFilters: { key1: mockDefaultFilter },
-      availableFilters: { key2: mockAvailableFilter },
-      appliedFiltersInput: { key2: 'appliedValue' },
+    const params: IApplyFiltersInput<any> = {
+      availableFilters,
+      appliedFiltersInput,
     };
 
     const result = await applyFilters(params);
 
     expect(result).toEqual({
-      key1: 'defaultValue',
-      key2: 'appliedValue',
+      OR: [
+        {
+          name: { contains: 'testName' },
+        },
+      ],
     });
   });
 
-  it('should ignore available filters if no corresponding value in appliedFiltersInput', async () => {
-    const params: IApplyFiltersInput<TestFilterType> = {
-      defaultFilters: { key1: mockDefaultFilter },
-      availableFilters: { key2: mockAvailableFilter },
-      appliedFiltersInput: {},
+  it('should apply both default and available filters correctly', async () => {
+    const defaultFilters = {
+      defaultKey: async () => ({
+        OR: [
+          {
+            key: { contains: 'defaultValue' },
+          },
+        ],
+      }),
+    };
+
+    const availableFilters = {
+      name: async (params: any) => ({
+        OR: [
+          {
+            name: { contains: params.filter },
+          },
+        ],
+      }),
+    };
+
+    const appliedFiltersInput = {
+      name: 'testName',
+    };
+
+    const params: IApplyFiltersInput<any> = {
+      defaultFilters,
+      availableFilters,
+      appliedFiltersInput,
     };
 
     const result = await applyFilters(params);
 
-    expect(result).toEqual({ key1: 'defaultValue' });
+    expect(result).toEqual({
+      OR: [
+        {
+          key: { contains: 'defaultValue' },
+        },
+        {
+          name: { contains: 'testName' },
+        },
+      ],
+    });
   });
 
-  it('should return an empty whereBuilder if no filters are provided', async () => {
-    const params: IApplyFiltersInput<TestFilterType> = {
-      defaultFilters: {},
+  it('should handle empty input gracefully', async () => {
+    const params: IApplyFiltersInput<any> = {
       availableFilters: {},
       appliedFiltersInput: {},
     };
@@ -83,5 +114,24 @@ describe('applyFilters', () => {
     const result = await applyFilters(params);
 
     expect(result).toEqual({});
+  });
+
+  it('should throw an error if a filter function fails', async () => {
+    const availableFilters = {
+      name: async () => {
+        throw new Error('Test Error');
+      },
+    };
+
+    const appliedFiltersInput = {
+      name: 'testName',
+    };
+
+    const params: IApplyFiltersInput<any> = {
+      availableFilters,
+      appliedFiltersInput,
+    };
+
+    await expect(applyFilters(params)).rejects.toThrow('Test Error');
   });
 });
