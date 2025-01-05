@@ -6,6 +6,7 @@ import { Company } from '../../enterprise/entities';
 export type PaginationCompanyParams = PaginationParamsOptions<{
   cnpj?: string;
   name?: string;
+  id?: string;
 }>;
 export type PaginatedCompanyResult = PaginatedResult<Company>;
 

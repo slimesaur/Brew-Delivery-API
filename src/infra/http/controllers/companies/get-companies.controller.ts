@@ -20,7 +20,7 @@ export class GetCompaniesController {
       page,
       search,
       filter,
-    }: SearchParamsType<{ name?: string; cnpj?: string }>,
+    }: SearchParamsType<{ name?: string; cnpj?: string; id?: string }>,
   ) {
     const companies = await this.getCompanies.execute({
       limit,

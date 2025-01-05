@@ -78,30 +78,34 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
       appliedFiltersInput: {
         name: filter?.name,
         cnpj: String(filter?.cnpj).replace(/\D/g, ''),
+        id: filter?.id,
       },
       availableFilters: {
-        cnpj: async (cnpj) => {
-          return {
-            OR: [
-              {
-                cnpj: {
-                  contains: cnpj.filter as string,
-                },
+        id: async (id) => ({
+          OR: [
+            {
+              id: id.filter as string,
+            },
+          ],
+        }),
+        cnpj: async (cnpj) => ({
+          OR: [
+            {
+              cnpj: {
+                contains: cnpj.filter as string,
               },
-            ],
-          };
-        },
-        name: async (name) => {
-          return {
-            OR: [
-              {
-                name: {
-                  contains: name.filter as string,
-                },
+            },
+          ],
+        }),
+        name: async (name) => ({
+          OR: [
+            {
+              name: {
+                contains: name.filter as string,
               },
-            ],
-          };
-        },
+            },
+          ],
+        }),
       },
     });
 
