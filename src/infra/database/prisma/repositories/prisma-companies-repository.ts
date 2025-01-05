@@ -82,7 +82,7 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
       },
       availableFilters: {
         id: async (id) => ({
-          OR: [
+          AND: [
             {
               id: id.filter as string,
             },

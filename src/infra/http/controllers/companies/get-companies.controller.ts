@@ -13,7 +13,7 @@ export class GetCompaniesController {
   async handle(
     @CurrentUser() user: UserPayload,
     @SearchParams({
-      filterKeys: ['name', 'cnpj'],
+      filterKeys: ['name', 'cnpj', 'id'],
     })
     {
       limit,
