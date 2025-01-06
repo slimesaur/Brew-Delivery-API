@@ -35,7 +35,7 @@ export class PrismaUserMapper {
       password: user.get('password'),
       document: user.get('document')?.replace(/\D/g, ''),
       phone: user.get('phone'),
-      company_id: user.get('companyId')?.toString(),
+      company_id: user.get('companyId')?.toString() || null,
       is_admin: user.get('isAdmin'),
       is_employee: user.get('isEmployee'),
       created_at: user.get('createdAt'),

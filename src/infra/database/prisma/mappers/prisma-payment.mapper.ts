@@ -35,7 +35,7 @@ export class PrismaPaymentMapper {
       company_id: payment.get('companyId').toString(),
       payment_id: payment.get('paymentId'),
       order_id: payment.get('orderId')?.toString(),
-      card_id: payment.get('cardId')?.toString(),
+      card_id: payment.get('cardId')?.toString() || null,
       meta: payment.get('metadata'),
       amount: payment.get('amount').integer,
       created_at: payment.get('createdAt'),

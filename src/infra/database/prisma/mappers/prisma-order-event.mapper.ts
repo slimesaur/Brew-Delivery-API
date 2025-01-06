@@ -22,7 +22,7 @@ export class PrismaOrderEventMapper {
     return {
       id: event.id.toString(),
       code: event.get('code'),
-      order_id: event.get('orderId')?.toString(),
+      order_id: event.get('orderId')?.toString() || null,
       name: event.get('name'),
       description: event.get('description'),
       external_id: event.get('externalId'),

@@ -28,7 +28,7 @@ export class PrismaMetadataMapper {
       code: metadata.get('code'),
       meta: metadata.get('meta'),
       provider: metadata.get('provider'),
-      company_id: metadata.get('companyId')?.toString(),
+      company_id: metadata.get('companyId')?.toString() || null,
       created_at: metadata.get('createdAt'),
       expires_at: metadata.get('expiresAt'),
     };

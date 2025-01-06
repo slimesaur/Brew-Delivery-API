@@ -37,9 +37,9 @@ export class PrismaBannerMapper {
       name: banner.get('name'),
       created_at: banner.get('createdAt'),
       sequence: banner.get('sequence'),
-      attachment_id: banner.get('attachmentId')?.toString(),
-      category_id: banner.get('categoryId')?.toString(),
-      subcategory_id: banner.get('subCategoryId')?.toString(),
+      attachment_id: banner.get('attachmentId')?.toString() || null,
+      category_id: banner.get('categoryId')?.toString() || null,
+      subcategory_id: banner.get('subCategoryId')?.toString() || null,
       deleted_at: banner.get('deletedAt'),
     };
   }
