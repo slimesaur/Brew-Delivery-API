@@ -4,7 +4,7 @@ import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { Controller, HttpCode, Delete, Param } from '@nestjs/common';
 
 @Controller('/freights/:id')
-@Roles(['admin', 'employee'])
+@Roles(['admin'])
 export class ToggleStatusFreightController {
   constructor(private useCase: DeleteFreightUseCase) {}
 

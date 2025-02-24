@@ -17,7 +17,7 @@ const bodyValidationPipe = new ZodValidationPipe(bodySchema);
 type BodySchema = z.infer<typeof bodySchema>;
 
 @Controller('/freights/:id')
-@Roles(['admin', 'employee'])
+@Roles(['admin'])
 export class EditFreightController {
   constructor(private useCase: EditFreightUseCase) {}
 
@@ -43,6 +43,6 @@ export class EditFreightController {
       throw response.value;
     }
 
-    return response.value;
+    return response.value.freight;
   }
 }

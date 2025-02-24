@@ -14,3 +14,4 @@ export * from './product-template.presenter';
 export * from './user.presenter';
 export * from './order-coupon.presenter';
 export * from './order-event.presenter';
+export * from './freight.presenter';

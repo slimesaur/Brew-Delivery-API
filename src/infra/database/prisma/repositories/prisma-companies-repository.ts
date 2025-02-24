@@ -115,7 +115,7 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
       take: limit,
     });
 
-    const total = await this.prisma.company.count();
+    const total = await this.prisma.company.count({ where: where });
 
     return new PaginatedResult({
       total,

@@ -9,7 +9,7 @@ const bodySchema = z.object({
   base_value: z.number(),
   per_km_value: z.number(),
   max_distance: z.number(),
-  other_values: z.record(z.number()),
+  other_values: z.record(z.number()).optional(),
   company_id: z.string().optional(),
 });
 
@@ -18,7 +18,7 @@ const bodyValidationPipe = new ZodValidationPipe(bodySchema);
 type BodySchema = z.infer<typeof bodySchema>;
 
 @Controller('/freights')
-@Roles(['admin', 'employee'])
+@Roles(['admin'])
 export class CreateFreightController {
   constructor(private registerFreight: RegisterFreightUseCase) {}
 
@@ -34,9 +34,11 @@ export class CreateFreightController {
     const result = await this.registerFreight.execute({
       baseValue: base_value,
       maxDistance: max_distance,
-      otherValues: other_values,
+      otherValues: other_values || {},
       perKmValue: per_km_value,
-      companyId: user.roles.includes('employee') ? user.company_id : company_id,
+      companyId: user.roles.includes('admin')
+        ? company_id || user.company_id
+        : user.company_id,
       createdBy: user.sub,
     });
 
@@ -45,5 +47,7 @@ export class CreateFreightController {
 
       throw error;
     }
+
+    return result.value.freight;
   }
 }

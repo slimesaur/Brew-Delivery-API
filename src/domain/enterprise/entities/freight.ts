@@ -5,6 +5,7 @@ import { Optional } from '@/core/types/optional';
 
 export interface FreightProps {
   companyId?: UniqueEntityID | null;
+  companyName?: string;
   baseValue: Amount;
   perKmValue: Amount;
   maxDistance: number;

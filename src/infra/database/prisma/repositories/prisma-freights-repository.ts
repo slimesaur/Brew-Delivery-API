@@ -5,9 +5,11 @@ import {
 } from '@/domain/application/repositories/freights-repository';
 import { Freight } from '@/domain/enterprise/entities/freight';
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 
 import { PrismaFreightMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
+import { applyFilters } from '../utils/apply-filters';
 
 @Injectable()
 export class PrismaFreightsRepository implements FreightsRepository {
@@ -18,6 +20,7 @@ export class PrismaFreightsRepository implements FreightsRepository {
       where: {
         id,
       },
+      include: { company: true },
     });
 
     if (!freight) {
@@ -32,6 +35,7 @@ export class PrismaFreightsRepository implements FreightsRepository {
       where: {
         company_id: companyId || null,
       },
+      include: { company: true },
     });
 
     if (!freight) {
@@ -41,10 +45,62 @@ export class PrismaFreightsRepository implements FreightsRepository {
     return PrismaFreightMapper.toDomain(freight);
   }
 
-  async findMany({ limit, page }: PaginationFreightParams) {
-    const freights = await this.prisma.freight.findMany();
+  async findMany({ limit, page, filter }: PaginationFreightParams) {
+    const where = await applyFilters<Prisma.FreightWhereInput>({
+      appliedFiltersInput: {
+        id: filter?.id,
+        company: {
+          name: filter?.name,
+          cnpj: String(filter?.cnpj).replace(/\D/g, ''),
+        },
+      },
+      availableFilters: {
+        id: async (id) => ({
+          AND: [
+            {
+              id: id.filter as string,
+            },
+          ],
+        }),
+        company: async (company) => {
+          const { cnpj, name } = company.filter as Record<string, string>;
 
-    const total = await this.prisma.freight.count();
+          if (!cnpj && !name) return {};
+
+          return {
+            OR: [
+              {
+                company: {
+                  name: name
+                    ? {
+                        contains: name,
+                      }
+                    : undefined,
+                },
+              },
+              {
+                company: {
+                  cnpj: cnpj
+                    ? {
+                        contains: cnpj,
+                      }
+                    : undefined,
+                },
+              },
+            ],
+          };
+        },
+      },
+    });
+
+    const freights = await this.prisma.freight.findMany({
+      where: where,
+      skip: (page - 1) * limit,
+      take: limit,
+      include: { company: true },
+    });
+
+    const total = await this.prisma.freight.count({ where: where });
 
     return new PaginatedResult({
       total,

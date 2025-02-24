@@ -2,10 +2,10 @@ import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Freight } from '@/domain/enterprise/entities';
 import { resolveValue } from '@/utils/resolve-value';
-import { Freight as PrismaFreight, Prisma } from '@prisma/client';
+import { Freight as PrismaFreight, Prisma, Company } from '@prisma/client';
 
 export class PrismaFreightMapper {
-  static toDomain(raw: PrismaFreight): Freight {
+  static toDomain(raw: PrismaFreight & { company: Company | null }): Freight {
     return Freight.create(
       {
         companyId: resolveValue(
@@ -13,6 +13,7 @@ export class PrismaFreightMapper {
           null,
           (value) => new UniqueEntityID(value),
         ),
+        companyName: raw.company?.name || undefined,
         maxDistance: raw.max_distance,
         baseValue: new Amount({ amount: raw.base_value, isInteger: true }),
         perKmValue: new Amount({ amount: raw.per_km, isInteger: true }),

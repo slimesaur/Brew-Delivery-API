@@ -5,6 +5,7 @@ class Presenter {
     return {
       id: freight.id.toString(),
       company_id: freight.get('companyId')?.toString(),
+      company_name: freight.get('companyName'),
       base_value: freight.get('baseValue').float,
       per_km_value: freight.get('perKmValue').float,
       max_distance: freight.get('maxDistance'),

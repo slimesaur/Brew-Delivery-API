@@ -3,7 +3,11 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
 import { Freight } from '../../enterprise/entities';
 
-export type PaginationFreightParams = PaginationParamsOptions<{}>;
+export type PaginationFreightParams = PaginationParamsOptions<{
+  id?: string;
+  name?: string;
+  cnpj?: string;
+}>;
 export type PaginatedFreightResult = PaginatedResult<Freight>;
 
 export abstract class FreightsRepository {
