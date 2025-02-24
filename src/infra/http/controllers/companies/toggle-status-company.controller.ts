@@ -9,7 +9,7 @@ export class ToggleStatusCompanyController {
   constructor(private useCase: ToggleStatusCompanyUseCase) {}
 
   @Post()
-  @HttpCode(204)
+  @HttpCode(200)
   async handle(@CurrentUser() user: UserPayload, @Param('id') id: string) {
     const result = await this.useCase.execute({
       companyId: id,
@@ -20,6 +20,6 @@ export class ToggleStatusCompanyController {
       throw result.value;
     }
 
-    return result.value;
+    return result.value.company;
   }
 }

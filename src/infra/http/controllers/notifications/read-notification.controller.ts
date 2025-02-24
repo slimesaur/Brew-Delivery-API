@@ -13,7 +13,7 @@ export class ReadNotificationController {
   constructor(private readNotification: ReadNotificationUseCase) {}
 
   @Patch()
-  @HttpCode(204)
+  @HttpCode(200)
   async handle(
     @CurrentUser() user: UserPayload,
     @Param('notificationId') notificationId: string,

@@ -53,7 +53,7 @@ describe('Edit Company (E2E)', () => {
         name,
       });
 
-    expect(response.statusCode).toBe(204);
+    expect(response.statusCode).toBe(200);
 
     const companyOnDatabase = await prisma.company.findUnique({
       where: {

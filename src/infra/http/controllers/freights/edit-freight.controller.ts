@@ -22,7 +22,7 @@ export class EditFreightController {
   constructor(private useCase: EditFreightUseCase) {}
 
   @Patch()
-  @HttpCode(204)
+  @HttpCode(200)
   async handle(
     @Body(bodyValidationPipe) body: BodySchema,
     @CurrentUser() user: UserPayload,

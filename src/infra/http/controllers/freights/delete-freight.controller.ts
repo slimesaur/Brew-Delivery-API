@@ -9,7 +9,7 @@ export class ToggleStatusFreightController {
   constructor(private useCase: DeleteFreightUseCase) {}
 
   @Delete()
-  @HttpCode(204)
+  @HttpCode(200)
   async handle(@CurrentUser() user: UserPayload, @Param('id') id: string) {
     const result = await this.useCase.execute({
       freightId: id,
@@ -20,6 +20,6 @@ export class ToggleStatusFreightController {
       throw result.value;
     }
 
-    return result.value;
+    return result.value.freight;
   }
 }

@@ -48,7 +48,7 @@ describe('Delete Freight (E2E)', () => {
       .delete(`/freights/${freight.id.toString()}`)
       .set('Authorization', `Bearer ${accessToken}`);
 
-    expect(response.statusCode).toBe(204);
+    expect(response.statusCode).toBe(200);
 
     const freightOnDatabase = await prisma.freight.findFirst({
       where: {

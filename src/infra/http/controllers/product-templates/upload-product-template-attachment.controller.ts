@@ -50,6 +50,6 @@ export class UploadProductTemplateAttachmentController {
       throw error;
     }
 
-    return result.value;
+    return result.value.productTemplate;
   }
 }

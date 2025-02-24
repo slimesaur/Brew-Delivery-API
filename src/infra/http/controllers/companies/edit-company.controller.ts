@@ -10,6 +10,8 @@ const bodySchema = z.object({
   phone: z.string().optional(),
   email: z.string().optional(),
   address: z.string().optional(),
+  address_number: z.string(),
+  neighborhood: z.string(),
   city: z.string().optional(),
   state: z.string().optional(),
   country: z.string().optional(),
@@ -30,13 +32,15 @@ export class EditCompanyController {
   constructor(private useCase: EditCompanyUseCase) {}
 
   @Patch()
-  @HttpCode(204)
+  @HttpCode(200)
   async handle(
     @Body(bodyValidationPipe) body: BodySchema,
     @Param('id') id: string,
   ) {
     const {
       address,
+      address_number,
+      neighborhood,
       city,
       cnpj,
       country,
@@ -54,6 +58,8 @@ export class EditCompanyController {
     const response = await this.useCase.execute({
       companyId: id,
       address,
+      addressNumber: address_number,
+      neighborhood,
       city,
       cnpj,
       country,
@@ -72,6 +78,6 @@ export class EditCompanyController {
       throw response.value;
     }
 
-    return response.value;
+    return response.value.company;
   }
 }

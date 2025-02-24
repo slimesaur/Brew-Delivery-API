@@ -8,7 +8,7 @@ export class DeleteBanController {
   constructor(private useCase: DeleteBanUseCase) {}
 
   @Delete()
-  @HttpCode(204)
+  @HttpCode(200)
   async handle(
     @Param('id') id: string,
     @Query('idQuery') idQuery: string,

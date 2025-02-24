@@ -23,7 +23,7 @@ export class EditCategoryController {
   constructor(private useCase: EditCategoryUseCase) {}
 
   @Patch()
-  @HttpCode(204)
+  @HttpCode(200)
   async handle(
     @Body(bodyValidationPipe) body: BodySchema,
     @Param('id') id: string,

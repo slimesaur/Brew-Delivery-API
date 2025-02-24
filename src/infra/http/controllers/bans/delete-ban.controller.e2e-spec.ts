@@ -50,7 +50,7 @@ describe('Delete Ban (E2E)', () => {
       .delete(`/bans/${ban.id.toString()}`)
       .set('Authorization', `Bearer ${accessToken}`);
 
-    expect(response.statusCode).toBe(204);
+    expect(response.statusCode).toBe(200);
 
     const banOnDatabase = await prisma.ban.findUnique({
       where: {

@@ -48,6 +48,6 @@ export class UploadBannerAttachmentController {
       throw error;
     }
 
-    return result.value;
+    return result.value.banner;
   }
 }

@@ -48,7 +48,7 @@ describe('Toggle Company (E2E)', () => {
       .post(`/companies/${company.id.toString()}/toggle`)
       .set('Authorization', `Bearer ${accessToken}`);
 
-    expect(response.statusCode).toBe(204);
+    expect(response.statusCode).toBe(200);
 
     const companyOnDatabase = await prisma.company.findUnique({
       where: {

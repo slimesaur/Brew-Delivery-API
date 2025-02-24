@@ -8,7 +8,7 @@ export class DeleteCompanyController {
   constructor(private useCase: ToggleCompanyUseCase) {}
 
   @Post()
-  @HttpCode(204)
+  @HttpCode(200)
   async handle(@Param('id') id: string) {
     const result = await this.useCase.execute({
       companyId: id,
@@ -18,6 +18,6 @@ export class DeleteCompanyController {
       throw result.value;
     }
 
-    return result.value;
+    return result.value.company;
   }
 }

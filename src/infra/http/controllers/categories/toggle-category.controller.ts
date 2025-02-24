@@ -8,7 +8,7 @@ export class ToggleCategoryController {
   constructor(private useCase: ToggleCategoryUseCase) {}
 
   @Post()
-  @HttpCode(204)
+  @HttpCode(200)
   async handle(@Param('id') id: string) {
     const result = await this.useCase.execute({
       categoryId: id,
@@ -18,6 +18,6 @@ export class ToggleCategoryController {
       throw result.value;
     }
 
-    return result.value;
+    return result.value.category;
   }
 }

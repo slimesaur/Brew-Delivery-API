@@ -8,7 +8,7 @@ export class ToggleBannerController {
   constructor(private useCase: ToggleBannerUseCase) {}
 
   @Post()
-  @HttpCode(204)
+  @HttpCode(200)
   async handle(@Param('id') id: string) {
     const result = await this.useCase.execute({
       bannerId: id,
@@ -18,6 +18,6 @@ export class ToggleBannerController {
       throw result.value;
     }
 
-    return result.value;
+    return result.value.banner;
   }
 }

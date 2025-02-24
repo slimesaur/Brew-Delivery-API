@@ -11,6 +11,7 @@ class Presenter {
       cnpj: company.get('cnpj'),
       address: company.get('address'),
       address_number: company.get('addressNumber'),
+      neighborhood: company.get('neighborhood'),
       city: company.get('city'),
       country: company.get('country'),
       latitude: company.get('latitude'),

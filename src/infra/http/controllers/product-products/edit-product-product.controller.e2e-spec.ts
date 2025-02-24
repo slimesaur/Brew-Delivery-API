@@ -80,7 +80,7 @@ describe('Edit ProductProduct (E2E)', () => {
         price: price.float,
       });
 
-    expect(response.statusCode).toBe(204);
+    expect(response.statusCode).toBe(200);
 
     const productProductOnDatabase = await prisma.productProduct.findUnique({
       where: {

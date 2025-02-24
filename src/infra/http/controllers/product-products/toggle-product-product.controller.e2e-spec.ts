@@ -76,7 +76,7 @@ describe('Toggle ProductProduct (E2E)', () => {
       .post(`/product-products/${productProduct.id.toString()}/toggle`)
       .set('Authorization', `Bearer ${accessToken}`);
 
-    expect(response.statusCode).toBe(204);
+    expect(response.statusCode).toBe(200);
 
     const productProductOnDatabase = await prisma.productProduct.findUnique({
       where: {

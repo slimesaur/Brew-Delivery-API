@@ -75,5 +75,7 @@ export class CreateCompanyController {
 
       throw error;
     }
+
+    return result.value.company;
   }
 }

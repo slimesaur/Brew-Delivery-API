@@ -53,6 +53,6 @@ export class UploadCategoryAttachmentController {
       throw error;
     }
 
-    return result.value;
+    return result.value.category;
   }
 }

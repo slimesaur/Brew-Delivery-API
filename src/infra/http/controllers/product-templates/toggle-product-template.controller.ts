@@ -8,7 +8,7 @@ export class ToggleProductTemplateController {
   constructor(private useCase: ToggleProductTemplateUseCase) {}
 
   @Post()
-  @HttpCode(204)
+  @HttpCode(200)
   async handle(@Param('id') id: string) {
     const result = await this.useCase.execute({
       productTemplateId: id,
@@ -18,6 +18,6 @@ export class ToggleProductTemplateController {
       throw result.value;
     }
 
-    return result.value;
+    return result.value.productTemplate;
   }
 }

@@ -22,7 +22,7 @@ export class EditBannerController {
   constructor(private useCase: EditBannerUseCase) {}
 
   @Patch()
-  @HttpCode(204)
+  @HttpCode(200)
   async handle(
     @Body(bodyValidationPipe) body: BodySchema,
     @Param('id') id: string,

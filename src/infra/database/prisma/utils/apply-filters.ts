@@ -55,7 +55,11 @@ export async function applyFilters<T extends {}>(
   }
 
   for (const [key, value] of Object.entries(appliedFiltersInput)) {
-    if (availableFilters[key] && typeof value !== 'undefined') {
+    if (
+      availableFilters[key] &&
+      typeof value !== 'undefined' &&
+      (typeof value !== 'string' || value.trim())
+    ) {
       const where = await availableFilters[key]({
         filter: value,
       });

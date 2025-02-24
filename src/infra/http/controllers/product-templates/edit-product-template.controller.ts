@@ -26,7 +26,7 @@ export class EditProductTemplateController {
   constructor(private useCase: EditProductTemplateUseCase) {}
 
   @Patch()
-  @HttpCode(204)
+  @HttpCode(200)
   async handle(
     @Body(bodyValidationPipe) body: BodySchema,
     @Param('id') id: string,

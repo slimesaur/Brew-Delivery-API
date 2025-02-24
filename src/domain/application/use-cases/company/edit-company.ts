@@ -19,6 +19,8 @@ interface EditCompanyUseCaseRequest {
   phone?: string;
   email?: string;
   address?: string;
+  addressNumber?: string;
+  neighborhood?: string;
   city?: string;
   state?: string;
   country?: string;
@@ -56,6 +58,8 @@ export class EditCompanyUseCase {
     phone,
     email,
     address,
+    addressNumber,
+    neighborhood,
     city,
     state,
     country,
@@ -111,6 +115,8 @@ export class EditCompanyUseCase {
       email: emailParsed.value.value,
       phone: phoneParsed.value.value,
       address: address,
+      addressNumber,
+      neighborhood,
       city: city,
       state: state,
       country: country,
