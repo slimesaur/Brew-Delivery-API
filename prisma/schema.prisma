@@ -20,6 +20,9 @@ model User {
   is_employee Boolean? @default(false)
   company_id  String?  @map("company_id")
 
+  last_purchase_date DateTime?
+  total_purchases    Int       @default(0)
+
   // jsonb used to store additional user data.
   // For example, the user ids of external systems.
   meta Json?
