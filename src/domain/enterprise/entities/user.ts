@@ -11,6 +11,8 @@ export interface UserProps {
   createdAt: Date;
   updatedAt?: Date | null;
   deletedAt?: Date | null;
+  lastPurchaseDate?: Date | null;
+  totalPurchases?: number;
   companyId?: UniqueEntityID | null;
   isAdmin?: boolean | null;
   isEmployee?: boolean | null;
@@ -61,6 +63,12 @@ export class User extends Entity<UserProps> {
 
   get isEmployee() {
     return Boolean(this.props.isEmployee || this.companyId);
+  }
+
+  public toggle() {
+    this.props.isBlocked = !this.props.isBlocked;
+
+    this.touch();
   }
 
   static create(

@@ -22,6 +22,8 @@ export class PrismaUserMapper {
         createdAt: raw.created_at,
         updatedAt: raw.updated_at,
         isBlocked: raw.is_blocked,
+        lastPurchaseDate: raw.last_purchase_date,
+        totalPurchases: raw.total_purchases,
       },
       new UniqueEntityID(raw.id),
     );
@@ -41,6 +43,8 @@ export class PrismaUserMapper {
       created_at: user.get('createdAt'),
       updated_at: user.get('updatedAt') || undefined,
       is_blocked: user.get('isBlocked'),
+      last_purchase_date: user.get('lastPurchaseDate'),
+      total_purchases: user.get('totalPurchases'),
     };
   }
 }

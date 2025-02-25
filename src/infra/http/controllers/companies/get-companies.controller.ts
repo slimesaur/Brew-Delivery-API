@@ -13,14 +13,19 @@ export class GetCompaniesController {
   async handle(
     @CurrentUser() user: UserPayload,
     @SearchParams({
-      filterKeys: ['name', 'cnpj', 'id'],
+      filterKeys: ['name', 'cnpj', 'active', 'id'],
     })
     {
       limit,
       page,
       search,
       filter,
-    }: SearchParamsType<{ name?: string; cnpj?: string; id?: string }>,
+    }: SearchParamsType<{
+      name?: string;
+      cnpj?: string;
+      id?: string;
+      active?: string;
+    }>,
   ) {
     const companies = await this.getCompanies.execute({
       limit,

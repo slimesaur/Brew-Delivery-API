@@ -79,12 +79,25 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
         name: filter?.name,
         cnpj: String(filter?.cnpj).replace(/\D/g, ''),
         id: filter?.id,
+        deleted_at: filter?.active ? null : new Date(),
       },
       availableFilters: {
         id: async (id) => ({
           AND: [
             {
               id: id.filter as string,
+            },
+          ],
+        }),
+        deleted_at: async (active) => ({
+          AND: [
+            {
+              deleted_at:
+                active === null
+                  ? {
+                      not: null,
+                    }
+                  : null,
             },
           ],
         }),

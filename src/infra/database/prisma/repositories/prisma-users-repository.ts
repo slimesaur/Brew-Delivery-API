@@ -1,9 +1,16 @@
-import { UsersRepository } from '@/domain/application/repositories/users-repository';
+import { PaginatedResult } from '@/core/repositories/paginated-result';
+import {
+  PaginatedUserResult,
+  PaginationUserParams,
+  UsersRepository,
+} from '@/domain/application/repositories/users-repository';
 import { User } from '@/domain/enterprise/entities/user';
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 
 import { PrismaUserMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
+import { applyFilters } from '../utils/apply-filters';
 
 @Injectable()
 export class PrismaUsersRepository implements UsersRepository {
@@ -35,6 +42,90 @@ export class PrismaUsersRepository implements UsersRepository {
     }
 
     return PrismaUserMapper.toDomain(user);
+  }
+
+  async findMany(params: PaginationUserParams): Promise<PaginatedUserResult> {
+    const { page, limit, filter } = params;
+
+    const where = await applyFilters<Prisma.UserWhereInput>({
+      appliedFiltersInput: {
+        name: filter?.name,
+        email: filter?.email,
+        phone: filter?.phone,
+        is_admin: filter?.role ? !!filter.role.match('admin') : undefined,
+        is_employee: filter?.role
+          ? !!filter?.role?.match('employee')
+          : undefined,
+        document: String(filter?.document).replace(/\D/g, ''),
+      },
+      availableFilters: {
+        document: async (document) => ({
+          OR: [
+            {
+              document: {
+                contains: document.filter as string,
+              },
+            },
+          ],
+        }),
+        name: async (name) => ({
+          OR: [
+            {
+              name: {
+                contains: name.filter as string,
+              },
+            },
+          ],
+        }),
+        email: async (email) => ({
+          OR: [
+            {
+              email: {
+                contains: email.filter as string,
+              },
+            },
+          ],
+        }),
+        phone: async (phone) => ({
+          OR: [
+            {
+              phone: {
+                contains: phone.filter as string,
+              },
+            },
+          ],
+        }),
+        is_admin: async (is_admin) => ({
+          OR: [
+            {
+              is_admin: !!is_admin.filter,
+            },
+          ],
+        }),
+        is_employee: async (is_employee) => ({
+          OR: [
+            {
+              is_employee: !!is_employee.filter,
+            },
+          ],
+        }),
+      },
+    });
+
+    const companies = await this.prisma.user.findMany({
+      where: where,
+      skip: (page - 1) * limit,
+      take: limit,
+    });
+
+    const total = await this.prisma.user.count({ where: where });
+
+    return new PaginatedResult({
+      total,
+      data: companies.map(PrismaUserMapper.toDomain),
+      limit: limit,
+      page: page,
+    });
   }
 
   async create(user: User): Promise<void> {
