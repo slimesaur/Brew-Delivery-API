@@ -1,0 +1,45 @@
+import { GetProductTemplatesUseCase } from '@/domain/application/use-cases';
+import { Roles } from '@/infra/auth/roles';
+import { CurrentUser, UserPayload } from '@/infra/http/decorators';
+import { SearchParams, SearchParamsType } from '@/infra/http/decorators';
+import { Controller, Get } from '@nestjs/common';
+
+@Controller('/product-templates')
+@Roles(['admin'])
+export class GetProductTemplatesController {
+  constructor(private getProductTemplates: GetProductTemplatesUseCase) {}
+
+  @Get()
+  async handle(
+    @CurrentUser() user: UserPayload,
+    @SearchParams({
+      filterKeys: ['name', 'sku', 'category_id', 'active', 'id'],
+    })
+    {
+      limit,
+      page,
+      search,
+      filter,
+    }: SearchParamsType<{
+      name?: string;
+      sku?: string;
+      id?: string;
+      active?: string;
+      category_id?: string;
+    }>,
+  ) {
+    const producttemplates = await this.getProductTemplates.execute({
+      limit,
+      page,
+      company: user.company_id,
+      filter,
+      search,
+    });
+
+    if (producttemplates.isLeft()) {
+      throw producttemplates.value;
+    }
+
+    return producttemplates.value;
+  }
+}

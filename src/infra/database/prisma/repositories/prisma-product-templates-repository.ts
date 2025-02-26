@@ -5,9 +5,11 @@ import {
 } from '@/domain/application/repositories/product-templates-repository';
 import { ProductTemplate } from '@/domain/enterprise/entities/product-template';
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 
 import { PrismaProductTemplateMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
+import { applyFilters } from '../utils/apply-filters';
 
 @Injectable()
 export class PrismaProductTemplatesRepository
@@ -34,18 +36,73 @@ export class PrismaProductTemplatesRepository
       Array.isArray(filter?.sku) ? filter.sku : [filter?.sku]
     ).filter(Boolean) as string[];
 
-    const productTemplates = await this.prisma.productTemplate.findMany({
-      take: limit,
-      skip: (page - 1) * limit,
-      where: {
-        sku: sku?.length ? { in: sku } : undefined,
+    const where = await applyFilters<Prisma.ProductTemplateWhereInput>({
+      appliedFiltersInput: {
+        name: filter?.name,
+        id: filter?.id,
+        deleted_at: filter?.active ? null : new Date(),
+        category_id: filter?.category_id,
+        sku: sku?.length ? 'fiil' : undefined,
+      },
+      availableFilters: {
+        id: async (id) => ({
+          AND: [
+            {
+              id: id.filter as string,
+            },
+          ],
+        }),
+        deleted_at: async (active) => ({
+          AND: [
+            {
+              deleted_at:
+                active === null
+                  ? {
+                      not: null,
+                    }
+                  : null,
+            },
+          ],
+        }),
+        name: async (name) => ({
+          OR: [
+            {
+              name: {
+                contains: name.filter as string,
+              },
+            },
+          ],
+        }),
+        sku: async () => ({
+          OR: [
+            {
+              sku: {
+                in: sku,
+              },
+            },
+          ],
+        }),
+        category_id: async (category_id) => ({
+          OR: [
+            {
+              category_id: category_id.filter as string,
+            },
+            {
+              subcategory_id: category_id.filter as string,
+            },
+          ],
+        }),
       },
     });
 
+    const productTemplates = await this.prisma.productTemplate.findMany({
+      take: limit,
+      skip: (page - 1) * limit,
+      where,
+    });
+
     const total = await this.prisma.productTemplate.count({
-      where: {
-        sku: sku?.length ? { in: sku } : undefined,
-      },
+      where,
     });
 
     return new PaginatedResult({

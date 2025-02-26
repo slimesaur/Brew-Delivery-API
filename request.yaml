@@ -1,0 +1,71 @@
+Brew:
+ OK - Autenticação(envio sms, email e login via password)
+ OK - sistema de upload de arquivos(imagens)
+ OK - Envio de email
+ OK - Envio de SMS
+ OK - Envio de atualizações em tempo real
+ OK - Cadastro de usuaŕios
+ OK - Cadastro de empresas
+ OK - Cadastro de Banimento
+ OK - Cadastro de banners
+ OK - Cadastro de categorias
+ OK - Cadastro de produtos templates(cadastro geral)
+ OK - Cadastro de produtos para venda(a ativação do produto e definição de preço)
+ OK - Cadastro de taxas de entrega(geral e por empresa)
+ OK - Envio de vendas para o Foody
+ OK - Cotação de frete
+ OK - Importação via CSV
+ - Criação do pedido base
+
+ register-order.ts
+  - with approved status or no
+approve-order.ts
+reject-order.ts
+cancel-order.ts
+calculate-order
+calculate-order.ts
+  
+
+O que falta:
+ - Cadastro de cupons
+ - Lidar com situações de disputa no ifood(cancelamento de pedido, etc)
+ - Enviar os pedidos ao bling
+
+
+NOTA FISCAL
+- Nota de serviço referente ao frete, quando for para terceiros
+- Nota de produto quando for loja própria
+
+- Baseado no endereço de entrega,
+- Ignorar lojas desativas
+- APi Key para cada loja da Foody Delivery
+
+
+ uses-cases
+  coupon
+  user-address
+
+
+- useCase create order
+- useCase keep alive
+- useCase Event Update
+
+
+- useCase webHook
+- useCase sendAction
+  - confirm - empty
+  - startPreparation - empty
+  - readyToPickup  - empty
+  - dispatch - empty
+  - requestCancellation - empty
+  - cancellationReasons - list
+
+
+pending:
+  - placed
+approved:
+  - confirmed
+  - startPreparation
+delivering:
+  - readyToPickup
+  - dispatch

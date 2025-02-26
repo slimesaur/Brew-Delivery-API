@@ -4,7 +4,11 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 import { ProductTemplate } from '../../enterprise/entities';
 
 export type PaginationProductTemplateParams = PaginationParamsOptions<{
-  sku: string | string[];
+  sku?: string | string[];
+  name?: string;
+  id?: string;
+  active?: string;
+  category_id?: string;
 }>;
 export type PaginatedProductTemplateResult = PaginatedResult<ProductTemplate>;
 
