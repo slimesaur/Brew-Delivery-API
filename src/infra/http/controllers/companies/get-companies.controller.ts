@@ -1,3 +1,4 @@
+import { CompanyFilters, CompanySort } from '@/domain/application/repositories';
 import { GetCompaniesUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
 import { CurrentUser, UserPayload } from '@/infra/http/decorators';
@@ -13,19 +14,16 @@ export class GetCompaniesController {
   async handle(
     @CurrentUser() user: UserPayload,
     @SearchParams({
-      filterKeys: ['name', 'cnpj', 'active', 'id'],
+      filterKeys: Object.values(CompanyFilters),
+      sortKeys: Object.values(CompanySort),
     })
     {
       limit,
       page,
       search,
       filter,
-    }: SearchParamsType<{
-      name?: string;
-      cnpj?: string;
-      id?: string;
-      active?: string;
-    }>,
+      sort,
+    }: SearchParamsType<CompanyFilters, CompanySort>,
   ) {
     const companies = await this.getCompanies.execute({
       limit,
@@ -33,6 +31,7 @@ export class GetCompaniesController {
       company: user.company_id,
       filter,
       search,
+      sort,
     });
 
     if (companies.isLeft()) {

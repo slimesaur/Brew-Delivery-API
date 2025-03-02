@@ -3,7 +3,7 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
 import { Banner } from '../../enterprise/entities';
 
-export type PaginationBannerParams = PaginationParamsOptions<{}>;
+export type PaginationBannerParams = PaginationParamsOptions<'', ''>;
 export type PaginatedBannerResult = PaginatedResult<Banner>;
 
 export abstract class BannersRepository {

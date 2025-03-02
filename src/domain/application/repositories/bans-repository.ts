@@ -3,7 +3,7 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
 import { Ban } from '../../enterprise/entities';
 
-export type PaginationBanParams = PaginationParamsOptions<{}>;
+export type PaginationBanParams = PaginationParamsOptions<'', ''>;
 export type PaginatedBanResult = PaginatedResult<Ban>;
 
 export abstract class BansRepository {

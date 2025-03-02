@@ -3,7 +3,7 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
 import { Category, CategoryDetails } from '../../enterprise/entities';
 
-export type PaginationCategoryParams = PaginationParamsOptions<{}>;
+export type PaginationCategoryParams = PaginationParamsOptions<'', ''>;
 export type PaginatedCategoryResult = PaginatedResult<CategoryDetails>;
 
 export abstract class CategoriesRepository {

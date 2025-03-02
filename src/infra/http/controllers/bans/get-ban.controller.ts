@@ -13,14 +13,13 @@ export class GetBanController {
     @CurrentUser() user: UserPayload,
     @Query('limit') limit: number,
     @Query('page') page: number,
-    @Query('filter') filter: string,
     @Query('search') search: string,
   ) {
     const bans = await this.getBans.execute({
       limit,
       page,
       company: user.company_id,
-      filter,
+      filter: {},
       search,
     });
 

@@ -3,12 +3,22 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
 import { Company } from '../../enterprise/entities';
 
-export type PaginationCompanyParams = PaginationParamsOptions<{
-  cnpj?: string;
-  name?: string;
-  active?: string;
-  id?: string;
-}>;
+export enum CompanyFilters {
+  cnpj = 'cnpj',
+  name = 'name',
+  active = 'active',
+  id = 'id',
+}
+
+export enum CompanySort {
+  cnpj = 'cnpj',
+  name = 'name',
+}
+
+export type PaginationCompanyParams = PaginationParamsOptions<
+  CompanyFilters,
+  CompanySort
+>;
 export type PaginatedCompanyResult = PaginatedResult<Company>;
 
 export interface FindManyNearbyParams {

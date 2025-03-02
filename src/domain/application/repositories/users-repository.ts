@@ -3,13 +3,24 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
 import { User } from '../../enterprise/entities/user';
 
-export type PaginationUserParams = PaginationParamsOptions<{
-  role?: string;
-  name?: string;
-  phone?: string;
-  email?: string;
-  document?: string;
-}>;
+export enum UserFilters {
+  role = 'role',
+  name = 'name',
+  phone = 'phone',
+  email = 'email',
+  document = 'document',
+}
+
+export enum UserSort {
+  name = 'name',
+  phone = 'phone',
+  email = 'email',
+}
+
+export type PaginationUserParams = PaginationParamsOptions<
+  UserFilters,
+  UserSort
+>;
 export type PaginatedUserResult = PaginatedResult<User>;
 
 export abstract class UsersRepository {

@@ -52,9 +52,11 @@ export class PrismaUsersRepository implements UsersRepository {
         name: filter?.name,
         email: filter?.email,
         phone: filter?.phone,
-        is_admin: filter?.role ? !!filter.role.match('admin') : undefined,
+        is_admin: filter?.role
+          ? !!String(filter.role).match('admin')
+          : undefined,
         is_employee: filter?.role
-          ? !!filter?.role?.match('employee')
+          ? !!String(filter?.role)?.match('employee')
           : undefined,
         document: String(filter?.document).replace(/\D/g, ''),
       },

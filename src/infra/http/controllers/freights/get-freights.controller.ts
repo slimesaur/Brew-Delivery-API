@@ -1,3 +1,4 @@
+import { FreightFilters, FreightSort } from '@/domain/application/repositories';
 import { GetFreightsUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
 import { CurrentUser, UserPayload } from '@/infra/http/decorators';
@@ -13,14 +14,15 @@ export class GetFreightsController {
   async handle(
     @CurrentUser() user: UserPayload,
     @SearchParams({
-      filterKeys: ['name', 'cnpj', 'id'],
+      filterKeys: Object.values(FreightFilters),
+      sortKeys: Object.values(FreightSort),
     })
     {
       limit,
       page,
       search,
       filter,
-    }: SearchParamsType<{ name?: string; cnpj?: string; id?: string }>,
+    }: SearchParamsType<FreightFilters, FreightSort>,
   ) {
     const freights = await this.getFreights.execute({
       limit,

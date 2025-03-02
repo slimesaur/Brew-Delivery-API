@@ -3,13 +3,23 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
 import { ProductTemplate } from '../../enterprise/entities';
 
-export type PaginationProductTemplateParams = PaginationParamsOptions<{
-  sku?: string | string[];
-  name?: string;
-  id?: string;
-  active?: string;
-  category_id?: string;
-}>;
+export enum ProductTemplateFilters {
+  sku = 'sku',
+  name = 'name',
+  id = 'id',
+  active = 'active',
+  category_id = 'category_id',
+}
+
+export enum ProductTemplateSort {
+  cnpj = 'cnpj',
+  name = 'name',
+}
+
+export type PaginationProductTemplateParams = PaginationParamsOptions<
+  ProductTemplateFilters,
+  ProductTemplateSort
+>;
 export type PaginatedProductTemplateResult = PaginatedResult<ProductTemplate>;
 
 export abstract class ProductTemplatesRepository {

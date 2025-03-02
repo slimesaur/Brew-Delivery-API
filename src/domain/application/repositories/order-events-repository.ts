@@ -3,7 +3,7 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
 import { OrderEvent } from '../../enterprise/entities';
 
-export type PaginationOrderEventParams = PaginationParamsOptions<{}>;
+export type PaginationOrderEventParams = PaginationParamsOptions<'', ''>;
 export type PaginatedOrderEventResult = PaginatedResult<OrderEvent>;
 
 export abstract class OrderEventsRepository {

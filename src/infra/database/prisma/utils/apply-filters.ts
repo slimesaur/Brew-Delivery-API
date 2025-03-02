@@ -19,7 +19,7 @@ export type IDefaultFilters<T> = {
 export type IApplyFiltersInput<T> = {
   defaultFilters?: IDefaultFilters<T>;
   availableFilters: IAvailableFilters<T>;
-  appliedFiltersInput: T;
+  appliedFiltersInput: Partial<Record<keyof T, any>>;
 };
 
 export type IApplyFiltersOutput<T> = {

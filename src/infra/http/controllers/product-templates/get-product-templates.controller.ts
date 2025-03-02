@@ -1,3 +1,7 @@
+import {
+  ProductTemplateFilters,
+  ProductTemplateSort,
+} from '@/domain/application/repositories';
 import { GetProductTemplatesUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
 import { CurrentUser, UserPayload } from '@/infra/http/decorators';
@@ -13,20 +17,15 @@ export class GetProductTemplatesController {
   async handle(
     @CurrentUser() user: UserPayload,
     @SearchParams({
-      filterKeys: ['name', 'sku', 'category_id', 'active', 'id'],
+      filterKeys: Object.values(ProductTemplateFilters),
+      sortKeys: Object.values(ProductTemplateSort),
     })
     {
       limit,
       page,
       search,
       filter,
-    }: SearchParamsType<{
-      name?: string;
-      sku?: string;
-      id?: string;
-      active?: string;
-      category_id?: string;
-    }>,
+    }: SearchParamsType<ProductTemplateFilters, ProductTemplateSort>,
   ) {
     const producttemplates = await this.getProductTemplates.execute({
       limit,

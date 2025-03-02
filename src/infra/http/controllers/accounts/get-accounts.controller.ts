@@ -1,3 +1,4 @@
+import { UserFilters, UserSort } from '@/domain/application/repositories';
 import { GetUsersUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
 import { CurrentUser, UserPayload } from '@/infra/http/decorators';
@@ -13,20 +14,10 @@ export class GetUsersController {
   async handle(
     @CurrentUser() user: UserPayload,
     @SearchParams({
-      filterKeys: ['role', 'name', 'phone', 'email', 'document'],
+      filterKeys: Object.values(UserFilters),
+      sortKeys: Object.values(UserSort),
     })
-    {
-      limit,
-      page,
-      search,
-      filter,
-    }: SearchParamsType<{
-      role?: string;
-      name?: string;
-      phone?: string;
-      email?: string;
-      document?: string;
-    }>,
+    { limit, page, search, filter }: SearchParamsType<UserFilters, UserSort>,
   ) {
     const users = await this.getUsers.execute({
       limit,
