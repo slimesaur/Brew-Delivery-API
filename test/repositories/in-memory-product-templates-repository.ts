@@ -1,5 +1,6 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
 import {
   ProductTemplatesRepository,
   PaginationProductTemplateParams,
@@ -11,7 +12,9 @@ export class InMemoryProductTemplatesRepository
 {
   public items: ProductTemplate[] = [];
 
-  async findMany({ limit, page }: PaginationProductTemplateParams) {
+  async findMany(params: PaginationProductTemplateParams) {
+    const { page, limit } = new PaginationParams(params);
+
     const start = (page - 1) * limit;
     const end = start + limit;
     const data = this.items.slice(start, end);

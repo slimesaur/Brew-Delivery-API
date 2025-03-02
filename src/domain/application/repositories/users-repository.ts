@@ -15,6 +15,8 @@ export enum UserSort {
   name = 'name',
   phone = 'phone',
   email = 'email',
+  total_purchases = 'totalPurchases',
+  last_purchase_date = 'lastPurchaseDate',
 }
 
 export type PaginationUserParams = PaginationParamsOptions<

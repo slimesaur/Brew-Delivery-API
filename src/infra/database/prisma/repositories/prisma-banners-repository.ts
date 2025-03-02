@@ -1,4 +1,5 @@
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
 import {
   BannersRepository,
   PaginationBannerParams,
@@ -27,7 +28,9 @@ export class PrismaBannersRepository implements BannersRepository {
     return PrismaBannerMapper.toDomain(banner);
   }
 
-  async findMany({ limit, page }: PaginationBannerParams) {
+  async findMany(params: PaginationBannerParams) {
+    const { limit, page } = new PaginationParams(params);
+
     const banners = await this.prisma.banner.findMany();
 
     const total = await this.prisma.banner.count();

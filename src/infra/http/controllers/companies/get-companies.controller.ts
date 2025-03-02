@@ -14,8 +14,8 @@ export class GetCompaniesController {
   async handle(
     @CurrentUser() user: UserPayload,
     @SearchParams({
-      filterKeys: Object.values(CompanyFilters),
-      sortKeys: Object.values(CompanySort),
+      filterKeys: CompanyFilters,
+      sortKeys: CompanySort,
     })
     {
       limit,

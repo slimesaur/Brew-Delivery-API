@@ -1,4 +1,5 @@
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
 import {
   ProductTemplatesRepository,
   PaginationProductTemplateParams,
@@ -31,7 +32,9 @@ export class PrismaProductTemplatesRepository
     return PrismaProductTemplateMapper.toDomain(productTemplate);
   }
 
-  async findMany({ limit, page, filter }: PaginationProductTemplateParams) {
+  async findMany(params: PaginationProductTemplateParams) {
+    const { limit, page, filter } = new PaginationParams(params);
+
     const sku = (
       Array.isArray(filter?.sku) ? filter.sku : [filter?.sku]
     ).filter(Boolean) as string[];

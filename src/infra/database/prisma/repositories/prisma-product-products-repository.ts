@@ -1,4 +1,5 @@
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
 import {
   ProductProductsRepository,
   PaginationProductProductParams,
@@ -29,7 +30,9 @@ export class PrismaProductProductsRepository
     return PrismaProductProductMapper.toDomain(productProduct);
   }
 
-  async findMany({ limit, page }: PaginationProductProductParams) {
+  async findMany(params: PaginationProductProductParams) {
+    const { limit, page } = new PaginationParams(params);
+
     const productProducts = await this.prisma.productProduct.findMany();
 
     const total = await this.prisma.productProduct.count();

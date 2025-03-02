@@ -1,5 +1,6 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
 import {
   CompaniesRepository,
   FindManyNearbyParams,
@@ -45,7 +46,9 @@ export class InMemoryCompaniesRepository implements CompaniesRepository {
     return company;
   }
 
-  async findMany({ limit, page }: PaginationCompanyParams) {
+  async findMany(params: PaginationCompanyParams) {
+    const { page, limit } = new PaginationParams(params);
+
     const start = (page - 1) * limit;
     const end = start + limit;
     const data = this.items.slice(start, end);

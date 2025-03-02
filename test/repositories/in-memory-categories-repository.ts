@@ -1,5 +1,6 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
 import {
   CategoriesRepository,
   PaginationCategoryParams,
@@ -9,7 +10,9 @@ import { Category } from '@/domain/enterprise/entities';
 export class InMemoryCategoriesRepository implements CategoriesRepository {
   public items: Category[] = [];
 
-  async findMany({ limit, page }: PaginationCategoryParams) {
+  async findMany(params: PaginationCategoryParams) {
+    const { limit, page } = new PaginationParams(params);
+
     const start = (page - 1) * limit;
     const end = start + limit;
     const data = this.items.slice(start, end);

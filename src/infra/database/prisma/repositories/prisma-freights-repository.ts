@@ -1,4 +1,5 @@
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
 import {
   FreightsRepository,
   PaginationFreightParams,
@@ -45,7 +46,9 @@ export class PrismaFreightsRepository implements FreightsRepository {
     return PrismaFreightMapper.toDomain(freight);
   }
 
-  async findMany({ limit, page, filter }: PaginationFreightParams) {
+  async findMany(params: PaginationFreightParams) {
+    const { limit, page, filter } = new PaginationParams(params);
+
     const where = await applyFilters<Prisma.FreightWhereInput>({
       appliedFiltersInput: {
         id: filter?.id,

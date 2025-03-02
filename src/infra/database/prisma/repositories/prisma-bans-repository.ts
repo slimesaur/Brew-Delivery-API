@@ -1,4 +1,5 @@
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
 import {
   BansRepository,
   PaginationBanParams,
@@ -41,7 +42,9 @@ export class PrismaBansRepository implements BansRepository {
     return PrismaBanMapper.toDomain(ban);
   }
 
-  async findMany({ limit, page }: PaginationBanParams) {
+  async findMany(params: PaginationBanParams) {
+    const { limit, page } = new PaginationParams(params);
+
     const bans = await this.prisma.ban.findMany({
       take: limit,
       skip: (page - 1) * limit,

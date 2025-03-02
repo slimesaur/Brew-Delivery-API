@@ -1,4 +1,5 @@
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
 import {
   CompaniesRepository,
   FindManyNearbyParams,
@@ -72,7 +73,7 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
   }
 
   async findMany(params: PaginationCompanyParams) {
-    const { page, limit, filter } = params;
+    const { page, limit, filter } = new PaginationParams(params);
 
     const where = await applyFilters<Prisma.CompanyWhereInput>({
       appliedFiltersInput: {

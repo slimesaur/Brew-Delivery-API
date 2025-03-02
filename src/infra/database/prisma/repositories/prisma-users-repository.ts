@@ -48,7 +48,7 @@ export class PrismaUsersRepository implements UsersRepository {
   async findMany(params: PaginationUserParams): Promise<PaginatedUserResult> {
     const pagination = new PaginationParams(params);
 
-    const { page, limit, filter, sort } = pagination;
+    const { page, limit, filter, sort, company } = pagination;
 
     const where = await applyFilters<Prisma.UserWhereInput>({
       appliedFiltersInput: {
@@ -62,6 +62,7 @@ export class PrismaUsersRepository implements UsersRepository {
           ? !!String(filter?.role)?.match('employee')
           : undefined,
         document: String(filter?.document).replace(/\D/g, ''),
+        company_id: company,
       },
       availableFilters: {
         document: async (document) => ({
@@ -114,13 +115,26 @@ export class PrismaUsersRepository implements UsersRepository {
             },
           ],
         }),
+        company_id: async (company) => ({
+          AND: [
+            {
+              company_id: company.filter as string,
+            },
+          ],
+        }),
       },
     });
 
     const companies = await this.prisma.user.findMany({
       where: where,
       skip: (page - 1) * limit,
-      orderBy: sort,
+      orderBy: {
+        name: sort?.name,
+        phone: sort?.phone,
+        email: sort?.email,
+        total_purchases: sort?.totalPurchases,
+        last_purchase_date: sort?.lastPurchaseDate,
+      },
       take: limit,
     });
 

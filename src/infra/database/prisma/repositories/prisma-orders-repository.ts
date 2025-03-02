@@ -1,5 +1,6 @@
 import { DomainEvents } from '@/core/events/domain-events';
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
 import {
   OrdersRepository,
   PaginationOrderParams,
@@ -74,7 +75,8 @@ export class PrismaOrdersRepository implements OrdersRepository {
     return PrismaOrderMapper.toDomain(order);
   }
 
-  async findMany({ limit, page }: PaginationOrderParams) {
+  async findMany(params: PaginationOrderParams) {
+    const { limit, page } = new PaginationParams(params);
     const orders = await this.prisma.order.findMany({});
 
     const total = await this.prisma.order.count();

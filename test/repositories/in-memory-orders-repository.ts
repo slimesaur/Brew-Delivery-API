@@ -1,5 +1,6 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
 import {
   OrdersRepository,
   PaginationOrderParams,
@@ -9,7 +10,9 @@ import { Order } from '@/domain/enterprise/entities';
 export class InMemoryOrdersRepository implements OrdersRepository {
   public items: Order[] = [];
 
-  async findMany({ limit, page }: PaginationOrderParams) {
+  async findMany(params: PaginationOrderParams) {
+    const { page, limit } = new PaginationParams(params);
+
     const start = (page - 1) * limit;
     const end = start + limit;
     const data = this.items.slice(start, end);
@@ -25,6 +28,12 @@ export class InMemoryOrdersRepository implements OrdersRepository {
   async findByDeliveryId(deliveryId: string): Promise<Order | null> {
     return (
       this.items.find((item) => item.get('deliveryId') === deliveryId) || null
+    );
+  }
+
+  async findByExternalId(externalId: string): Promise<Order | null> {
+    return (
+      this.items.find((item) => item.get('externalId') === externalId) || null
     );
   }
 

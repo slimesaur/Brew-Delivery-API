@@ -17,8 +17,8 @@ export class GetProductTemplatesController {
   async handle(
     @CurrentUser() user: UserPayload,
     @SearchParams({
-      filterKeys: Object.values(ProductTemplateFilters),
-      sortKeys: Object.values(ProductTemplateSort),
+      filterKeys: ProductTemplateFilters,
+      sortKeys: ProductTemplateSort,
     })
     {
       limit,

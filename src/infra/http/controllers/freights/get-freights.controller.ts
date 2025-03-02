@@ -14,8 +14,8 @@ export class GetFreightsController {
   async handle(
     @CurrentUser() user: UserPayload,
     @SearchParams({
-      filterKeys: Object.values(FreightFilters),
-      sortKeys: Object.values(FreightSort),
+      filterKeys: FreightFilters,
+      sortKeys: FreightSort,
     })
     {
       limit,

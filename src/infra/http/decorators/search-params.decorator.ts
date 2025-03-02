@@ -10,7 +10,10 @@ export type SearchParamsType<T extends string, Y extends string> = {
 
 export const SearchParams = createParamDecorator(
   <T extends string, Y extends string>(
-    data: { filterKeys: T[]; sortKeys: Y[] },
+    data: {
+      filterKeys: Record<string, T>;
+      sortKeys: Record<string, Y>;
+    },
     ctx: ExecutionContext,
   ): SearchParamsType<T, Y> => {
     const request = ctx.switchToHttp().getRequest();
@@ -27,17 +30,17 @@ export const SearchParams = createParamDecorator(
 
     if (data) {
       if (data.filterKeys && request.query.filter) {
-        data.filterKeys.forEach((key) => {
-          if (request.query.filter[key as string] !== undefined) {
-            filter[key] = request.query.filter[key as string];
+        Object.entries(data.filterKeys).forEach(([key, keyParsed]) => {
+          if (request.query.filter[key] !== undefined) {
+            filter[keyParsed] = request.query.filter[key];
           }
         });
       }
 
       if (data.sortKeys && request.query.sort) {
-        data.sortKeys.forEach((key) => {
-          if (request.query.sort[key as string] !== undefined) {
-            sort[key] = request.query.sort[key as string];
+        Object.entries(data.sortKeys).forEach(([key, keyParsed]) => {
+          if (request.query.sort[key] !== undefined) {
+            sort[keyParsed] = request.query.sort[key];
           }
         });
       }

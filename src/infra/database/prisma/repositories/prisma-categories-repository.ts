@@ -1,4 +1,5 @@
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
 import {
   CategoriesRepository,
   PaginationCategoryParams,
@@ -27,7 +28,9 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
     return PrismaCategoryMapper.toDomain(category);
   }
 
-  async findMany({ limit, page }: PaginationCategoryParams) {
+  async findMany(params: PaginationCategoryParams) {
+    const { limit, page } = new PaginationParams(params);
+
     const categories = await this.prisma.category.findMany({
       include: {
         selected_image: true,

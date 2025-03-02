@@ -14,8 +14,8 @@ export class GetUsersController {
   async handle(
     @CurrentUser() user: UserPayload,
     @SearchParams({
-      filterKeys: Object.values(UserFilters),
-      sortKeys: Object.values(UserSort),
+      filterKeys: UserFilters,
+      sortKeys: UserSort,
     })
     {
       limit,
