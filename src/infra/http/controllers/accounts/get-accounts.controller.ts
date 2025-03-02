@@ -17,7 +17,13 @@ export class GetUsersController {
       filterKeys: Object.values(UserFilters),
       sortKeys: Object.values(UserSort),
     })
-    { limit, page, search, filter }: SearchParamsType<UserFilters, UserSort>,
+    {
+      limit,
+      page,
+      search,
+      filter,
+      sort,
+    }: SearchParamsType<UserFilters, UserSort>,
   ) {
     const users = await this.getUsers.execute({
       limit,
@@ -25,6 +31,7 @@ export class GetUsersController {
       company: user.company_id,
       filter,
       search,
+      sort,
     });
 
     if (users.isLeft()) {

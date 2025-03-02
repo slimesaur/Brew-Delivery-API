@@ -1,4 +1,5 @@
 import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
 import {
   PaginatedUserResult,
   PaginationUserParams,
@@ -45,7 +46,9 @@ export class PrismaUsersRepository implements UsersRepository {
   }
 
   async findMany(params: PaginationUserParams): Promise<PaginatedUserResult> {
-    const { page, limit, filter } = params;
+    const pagination = new PaginationParams(params);
+
+    const { page, limit, filter, sort } = pagination;
 
     const where = await applyFilters<Prisma.UserWhereInput>({
       appliedFiltersInput: {
@@ -117,6 +120,7 @@ export class PrismaUsersRepository implements UsersRepository {
     const companies = await this.prisma.user.findMany({
       where: where,
       skip: (page - 1) * limit,
+      orderBy: sort,
       take: limit,
     });
 
