@@ -1831,6 +1831,28 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@nestjs/serve-static@npm:^5.0.3":
+  version: 5.0.3
+  resolution: "@nestjs/serve-static@npm:5.0.3"
+  dependencies:
+    path-to-regexp: 8.2.0
+  peerDependencies:
+    "@fastify/static": ^8.0.4
+    "@nestjs/common": ^11.0.2
+    "@nestjs/core": ^11.0.2
+    express: ^5.0.1
+    fastify: ^5.2.1
+  peerDependenciesMeta:
+    "@fastify/static":
+      optional: true
+    express:
+      optional: true
+    fastify:
+      optional: true
+  checksum: 4be2d2a23f624e34bb5157c5782399d1cdb5857b67b5ade96ca897eb33a877e79cdf8926bf9c1176f69ea2cc4e7675bee7281d58c69ba395674bceaaf49642b0
+  languageName: node
+  linkType: hard
+
 "@nestjs/testing@npm:^10.0.0":
   version: 10.3.10
   resolution: "@nestjs/testing@npm:10.3.10"
@@ -4604,6 +4626,7 @@ __metadata:
     "@nestjs/platform-socket.io": ^10.4.1
     "@nestjs/schedule": ^4.1.2
     "@nestjs/schematics": ^10.0.0
+    "@nestjs/serve-static": ^5.0.3
     "@nestjs/testing": ^10.0.0
     "@nestjs/websockets": ^10.4.1
     "@prisma/client": 6
@@ -10771,6 +10794,13 @@ __metadata:
   version: 3.2.0
   resolution: "path-to-regexp@npm:3.2.0"
   checksum: c3d35cda3b26d9e604d789b9a1764bb9845f53ca8009d5809356b4677a3c064b0f01117a05a5b4b77bafd5ae002a82592e3f3495e885c22961f8b1dab8bd6ae7
+  languageName: node
+  linkType: hard
+
+"path-to-regexp@npm:8.2.0":
+  version: 8.2.0
+  resolution: "path-to-regexp@npm:8.2.0"
+  checksum: 56e13e45962e776e9e7cd72e87a441cfe41f33fd539d097237ceb16adc922281136ca12f5a742962e33d8dda9569f630ba594de56d8b7b6e49adf31803c5e771
   languageName: node
   linkType: hard
 
