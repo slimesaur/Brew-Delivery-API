@@ -14,3 +14,4 @@ export * from './orders-repository';
 export * from './metadata-repository';
 export * from './order-events-repository';
 export * from './sequences-repository';
+export * from './coupons-repository';

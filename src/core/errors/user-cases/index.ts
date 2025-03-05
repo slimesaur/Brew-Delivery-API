@@ -5,3 +5,5 @@ export * from './resource-not-found-error';
 export * from './already-exists-error';
 export * from './user-without-permission-error';
 export * from './document-invalid';
+export * from './store-closed-error';
+export * from './user-blocked';

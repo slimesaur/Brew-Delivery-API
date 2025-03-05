@@ -2,11 +2,12 @@ import { Amount } from '@/core/entities/amount';
 import { Entity } from '@/core/entities/entity';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
+import { CouponType } from '@prisma/client';
 
 export interface OrderCouponProps {
   orderId: UniqueEntityID;
   couponId: UniqueEntityID;
-  type: 'CART' | 'SHIPPING';
+  type: CouponType;
   appliedBy: UniqueEntityID;
   total: Amount;
   createdAt: Date;

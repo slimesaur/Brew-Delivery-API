@@ -58,7 +58,9 @@ export class PrismaProductProductsRepository
         id: async (id) => ({
           AND: [
             {
-              id: id.filter as string,
+              id: Array.isArray(id.filter)
+                ? { in: id.filter }
+                : (id.filter as string),
             },
           ],
         }),
@@ -83,11 +85,15 @@ export class PrismaProductProductsRepository
         category_id: async (category_id) => ({
           OR: [
             {
-              category_id: category_id.filter as string,
+              category_id: Array.isArray(category_id.filter)
+                ? { in: category_id.filter }
+                : (category_id.filter as string),
             },
             {
               category: {
-                parent_id: category_id?.filter as string,
+                parent_id: Array.isArray(category_id.filter)
+                  ? { in: category_id.filter }
+                  : (category_id.filter as string),
               },
             },
           ],

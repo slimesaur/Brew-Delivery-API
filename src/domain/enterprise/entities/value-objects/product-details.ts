@@ -26,4 +26,10 @@ export class ProductDetails extends ValueObject<ProductDetailsProps> {
   static create(props: ProductDetailsProps) {
     return new ProductDetails(props);
   }
+
+  get currentPrice() {
+    if (this.props.price) return this.props.price;
+
+    return this.props.standardPrice;
+  }
 }

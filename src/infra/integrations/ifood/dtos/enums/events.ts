@@ -10,6 +10,10 @@ enum Events {
   CONCLUDED = 'CON',
   CANCELLED = 'CAN',
 
+  // Dispute
+  HANDSHAKE_DISPUTE = 'HSD',
+  HANDSHAKE_SETTLEMENT = 'HSS',
+
   // CancellationRequest
   CANCELLATION_REQUESTED = 'CAR',
   CANCELLATION_REQUEST_FAILED = 'CARF',

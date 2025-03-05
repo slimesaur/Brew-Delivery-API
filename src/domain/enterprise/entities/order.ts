@@ -13,23 +13,23 @@ import { Payment, PaymentProps } from './payment';
 import { PaymentList } from './payment-list';
 
 export type OrderStatus =
-  | 'DRAFT' // This status is used to represent an order that is being created but not yet submitted.
-  | 'PENDING_PAYMENT' // This status is used to represent an order that is waiting for payment.
-  | 'PROCESSING_PAYMENT' // This status is used to represent an order that is being processed by the payment gateway.
-  | 'PENDING' // This status is used to represent an order that is waiting for approval.
-  | 'APPROVED' // This status is used to represent an order that has been approved.
-  | 'REJECTED' // This status is used to represent an order that has been rejected.
-  | 'CANCELLED' // This status is used to represent an order that has been cancelled.
-  | 'DELIVERING' // This status is used to represent an order that is being delivered.
-  | 'FINISHED'; // This status is used to represent an order that has been delivered and finished.
+  | 'DRAFT' // that is being created but not yet submitted.
+  | 'PENDING_PAYMENT' // that is waiting for payment.
+  | 'PROCESSING_PAYMENT' // that is being processed by the payment gateway.
+  | 'PENDING' // that is waiting for approval.
+  | 'APPROVED' // that has been approved.
+  | 'REJECTED' // that has been rejected.
+  | 'CANCELLED' // that has been cancelled.
+  | 'DELIVERING' // that is being delivered.
+  | 'FINISHED'; // that has been delivered and finished.
 
 export type OrderDeliveryStatus =
-  | 'CREATED' // This status is used to represent an order that has been created.
-  | 'PENDING' // This status is used to represent an order that is waiting for delivery.
-  | 'ON_GOING' // This status is used to represent an order that is being delivered.
-  | 'DELIVERED' // This status is used to represent an order that has been delivered.
-  | 'CANCELLED' // This status is used to represent an order that has been cancelled.
-  | 'REJECTED'; // This status is used to represent an order that has been rejected.
+  | 'CREATED' // that has been created.
+  | 'PENDING' // that is waiting for delivery.
+  | 'ON_GOING' // that is being delivered.
+  | 'DELIVERED' // that has been delivered.
+  | 'CANCELLED' // that has been cancelled.
+  | 'REJECTED'; // that has been rejected.
 
 export interface OrderProps {
   displayId?: string;

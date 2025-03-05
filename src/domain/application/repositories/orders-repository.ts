@@ -3,7 +3,18 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
 import { Order } from '../../enterprise/entities';
 
-export type PaginationOrderParams = PaginationParamsOptions<'', ''>;
+export enum OrderFilters {
+  coupon = 'coupon',
+}
+
+export enum OrderSort {
+  name = 'name',
+}
+
+export type PaginationOrderParams = PaginationParamsOptions<
+  OrderFilters,
+  OrderSort
+>;
 export type PaginatedOrderResult = PaginatedResult<Order>;
 
 export abstract class OrdersRepository {

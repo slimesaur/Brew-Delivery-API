@@ -1,0 +1,121 @@
+import { Either, left, right } from '@/core/either';
+import { Amount } from '@/core/entities/amount';
+import { BadError, ResourceNotFoundError } from '@/core/errors';
+import { Order } from '@/domain/enterprise/entities';
+import { Injectable } from '@nestjs/common';
+
+import { ProductProductsRepository } from '../../repositories';
+import { FreightQuotationRequestUseCase } from './freight-quotation-request';
+
+interface VerifyOrderValuesRequest {
+  order: Order;
+}
+
+type VerifyOrderValuesResponse = Either<
+  ResourceNotFoundError | BadError,
+  {
+    order: Order;
+  }
+>;
+
+@Injectable()
+export class VerifyOrderValues {
+  constructor(
+    private productsRepository: ProductProductsRepository,
+    private freightQuotationRequest: FreightQuotationRequestUseCase,
+  ) {}
+
+  async execute({
+    order,
+  }: VerifyOrderValuesRequest): Promise<VerifyOrderValuesResponse> {
+    const listLines = order.get('lines');
+
+    const lines = listLines.getNewItems();
+
+    const { data: products } = await this.productsRepository.findMany({
+      limit: lines.length,
+      company: order.get('companyId').toString(),
+      filter: {
+        id: lines.map((l) => l.id.toString()),
+      },
+      page: 0,
+    });
+
+    const hasErrors = lines
+      .map((line) => {
+        const product = products.find((p) => line.id.equals(p.get('id')));
+
+        if (!product) {
+          return new BadError(
+            'Produto desativado! Por favor remova do carrinho o ' +
+              line.get('name'),
+          );
+        }
+
+        if (!product.get('active') || product.get('deletedAt')) {
+          return new BadError(
+            'Produto desativado! Por favor remova do carrinho o ' +
+              product.get('name'),
+          );
+        }
+
+        line.update({
+          productId: product.get('id'),
+          sku: product.get('sku') || '',
+          name: product.get('name'),
+          unitPrice: product.get('price'),
+        });
+
+        return null;
+      })
+      .filter(Boolean) as BadError[];
+
+    if (hasErrors.length) return left(hasErrors[0]);
+
+    const freight = await this.freightQuotationRequest.execute({
+      companyId: order.get('companyId').toString(),
+      latitude: order.get('latitude'),
+      longitude: order.get('longitude'),
+      deliveryAddress: order.get('deliveryAddress'),
+      deliveryNumber: order.get('deliveryNumber'),
+      deliveryNeighborhood: order.get('deliveryNeighborhood'),
+      deliveryCity: order.get('deliveryCity'),
+      deliveryState: order.get('deliveryState'),
+      deliveryCountry: order.get('deliveryCountry'),
+      deliveryPostalCode: order.get('deliveryPostalCode'),
+      deliveryComplement: order.get('deliveryComplement'),
+      deliveryInstructions: order.get('deliveryInstructions'),
+    });
+
+    if (freight.isLeft()) return freight;
+
+    const fee = new Amount(freight.value.order.get('deliveryFee'));
+
+    const subtotal = listLines
+      .getItems()
+      .map((line) => {
+        const subtotal = new Amount(line.get('unitPrice')).mul(
+          line.get('quantity'),
+        );
+
+        line.update({
+          subtotal,
+          total: subtotal,
+          fixedDiscount: new Amount(),
+          percentageDiscount: 0,
+          discount: new Amount(),
+        });
+
+        return subtotal;
+      })
+      .reduce((acc, cur) => acc.add(cur), new Amount());
+
+    order.update({
+      deliveryFee: new Amount(fee),
+      subtotal: new Amount(subtotal),
+      total: new Amount(subtotal).add(fee),
+    });
+
+    return right({ order });
+  }
+}
