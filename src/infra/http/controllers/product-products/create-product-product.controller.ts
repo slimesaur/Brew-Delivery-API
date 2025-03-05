@@ -39,5 +39,7 @@ export class CreateProductProductController {
     if (result.isLeft()) {
       throw result.value;
     }
+
+    return result.value.productProduct;
   }
 }

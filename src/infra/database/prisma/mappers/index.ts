@@ -12,6 +12,7 @@ export * from './prisma-order-line.mapper';
 export * from './prisma-order.mapper';
 export * from './prisma-payment.mapper';
 export * from './prisma-product-product.mapper';
+export * from './prisma-product-detail.mapper';
 export * from './prisma-product-template.mapper';
 export * from './prisma-user.mapper';
 export * from './prisma-order-event.mapper';

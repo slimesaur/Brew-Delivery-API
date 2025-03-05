@@ -52,7 +52,7 @@ export class AuthenticateByCodeCodeUseCase {
     const payload = {
       sub: user.id.toString(),
       roles: user.roles,
-      company_id: user.get('companyId')?.toString,
+      company_id: user.get('companyId')?.toString(),
     };
 
     const accessToken = await this.encrypter.encrypt(payload, 'access');

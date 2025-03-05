@@ -18,13 +18,13 @@ export class WebSocketOrderNotification extends OrderNotification {
     if (client)
       await this.websocketService.emitToUser(
         client.toString(),
-        'order:created',
+        'order',
         parsed,
       );
 
-    await this.websocketService.emitToUser(
+    await this.websocketService.emitToCompany(
       order.get('companyId').toString(),
-      'order:created',
+      'order',
       parsed,
     );
   }

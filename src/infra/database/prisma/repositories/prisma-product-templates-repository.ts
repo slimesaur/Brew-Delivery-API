@@ -43,7 +43,7 @@ export class PrismaProductTemplatesRepository
       appliedFiltersInput: {
         name: filter?.name,
         id: filter?.id,
-        deleted_at: filter?.active ? null : new Date(),
+        deleted_at: filter?.active,
         category_id: filter?.category_id,
         sku: sku?.length ? 'fiil' : undefined,
       },

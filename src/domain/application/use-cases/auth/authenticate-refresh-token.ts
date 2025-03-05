@@ -79,7 +79,7 @@ export class AuthenticateRefreshTokenUseCase {
     const payload = {
       sub: user.id.toString(),
       roles: user.roles,
-      company_id: user.get('companyId')?.toString,
+      company_id: user.get('companyId')?.toString(),
     };
 
     const updatedAccessToken = await this.encrypter.encrypt(payload, 'access');

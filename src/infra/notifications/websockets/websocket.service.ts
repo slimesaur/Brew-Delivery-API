@@ -23,11 +23,11 @@ export class WebSocketService
   constructor(private readonly jwtHelper: JwtHelper) {}
 
   afterInit() {
-    this.logger.debug('Websocket initialized');
+    this.logger.log('Websocket initialized');
   }
 
   handleDisconnect(client: Socket) {
-    this.logger.debug(`${client.id} Client disconnected`);
+    this.logger.log(`${client.id} Client disconnected`);
   }
 
   async handleConnection(
@@ -38,7 +38,7 @@ export class WebSocketService
 
     if (!user) {
       const token = this.jwtHelper.extractTokenFromHeader(
-        client.handshake.headers.authorization || '',
+        client.handshake.auth.token || '',
       );
 
       const logged = await this.jwtHelper.verifyToken<UserPayload>(token);
@@ -56,17 +56,17 @@ export class WebSocketService
 
     if (!user) {
       client.disconnect(true);
-      this.logger.debug(`${client.id} Unauthorized client disconnected`);
+      this.logger.log(`${client.id} Unauthorized client disconnected`);
       return;
     }
 
-    this.logger.debug(`${client.id} Client connected ${user.sub}`);
+    this.logger.log(`${client.id} Client connected ${user.sub}`);
 
     const rooms = this.generateRooms(user);
 
     client.join(rooms);
 
-    this.logger.debug(`${client.id} Client joined ${rooms}`);
+    this.logger.log(`${client.id} Client joined ${rooms}`);
   }
 
   async emitToUser<T>(userId: string, event: string, data: T): Promise<void> {

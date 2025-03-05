@@ -11,6 +11,7 @@ export * from './order-line.presenter';
 export * from './order.presenter';
 export * from './payment.presenter';
 export * from './product-product.presenter';
+export * from './product-details.presenter';
 export * from './product-template.presenter';
 export * from './user.presenter';
 export * from './order-coupon.presenter';
