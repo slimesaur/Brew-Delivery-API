@@ -33,7 +33,7 @@ export class PrismaProductTemplatesRepository
   }
 
   async findMany(params: PaginationProductTemplateParams) {
-    const { limit, page, filter } = new PaginationParams(params);
+    const { limit, page, filter, sort } = new PaginationParams(params);
 
     const sku = (
       Array.isArray(filter?.sku) ? filter.sku : [filter?.sku]
@@ -102,6 +102,7 @@ export class PrismaProductTemplatesRepository
       take: limit,
       skip: (page - 1) * limit,
       where,
+      orderBy: sort,
     });
 
     const total = await this.prisma.productTemplate.count({

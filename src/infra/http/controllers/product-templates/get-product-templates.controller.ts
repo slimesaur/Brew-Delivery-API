@@ -25,6 +25,7 @@ export class GetProductTemplatesController {
       page,
       search,
       filter,
+      sort,
     }: SearchParamsType<ProductTemplateFilters, ProductTemplateSort>,
   ) {
     const producttemplates = await this.getProductTemplates.execute({
@@ -33,6 +34,7 @@ export class GetProductTemplatesController {
       company: user.company_id,
       filter,
       search,
+      sort,
     });
 
     if (producttemplates.isLeft()) {

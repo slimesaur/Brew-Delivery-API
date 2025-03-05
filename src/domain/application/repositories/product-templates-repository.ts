@@ -14,6 +14,7 @@ export enum ProductTemplateFilters {
 export enum ProductTemplateSort {
   cnpj = 'cnpj',
   name = 'name',
+  sequence = 'sequence',
 }
 
 export type PaginationProductTemplateParams = PaginationParamsOptions<

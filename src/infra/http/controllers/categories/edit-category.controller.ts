@@ -5,8 +5,8 @@ import { Controller, HttpCode, Param, Body, Patch } from '@nestjs/common';
 import { z } from 'zod';
 
 const bodySchema = z.object({
-  name: z.string(),
-  description: z.string().optional(),
+  name: z.string().optional(),
+  description: z.string().optional().nullable(),
   sequence: z.number().optional(),
   parent_id: z.string().optional(),
   image_id: z.string().nullable().optional(),
@@ -51,6 +51,6 @@ export class EditCategoryController {
       throw response.value;
     }
 
-    return response.value;
+    return response.value.category;
   }
 }

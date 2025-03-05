@@ -56,5 +56,7 @@ export class CreateProductTemplateController {
     if (result.isLeft()) {
       throw result.value;
     }
+
+    return result.value.productTemplate;
   }
 }

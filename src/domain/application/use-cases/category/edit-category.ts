@@ -14,7 +14,7 @@ import {
 interface EditCategoryUseCaseRequest {
   categoryId: string;
   name?: string;
-  description?: string;
+  description?: string | null;
   sequence?: number;
   parentId?: string | null;
   imageId?: null | string;

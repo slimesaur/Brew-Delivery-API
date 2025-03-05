@@ -6,9 +6,11 @@ import {
 } from '@/domain/application/repositories/categories-repository';
 import { Category } from '@/domain/enterprise/entities/category';
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 
 import { PrismaCategoryDetailMapper, PrismaCategoryMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
+import { applyFilters } from '../utils/apply-filters';
 
 @Injectable()
 export class PrismaCategoriesRepository implements CategoriesRepository {
@@ -29,16 +31,39 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
   }
 
   async findMany(params: PaginationCategoryParams) {
-    const { limit, page } = new PaginationParams(params);
+    const { limit, page, filter } = new PaginationParams(params);
+
+    console.log(filter);
+
+    const where = await applyFilters<Prisma.CategoryWhereInput>({
+      appliedFiltersInput: {
+        name: filter?.name,
+        parent_id: filter?.parentId,
+      },
+      availableFilters: {
+        name: async (name) => ({
+          OR: [{ name: { contains: name.filter as string } }],
+        }),
+        parent_id: async (parentId) => ({
+          AND: [{ parent_id: parentId.filter as string | null }],
+        }),
+      },
+    });
+
+    console.log(JSON.stringify(where));
 
     const categories = await this.prisma.category.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: { sequence: 'asc' },
       include: {
         selected_image: true,
         image: true,
       },
     });
 
-    const total = await this.prisma.category.count();
+    const total = await this.prisma.category.count({ where });
 
     return new PaginatedResult({
       total,

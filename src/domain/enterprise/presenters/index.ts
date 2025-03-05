@@ -3,6 +3,7 @@ export * from './ban.presenter';
 export * from './banner.presenter';
 export * from './card.presenter';
 export * from './category.presenter';
+export * from './category-details.presenter';
 export * from './company.presenter';
 export * from './coupon.presenter';
 export * from './notification.presenter';

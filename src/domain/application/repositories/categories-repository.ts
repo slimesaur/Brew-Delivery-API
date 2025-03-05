@@ -3,7 +3,20 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
 import { Category, CategoryDetails } from '../../enterprise/entities';
 
-export type PaginationCategoryParams = PaginationParamsOptions<'', ''>;
+export enum CategoryFilters {
+  name = 'name',
+  parent_id = 'parentId',
+}
+
+export enum CategorySort {
+  name = 'name',
+  sequence = 'sequence',
+}
+
+export type PaginationCategoryParams = PaginationParamsOptions<
+  CategoryFilters,
+  CategorySort
+>;
 export type PaginatedCategoryResult = PaginatedResult<CategoryDetails>;
 
 export abstract class CategoriesRepository {

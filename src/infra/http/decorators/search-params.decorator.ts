@@ -4,7 +4,10 @@ export type SearchParamsType<T extends string, Y extends string> = {
   limit: number;
   page: number;
   search?: string;
-  filter?: Record<T, string | number>;
+  filter?: Record<
+    T,
+    string | number | boolean | null | (string | number | boolean | null)[]
+  >;
   sort?: Record<Y, string>;
 };
 
@@ -22,17 +25,38 @@ export const SearchParams = createParamDecorator(
     const defaultParams = {
       limit: Number(limit) || 40,
       page: Number(page) || 1,
-      search: search || '',
+      search: search,
     };
 
-    const filter = {} as Record<T, string | number>;
+    const filter = {} as Record<
+      T,
+      string | number | boolean | null | (string | number | boolean | null)[]
+    >;
     const sort = {} as Record<Y, string>;
+
+    const parseValue = (value: string) => {
+      if (value === 'true') return true;
+      if (value === 'false') return false;
+      if (value === 'null') return null;
+
+      return value;
+    };
 
     if (data) {
       if (data.filterKeys && request.query.filter) {
         Object.entries(data.filterKeys).forEach(([key, keyParsed]) => {
           if (request.query.filter[key] !== undefined) {
-            filter[keyParsed] = request.query.filter[key];
+            const rawValue = request.query.filter[key];
+
+            if (Array.isArray(rawValue)) {
+              filter[keyParsed] = rawValue.map((val) => parseValue(val));
+            } else if (typeof rawValue === 'string' && rawValue.includes(',')) {
+              filter[keyParsed] = rawValue
+                .split(',')
+                .map((val) => parseValue(val.trim()));
+            } else {
+              filter[keyParsed] = parseValue(rawValue);
+            }
           }
         });
       }

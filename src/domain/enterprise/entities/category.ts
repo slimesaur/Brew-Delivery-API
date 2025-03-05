@@ -32,6 +32,7 @@ export class Category extends Entity<CategoryProps> {
       {
         ...props,
         createdAt: props.createdAt ?? new Date(),
+        sequence: props.sequence ?? 0,
       },
       id,
     );

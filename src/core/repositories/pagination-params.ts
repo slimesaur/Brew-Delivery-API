@@ -3,7 +3,12 @@ export interface PaginationParamsOptions<T extends string, Y extends string> {
   page: number;
   limit: number;
   search?: string;
-  filter?: Partial<Record<T, string | number | string[] | number[]>>;
+  filter?: Partial<
+    Record<
+      T,
+      string | number | boolean | null | (string | number | boolean | null)[]
+    >
+  >;
   sort?: Partial<Record<Y, string>>;
 }
 
@@ -13,7 +18,12 @@ export class PaginationParams<T extends string, Y extends string> {
   public page: number;
   public limit: number;
   public search?: string;
-  public filter?: Partial<Record<T, string | number | string[] | number[]>>;
+  public filter?: Partial<
+    Record<
+      T,
+      string | number | boolean | null | (string | number | boolean | null)[]
+    >
+  >;
   public sort?: Partial<Record<Y, Sort>>;
   public company?: string;
 
