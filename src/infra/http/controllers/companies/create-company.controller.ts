@@ -16,9 +16,9 @@ const bodySchema = z.object({
   state: z.string(),
   country: z.string(),
   postal_code: z.string(),
-  latitude: z.number(),
-  longitude: z.number(),
-  tax: z.number(),
+  latitude: z.coerce.number(),
+  longitude: z.coerce.number(),
+  tax: z.coerce.number(),
   foody_token: z.string().optional(),
 });
 

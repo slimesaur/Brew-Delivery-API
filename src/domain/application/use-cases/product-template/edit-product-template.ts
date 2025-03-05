@@ -16,7 +16,7 @@ interface EditProductTemplateUseCaseRequest {
   productTemplateId: string;
   name?: string;
   sku?: string;
-  description?: string;
+  description?: string | null;
   sequence?: number;
   standardPrice?: number;
   categoryId?: string | null;

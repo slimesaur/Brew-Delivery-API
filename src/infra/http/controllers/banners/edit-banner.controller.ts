@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 const bodySchema = z.object({
   name: z.string().optional(),
-  sequence: z.number().optional(),
+  sequence: z.coerce.number().optional(),
   attachment_id: z.string().nullable().optional(),
   category_id: z.string().optional(),
   sub_category_id: z.string().optional(),
@@ -43,6 +43,6 @@ export class EditBannerController {
       throw response.value;
     }
 
-    return response.value;
+    return response.value.banner;
   }
 }

@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 const bodySchema = z.object({
   name: z.string(),
-  sequence: z.number(),
+  sequence: z.coerce.number(),
   attachment_id: z.string().optional(),
   category_id: z.string().optional(),
   sub_category_id: z.string().optional(),

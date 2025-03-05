@@ -15,8 +15,8 @@ import { z } from 'zod';
 
 const bodySchema = z.object({
   name: z.string(),
-  description: z.string().optional(),
-  sequence: z.number().optional(),
+  description: z.string().optional().nullable(),
+  sequence: z.coerce.number().optional(),
   parent_id: z.string().optional(),
   image_id: z.string().nullable().optional(),
   selected_image_id: z.string().nullable().optional(),
@@ -68,6 +68,6 @@ export class EditCategoryController {
       throw response.value;
     }
 
-    return response.value;
+    return response.value.category;
   }
 }

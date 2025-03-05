@@ -6,10 +6,10 @@ import { Controller, HttpCode, Param, Body, Patch } from '@nestjs/common';
 import { z } from 'zod';
 
 const bodySchema = z.object({
-  base_value: z.number().optional(),
-  per_km_value: z.number().optional(),
-  max_distance: z.number().optional(),
-  other_values: z.record(z.number()).optional(),
+  base_value: z.coerce.number().optional(),
+  per_km_value: z.coerce.number().optional(),
+  max_distance: z.coerce.number().optional(),
+  other_values: z.record(z.coerce.number()).optional(),
 });
 
 const bodyValidationPipe = new ZodValidationPipe(bodySchema);

@@ -5,7 +5,7 @@ import { Controller, HttpCode, Param, Body, Patch } from '@nestjs/common';
 import { z } from 'zod';
 
 const bodySchema = z.object({
-  price: z.number().optional(),
+  price: z.coerce.number().optional(),
   metadata: z.record(z.any()).optional(),
   active: z.boolean().optional(),
 });
@@ -38,6 +38,6 @@ export class EditProductProductController {
       throw response.value;
     }
 
-    return response.value;
+    return response.value.productProduct;
   }
 }

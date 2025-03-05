@@ -33,8 +33,6 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
   async findMany(params: PaginationCategoryParams) {
     const { limit, page, filter } = new PaginationParams(params);
 
-    console.log(filter);
-
     const where = await applyFilters<Prisma.CategoryWhereInput>({
       appliedFiltersInput: {
         name: filter?.name,
@@ -49,8 +47,6 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
         }),
       },
     });
-
-    console.log(JSON.stringify(where));
 
     const categories = await this.prisma.category.findMany({
       where,

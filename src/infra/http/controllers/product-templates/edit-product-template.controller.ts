@@ -1,18 +1,27 @@
 import { EditProductTemplateUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
+import { FileDecorator, FileDecorated } from '@/infra/http/decorators';
 import { ZodValidationPipe } from '@/infra/http/pipes';
-import { Controller, HttpCode, Param, Body, Patch } from '@nestjs/common';
+import {
+  Controller,
+  HttpCode,
+  Param,
+  Body,
+  Patch,
+  UseInterceptors,
+} from '@nestjs/common';
+import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { z } from 'zod';
 
 const bodySchema = z.object({
   name: z.string().optional(),
   sku: z.string().optional(),
-  sequence: z.number().optional(),
+  sequence: z.coerce.number().optional(),
   attachment_id: z.string().nullable().optional(),
   category_id: z.string().nullable().optional(),
   sub_category_id: z.string().nullable().optional(),
-  description: z.string().optional(),
-  standardPrice: z.number().optional(),
+  description: z.string().optional().nullable(),
+  standardPrice: z.coerce.number().optional(),
   metadata: z.record(z.any()).optional(),
 });
 
@@ -27,9 +36,14 @@ export class EditProductTemplateController {
 
   @Patch()
   @HttpCode(200)
+  @UseInterceptors(AnyFilesInterceptor())
   async handle(
     @Body(bodyValidationPipe) body: BodySchema,
     @Param('id') id: string,
+    @FileDecorator({
+      image: { maxSize: 1024 * 1024 * 2, fileType: '.(png|jpg|jpeg)' },
+    })
+    { image }: FileDecorated<'image'>,
   ) {
     const {
       name,
@@ -49,6 +63,7 @@ export class EditProductTemplateController {
       sku,
       sequence,
       subCategoryId: sub_category_id,
+      attachment: image,
       attachmentId: attachment_id,
       categoryId: category_id,
       standardPrice,
@@ -60,6 +75,6 @@ export class EditProductTemplateController {
       throw response.value;
     }
 
-    return response.value;
+    return response.value.productTemplate;
   }
 }

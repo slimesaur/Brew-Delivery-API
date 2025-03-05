@@ -7,7 +7,7 @@ import { z } from 'zod';
 
 const bodySchema = z.object({
   product_template_id: z.string(),
-  price: z.number(),
+  price: z.coerce.number(),
   metadata: z.record(z.any()).optional(),
   active: z.boolean().optional(),
 });

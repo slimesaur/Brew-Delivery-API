@@ -1,13 +1,15 @@
 import { RegisterCategoryUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
+import { FileDecorator, FileDecorated } from '@/infra/http/decorators';
 import { ZodValidationPipe } from '@/infra/http/pipes';
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, UseInterceptors } from '@nestjs/common';
+import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { z } from 'zod';
 
 const bodySchema = z.object({
   name: z.string(),
   description: z.string().optional(),
-  sequence: z.number().optional(),
+  sequence: z.coerce.number().optional(),
   parent_id: z.string().optional(),
   image_id: z.string().optional(),
   selected_image_id: z.string().optional(),
@@ -23,7 +25,15 @@ export class CreateCategoryController {
   constructor(private registerCategory: RegisterCategoryUseCase) {}
 
   @Post()
-  async handle(@Body(bodyValidationPipe) body: BodySchema) {
+  @UseInterceptors(AnyFilesInterceptor())
+  async handle(
+    @Body(bodyValidationPipe) body: BodySchema,
+    @FileDecorator({
+      image: { maxSize: 1024 * 1024 * 2, fileType: '.(png|jpg|jpeg)' },
+      selected_image: { maxSize: 1024 * 1024 * 2, fileType: '.(png|jpg|jpeg)' },
+    })
+    { image, selected_image }: FileDecorated<'image' | 'selected_image'>,
+  ) {
     const {
       name,
       description,
@@ -40,6 +50,8 @@ export class CreateCategoryController {
       parentId: parent_id,
       selectedImageId: selected_image_id,
       sequence,
+      image,
+      selectedImage: selected_image,
     });
 
     if (result.isLeft()) {

@@ -1,7 +1,7 @@
 import { UploadParams, Uploader } from '@/domain/application/storage/uploader';
 import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import fs from 'node:fs/promises';
+import { mkdir, writeFile, access, unlink } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 
 import { EnvService } from '../env/env.service';
@@ -29,12 +29,12 @@ export class LocalStorage implements Uploader {
     customUrl,
   }: UploadParams): Promise<{ url: string }> {
     try {
-      await fs.mkdir(this.tmpDir, { recursive: true });
+      await mkdir(this.tmpDir, { recursive: true });
 
       const uniqueFileName = customUrl || randomUUID().toString();
       const filePath = join(this.tmpDir, uniqueFileName);
 
-      await fs.writeFile(filePath, body);
+      await writeFile(filePath, body);
 
       this.logger.log(`File uploaded: ${filePath}`);
 
@@ -52,8 +52,8 @@ export class LocalStorage implements Uploader {
     const filePath = join(this.tmpDir, url);
 
     try {
-      await fs.access(filePath);
-      await fs.unlink(filePath);
+      await access(filePath);
+      await unlink(filePath);
       this.logger.log(`File deleted: ${filePath}`);
     } catch (error) {
       if (error instanceof Error) {

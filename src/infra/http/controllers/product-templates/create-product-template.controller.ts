@@ -1,18 +1,20 @@
 import { RegisterProductTemplateUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
+import { FileDecorator, FileDecorated } from '@/infra/http/decorators';
 import { ZodValidationPipe } from '@/infra/http/pipes';
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, UseInterceptors } from '@nestjs/common';
+import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { z } from 'zod';
 
 const bodySchema = z.object({
   name: z.string(),
-  sequence: z.number(),
-  standard_price: z.number(),
+  sequence: z.coerce.number(),
+  standard_price: z.coerce.number(),
   sku: z.string().optional(),
   attachment_id: z.string().optional(),
   category_id: z.string().optional(),
   sub_category_id: z.string().optional(),
-  description: z.string().optional(),
+  description: z.string().optional().nullable(),
   metadata: z.record(z.any()).optional(),
 });
 
@@ -28,7 +30,14 @@ export class CreateProductTemplateController {
   ) {}
 
   @Post()
-  async handle(@Body(bodyValidationPipe) body: BodySchema) {
+  @UseInterceptors(AnyFilesInterceptor())
+  async handle(
+    @Body(bodyValidationPipe) body: BodySchema,
+    @FileDecorator({
+      image: { maxSize: 1024 * 1024 * 2, fileType: '.(png|jpg|jpeg)' },
+    })
+    { image }: FileDecorated<'image'>,
+  ) {
     const {
       name,
       sequence,
@@ -47,6 +56,7 @@ export class CreateProductTemplateController {
       sequence,
       subCategoryId: sub_category_id,
       attachmentId: attachment_id,
+      attachment: image,
       categoryId: category_id,
       standardPrice: standard_price,
       description,

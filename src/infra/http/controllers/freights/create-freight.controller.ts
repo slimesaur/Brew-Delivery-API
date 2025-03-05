@@ -6,10 +6,10 @@ import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { z } from 'zod';
 
 const bodySchema = z.object({
-  base_value: z.number(),
-  per_km_value: z.number(),
-  max_distance: z.number(),
-  other_values: z.record(z.number()).optional(),
+  base_value: z.coerce.number(),
+  per_km_value: z.coerce.number(),
+  max_distance: z.coerce.number(),
+  other_values: z.record(z.coerce.number()).optional(),
   company_id: z.string().optional(),
 });
 
