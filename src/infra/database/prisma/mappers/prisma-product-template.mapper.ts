@@ -8,10 +8,15 @@ import { resolveValue } from '@/utils/resolve-value';
 import {
   ProductTemplate as PrismaProductTemplate,
   Prisma,
+  Attachment,
 } from '@prisma/client';
 
+interface RawProductTemplate extends PrismaProductTemplate {
+  attachment?: Attachment | null;
+}
+
 export class PrismaProductTemplateMapper {
-  static toDomain(raw: PrismaProductTemplate): ProductTemplate {
+  static toDomain(raw: RawProductTemplate): ProductTemplate {
     return ProductTemplate.create(
       {
         name: raw.name,
@@ -23,6 +28,7 @@ export class PrismaProductTemplateMapper {
           null,
           (value) => new UniqueEntityID(value),
         ),
+        attachmentUrl: raw.attachment?.url ?? undefined,
         categoryId: resolveValue(
           raw.category_id,
           null,

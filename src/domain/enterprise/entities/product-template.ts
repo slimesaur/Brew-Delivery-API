@@ -9,6 +9,7 @@ export interface ProductTemplateProps {
   description?: string | null;
   sequence?: number | null;
   attachmentId?: UniqueEntityID | null;
+  attachmentUrl?: string;
   categoryId?: UniqueEntityID | null;
   subCategoryId?: UniqueEntityID | null;
   standardPrice: Amount;
