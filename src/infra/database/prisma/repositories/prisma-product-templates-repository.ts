@@ -91,7 +91,9 @@ export class PrismaProductTemplatesRepository
               category_id: category_id.filter as string,
             },
             {
-              subcategory_id: category_id.filter as string,
+              category: {
+                parent_id: category_id?.filter as string,
+              },
             },
           ],
         }),
@@ -103,6 +105,9 @@ export class PrismaProductTemplatesRepository
       skip: (page - 1) * limit,
       where,
       orderBy: sort,
+      include: {
+        attachment: true,
+      },
     });
 
     const total = await this.prisma.productTemplate.count({
