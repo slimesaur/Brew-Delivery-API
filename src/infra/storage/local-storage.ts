@@ -28,17 +28,24 @@ export class LocalStorage implements Uploader {
     body,
     customUrl,
   }: UploadParams): Promise<{ url: string }> {
-    const uniqueFileName = customUrl || `${randomUUID()}-${fileName}`;
+    try {
+      await fs.mkdir(this.tmpDir, { recursive: true });
 
-    const filePath = join(this.tmpDir, uniqueFileName);
+      const uniqueFileName = customUrl || randomUUID().toString();
+      const filePath = join(this.tmpDir, uniqueFileName);
 
-    await fs.writeFile(filePath, body);
+      await fs.writeFile(filePath, body);
 
-    this.logger.log(`File uploaded: ${filePath}`);
+      this.logger.log(`File uploaded: ${filePath}`);
 
-    return {
-      url: uniqueFileName,
-    };
+      return {
+        url: uniqueFileName,
+      };
+    } catch (error) {
+      this.logger.error(`Error uploading file: ${fileName}`);
+      this.logger.error(error);
+      throw new Error('Error uploading file locally');
+    }
   }
 
   async delete(url: string): Promise<void> {
@@ -46,11 +53,22 @@ export class LocalStorage implements Uploader {
 
     try {
       await fs.access(filePath);
-    } catch {
-      this.logger.debug(`File not found: ${filePath}`);
-      return;
+      await fs.unlink(filePath);
+      this.logger.log(`File deleted: ${filePath}`);
+    } catch (error) {
+      if (error instanceof Error) {
+        if ('code' in error && error.code === 'ENOENT') {
+          this.logger.warn(`File not found: ${filePath}`);
+        } else {
+          this.logger.error(`Error deleting file: ${filePath}`);
+          this.logger.error(error);
+          throw new Error('Error deleting file');
+        }
+      } else {
+        this.logger.error(`Unexpected error deleting file: ${filePath}`);
+        this.logger.error(error);
+        throw new Error('Unexpected error deleting file');
+      }
     }
-
-    await fs.unlink(filePath);
   }
 }

@@ -1,12 +1,21 @@
 import { EditCategoryUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
+import { FileDecorator, FileDecorated } from '@/infra/http/decorators';
 import { ZodValidationPipe } from '@/infra/http/pipes';
-import { Controller, HttpCode, Param, Body, Patch } from '@nestjs/common';
+import {
+  Controller,
+  HttpCode,
+  Param,
+  Body,
+  Patch,
+  UseInterceptors,
+} from '@nestjs/common';
+import { AnyFilesInterceptor } from '@nestjs/platform-express';
 import { z } from 'zod';
 
 const bodySchema = z.object({
-  name: z.string().optional(),
-  description: z.string().optional().nullable(),
+  name: z.string(),
+  description: z.string().optional(),
   sequence: z.number().optional(),
   parent_id: z.string().optional(),
   image_id: z.string().nullable().optional(),
@@ -24,9 +33,15 @@ export class EditCategoryController {
 
   @Patch()
   @HttpCode(200)
+  @UseInterceptors(AnyFilesInterceptor())
   async handle(
     @Body(bodyValidationPipe) body: BodySchema,
     @Param('id') id: string,
+    @FileDecorator({
+      image: { maxSize: 1024 * 1024 * 2, fileType: '.(png|jpg|jpeg)' },
+      selected_image: { maxSize: 1024 * 1024 * 2, fileType: '.(png|jpg|jpeg)' },
+    })
+    { image, selected_image }: FileDecorated<'image' | 'selected_image'>,
   ) {
     const {
       name,
@@ -41,16 +56,18 @@ export class EditCategoryController {
       categoryId: id,
       name,
       description,
+      sequence,
       imageId: image_id,
       parentId: parent_id,
       selectedImageId: selected_image_id,
-      sequence,
+      image,
+      selectedImage: selected_image,
     });
 
     if (response.isLeft()) {
       throw response.value;
     }
 
-    return response.value.category;
+    return response.value;
   }
 }

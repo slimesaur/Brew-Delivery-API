@@ -47,12 +47,11 @@ export class R2Storage implements Uploader {
   }
 
   async upload({
-    fileName,
     fileType,
     body,
     customUrl,
   }: UploadParams): Promise<{ url: string }> {
-    const uniqueFileName = customUrl || `${randomUUID()}-${fileName}`;
+    const uniqueFileName = customUrl || randomUUID().toString();
 
     await this.client.send(
       new PutObjectCommand({
@@ -60,6 +59,7 @@ export class R2Storage implements Uploader {
         Key: uniqueFileName,
         ContentType: fileType,
         Body: body,
+        ACL: 'public-read',
       }),
     );
 
@@ -71,11 +71,18 @@ export class R2Storage implements Uploader {
   }
 
   async delete(url: string): Promise<void> {
-    await this.client.send(
-      new DeleteObjectCommand({
-        Bucket: this.bucketName,
-        Key: url,
-      }),
-    );
+    try {
+      await this.client.send(
+        new DeleteObjectCommand({
+          Bucket: this.bucketName,
+          Key: url,
+        }),
+      );
+    } catch (err) {
+      this.logger.error(`Failed to delete file: ${url}`);
+      this.logger.error(err);
+
+      throw new Error('Error deleting file');
+    }
   }
 }
