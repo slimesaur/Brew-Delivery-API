@@ -28,6 +28,7 @@ interface RegisterCompanyUseCaseRequest {
   longitude: number;
   tax: number;
   foodyToken?: string;
+  foodyWebhook?: string;
 }
 
 type RegisterCompanyUseCaseResponse = Either<
@@ -63,6 +64,7 @@ export class RegisterCompanyUseCase {
     longitude,
     tax,
     foodyToken,
+    foodyWebhook,
   }: RegisterCompanyUseCaseRequest): Promise<RegisterCompanyUseCaseResponse> {
     const companyWithCnpj = await this.companiesRepository.findByCnpj(cnpj);
 
@@ -106,6 +108,7 @@ export class RegisterCompanyUseCase {
       longitude,
       tax: taxParsed,
       foodyToken,
+      foodyWebhook,
     });
 
     await this.companiesRepository.create(company);

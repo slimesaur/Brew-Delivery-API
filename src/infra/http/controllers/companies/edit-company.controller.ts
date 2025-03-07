@@ -20,6 +20,7 @@ const bodySchema = z.object({
   longitude: z.coerce.number().optional(),
   tax: z.coerce.number().optional(),
   foody_token: z.string().optional(),
+  foody_webhook: z.string().optional(),
 });
 
 const bodyValidationPipe = new ZodValidationPipe(bodySchema);
@@ -53,6 +54,7 @@ export class EditCompanyController {
       state,
       tax,
       foody_token,
+      foody_webhook,
     } = body;
 
     const response = await this.useCase.execute({
@@ -72,6 +74,7 @@ export class EditCompanyController {
       state,
       tax,
       foodyToken: foody_token,
+      foodyWebhook: foody_webhook,
     });
 
     if (response.isLeft()) {
