@@ -1,5 +1,5 @@
 import {
-  ApiIntegration,
+  ExternalIntegration,
   CancelationReason,
   Reason,
 } from '@/domain/application/integrations';
@@ -9,12 +9,12 @@ import { Injectable } from '@nestjs/common';
 import { IFoodIntegrations } from './ifood/services/ifood-integrations.service';
 
 @Injectable()
-export class IntegrationsService extends ApiIntegration {
+export class IntegrationsService extends ExternalIntegration {
   constructor(private ifood: IFoodIntegrations) {
     super();
   }
 
-  private getSerivce(provider: OrderProvider): ApiIntegration | null {
+  private getSerivce(provider: OrderProvider): ExternalIntegration | null {
     if (provider === 'IFOOD') return this.ifood;
 
     return null;

@@ -1,1 +1,1 @@
-export * from './api-integration';
+export * from './external-integration';

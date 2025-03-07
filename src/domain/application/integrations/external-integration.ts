@@ -10,7 +10,7 @@ export interface Reason {
   cancellationCode: string;
 }
 
-export abstract class ApiIntegration {
+export abstract class ExternalIntegration {
   abstract getCompanyStatus(
     provider: OrderProvider,
     merchantId: string,

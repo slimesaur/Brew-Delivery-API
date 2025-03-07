@@ -6,6 +6,7 @@ import { AuthModule } from '../auth/auth.module';
 import { CryptographyModule } from '../cryptography/cryptography.module';
 import { DatabaseModule } from '../database/database.module';
 import { DeliveryModule } from '../delivery/delivery.module';
+import { IntegrationsModule } from '../integrations/integrations.module';
 import { StorageModule } from '../storage/storage.module';
 import { ValidatorModule } from '../validator/validator.module';
 import * as Controllers from './controllers';
@@ -19,6 +20,7 @@ import { TransformInterceptor } from './interceptors';
     ValidatorModule,
     AuthModule,
     DeliveryModule,
+    IntegrationsModule,
   ],
   controllers: [...Object.values(Controllers)],
   providers: [

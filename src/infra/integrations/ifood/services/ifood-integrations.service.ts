@@ -1,5 +1,5 @@
 import {
-  ApiIntegration,
+  ExternalIntegration,
   CancelationReason,
   Reason,
 } from '@/domain/application/integrations';
@@ -10,7 +10,7 @@ import axios from 'axios';
 import { IFoodService } from '../auth/api.service';
 
 @Injectable()
-export class IFoodIntegrations extends ApiIntegration {
+export class IFoodIntegrations extends ExternalIntegration {
   private readonly logger = new Logger(IFoodIntegrations.name);
 
   constructor(private service: IFoodService) {

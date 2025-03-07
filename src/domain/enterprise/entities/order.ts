@@ -156,6 +156,48 @@ export class Order extends AggregateRoot<OrderProps> {
     this.dispatchChangeEvent();
   }
 
+  public approve(userId: UniqueEntityID) {
+    this.update({
+      approvedAt: new Date(),
+      approvedBy: userId,
+      status: 'APPROVED',
+    });
+  }
+
+  public startPreparation() {
+    this.update({
+      updatedAt: new Date(),
+    });
+  }
+
+  public markAsReady() {
+    this.update({
+      updatedAt: new Date(),
+    });
+  }
+
+  public dispatch() {
+    this.update({
+      updatedAt: new Date(),
+    });
+  }
+
+  public cancel(userId: UniqueEntityID, reason: string) {
+    this.update({
+      cancelledBy: userId,
+      cancelledReason: reason,
+      cancelledAt: new Date(),
+    });
+  }
+
+  public reject(userId: UniqueEntityID, reason: string) {
+    this.update({
+      rejectedBy: userId,
+      rejectedReason: reason,
+      rejectedAt: new Date(),
+    });
+  }
+
   public update(props: Partial<Pick<OrderProps, keyof OrderProps>>) {
     super.update(props);
 

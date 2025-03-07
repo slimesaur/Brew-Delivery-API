@@ -1,0 +1,61 @@
+import { Either, left, right } from '@/core/either';
+import {
+  ResourceNotFoundError,
+  UserWithoutPermissionError,
+} from '@/core/errors';
+import { Injectable } from '@nestjs/common';
+
+import { ExternalIntegration } from '../../integrations';
+import { OrdersRepository, UsersRepository } from '../../repositories';
+
+interface ListCancellationReasonsUseCaseRequest {
+  userId: string;
+  orderId: string;
+}
+
+type ListCancellationReasonsUseCaseResponse = Either<
+  ResourceNotFoundError | UserWithoutPermissionError,
+  {
+    reasons: Array<{
+      cancelCodeId: string;
+      description: string;
+    }>;
+  }
+>;
+
+@Injectable()
+export class ListCancellationReasonsUseCase {
+  constructor(
+    private usersRepository: UsersRepository,
+    private ordersRepository: OrdersRepository,
+    private integration: ExternalIntegration,
+  ) {}
+
+  async execute({
+    orderId,
+    userId,
+  }: ListCancellationReasonsUseCaseRequest): Promise<ListCancellationReasonsUseCaseResponse> {
+    const user = await this.usersRepository.findById(userId);
+
+    if (!user) {
+      return left(new ResourceNotFoundError('user_id', userId));
+    }
+
+    const order = await this.ordersRepository.findById(orderId);
+
+    if (!order) {
+      return left(new ResourceNotFoundError('order_id', orderId));
+    }
+
+    if (!user.isAdmin && !user.companyId?.equals(order.get('companyId'))) {
+      return left(new UserWithoutPermissionError());
+    }
+
+    const reasons = await this.integration.listCancellationReasons(
+      order.get('provider'),
+      order.get('externalId') || order.id.toString(),
+    );
+
+    return right({ reasons });
+  }
+}
