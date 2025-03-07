@@ -6,6 +6,7 @@ import { Order } from '../../enterprise/entities';
 export enum OrderFilters {
   coupon = 'coupon',
   display_id = 'displayId',
+  client_name = 'clientName',
 }
 
 export enum OrderSort {

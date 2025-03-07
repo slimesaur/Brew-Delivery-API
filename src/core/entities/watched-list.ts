@@ -20,7 +20,7 @@ export abstract class WatchedList<T> {
   public getUpdatedItems(): T[] {
     return this.currentItems.filter((item) => {
       return (
-        !this.new.some((v) => this.compareItems(item, v)) ||
+        !this.new.some((v) => this.compareItems(item, v)) &&
         !this.removed.some((v) => this.compareItems(item, v))
       );
     });

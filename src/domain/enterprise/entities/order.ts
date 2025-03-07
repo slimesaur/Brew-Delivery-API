@@ -165,20 +165,31 @@ export class Order extends AggregateRoot<OrderProps> {
   }
 
   public startPreparation() {
+    const metadata = this.props.metadata || {};
     this.update({
       updatedAt: new Date(),
+      metadata: {
+        ...metadata,
+        start_preparation: true,
+      },
     });
   }
 
   public markAsReady() {
+    const metadata = this.props.metadata || {};
     this.update({
       updatedAt: new Date(),
+      metadata: {
+        ...metadata,
+        mark_as_ready: true,
+      },
     });
   }
 
   public dispatch() {
     this.update({
       updatedAt: new Date(),
+      status: 'DELIVERING',
     });
   }
 

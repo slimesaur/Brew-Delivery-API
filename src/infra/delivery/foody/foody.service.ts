@@ -12,7 +12,6 @@ import {
   Company,
   Order,
   OrderDeliveryStatus,
-  OrderEvent,
 } from '@/domain/enterprise/entities';
 import { EnvService } from '@/infra/env/env.service';
 import { Injectable, Logger } from '@nestjs/common';
@@ -110,15 +109,12 @@ export class FoodyDeliveryService implements DeliveryService {
     const token = company.get('foodyToken');
 
     if (!token) {
-      const event = OrderEvent.create({
+      order.addEvent({
         code: 'FOODY_DELIVERY_TOKEN_MISSING',
         description: 'Company has no foodyToken',
         name: 'Foody Delivery Token Missing',
-        orderId: order.id,
         externalId: company.id.toString(),
       });
-
-      order.get('events').add(event);
 
       this.logger.warn(
         `Company ${company.id.toString()} - ${company.get('name')} has no foodyToken`,
@@ -195,16 +191,13 @@ export class FoodyDeliveryService implements DeliveryService {
         metadata.error = err;
       }
 
-      const event = OrderEvent.create({
+      order.addEvent({
         code: 'FOODY_DELIVERY_REQUEST_ERROR',
         name: 'Error on create delivery in Foody Delivery',
         description: 'Error on create delivery in Foody Delivery',
-        orderId: order.id,
         externalId: company.id.toString(),
         metadata,
       });
-
-      order.get('events').add(event);
     }
 
     return order;

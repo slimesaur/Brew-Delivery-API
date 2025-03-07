@@ -85,6 +85,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
         coupons: filter?.coupon,
         display_id: filter?.displayId,
         company: company,
+        client_name: filter?.clientName,
       },
       availableFilters: {
         company: async (company) => ({
@@ -107,6 +108,15 @@ export class PrismaOrdersRepository implements OrdersRepository {
         }),
         display_id: async (displayId) => ({
           OR: [{ display_id: displayId.filter as string | null }],
+        }),
+        client_name: async (clientName) => ({
+          OR: [
+            {
+              client_name: {
+                contains: clientName.filter as string,
+              },
+            },
+          ],
         }),
       },
     });

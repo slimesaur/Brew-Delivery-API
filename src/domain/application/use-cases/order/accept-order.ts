@@ -70,7 +70,11 @@ export class AcceptOrderUseCase {
       return left(new UserWithoutPermissionError());
     }
 
-    if (order.get('status') !== 'PENDING') {
+    if (
+      !['DRAFT', 'PENDING_PAYMENT', 'PROCESSING_PAYMENT', 'PENDING'].includes(
+        order.get('status'),
+      )
+    ) {
       return left(
         new BadError(
           'Não é possível aprovar pedidos que não estejam como pendentes',

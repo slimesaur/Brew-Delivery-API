@@ -3,7 +3,7 @@ import { Roles } from '@/infra/auth/roles';
 import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { Controller, Param, Post } from '@nestjs/common';
 
-@Controller('/orders/:id')
+@Controller('/orders/:id/accept')
 @Roles(['admin', 'employee'])
 export class AcceptOrderController {
   constructor(private acceptOrder: AcceptOrderUseCase) {}

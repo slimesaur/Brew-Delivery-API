@@ -185,7 +185,10 @@ export class PrismaOrderMapper {
     Prisma.OrderUncheckedUpdateInput,
     'events' | 'lines' | 'coupons' | 'payments'
   > {
-    return {
+    const values: Pick<
+      Prisma.OrderUncheckedUpdateInput,
+      'events' | 'lines' | 'coupons' | 'payments'
+    > = {
       events: {
         disconnect: order
           .get('events')
@@ -255,6 +258,12 @@ export class PrismaOrderMapper {
           })),
       },
       payments: {
+        delete: order
+          .get('payments')
+          .getRemovedItems()
+          .map((payment) => ({
+            id: payment.id.toString(),
+          })),
         connectOrCreate: order
           .get('payments')
           .getNewItems()
@@ -262,8 +271,26 @@ export class PrismaOrderMapper {
             where: { id: payment.id.toString() },
             create: this.removeOrderId(PrismaPaymentMapper.toPrisma(payment)),
           })),
+        update: order
+          .get('payments')
+          .getUpdatedItems()
+          .map((payment) => ({
+            where: { id: payment.id.toString() },
+            data: this.removeOrderId(PrismaPaymentMapper.toPrisma(payment)),
+          })),
       },
     };
+
+    Object.keys(values).map((key) => {
+      if (values[key]) {
+        if (!values[key]?.disconnect?.length) delete values[key].disconnect;
+        if (!values[key]?.udpate?.length) delete values[key].udpate;
+        if (!values[key]?.connectOrCreate?.length)
+          delete values[key].connectOrCreate;
+      }
+    });
+
+    return values;
   }
 
   static toNestedFieldsCreate(
