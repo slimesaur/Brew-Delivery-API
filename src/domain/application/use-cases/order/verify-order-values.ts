@@ -36,14 +36,16 @@ export class VerifyOrderValues {
       limit: lines.length,
       company: order.get('companyId').toString(),
       filter: {
-        id: lines.map((l) => l.id.toString()),
+        id: lines.map((l) => l.get('productId')!.toString()),
       },
       page: 0,
     });
 
     const hasErrors = lines
       .map((line) => {
-        const product = products.find((p) => line.id.equals(p.get('id')));
+        const product = products.find((p) =>
+          line.get('productId')!.equals(p.get('productTemplateId')),
+        );
 
         if (!product) {
           return new BadError(
@@ -60,7 +62,7 @@ export class VerifyOrderValues {
         }
 
         line.update({
-          productId: product.get('id'),
+          productId: product.get('productTemplateId'),
           sku: product.get('sku') || '',
           name: product.get('name'),
           unitPrice: product.get('price'),
@@ -90,6 +92,9 @@ export class VerifyOrderValues {
     if (freight.isLeft()) return freight;
 
     const fee = new Amount(freight.value.order.get('deliveryFee'));
+
+    if (fee.float < 0)
+      return left(new BadError('Localiação fora do raio de entrega'));
 
     const subtotal = listLines
       .getItems()

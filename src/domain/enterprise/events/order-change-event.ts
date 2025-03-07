@@ -15,4 +15,12 @@ export class OrderChangeEvent implements DomainEvent {
   getAggregateId(): UniqueEntityID {
     return this.order.id;
   }
+
+  isEqual(value: OrderChangeEvent) {
+    if (!this.order.id.equals(value.order.id)) return false;
+
+    if (!(value instanceof OrderChangeEvent)) return false;
+
+    return true;
+  }
 }

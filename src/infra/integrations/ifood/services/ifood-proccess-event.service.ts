@@ -84,7 +84,7 @@ export class IFoodProccessEvent {
 
     if (!company) {
       this.logger.error(
-        `Company with foody token ${event.merchantId} not found in the database`,
+        `Company with merchant id ${event.merchantId} not found in the database`,
       );
       return { status: HttpStatus.NOT_FOUND, error: 'Merchant not found' };
     }

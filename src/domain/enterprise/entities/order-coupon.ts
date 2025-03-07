@@ -7,6 +7,7 @@ import { CouponType } from '@prisma/client';
 export interface OrderCouponProps {
   orderId: UniqueEntityID;
   couponId: UniqueEntityID;
+  couponCode?: string;
   type: CouponType;
   appliedBy: UniqueEntityID;
   total: Amount;

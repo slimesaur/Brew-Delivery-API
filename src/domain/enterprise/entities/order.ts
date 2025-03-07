@@ -31,18 +31,20 @@ export type OrderDeliveryStatus =
   | 'CANCELLED' // that has been cancelled.
   | 'REJECTED'; // that has been rejected.
 
+export type OrderProvider =
+  | 'APP'
+  | 'BACKOFFICE'
+  | 'IFOOD'
+  | 'UBER_EATS'
+  | 'RAPPI'
+  | 'DELIVERY_CENTER'
+  | 'OTHER';
+
 export interface OrderProps {
   displayId?: string;
   status: OrderStatus;
   externalId?: string;
-  provider:
-    | 'APP'
-    | 'BACKOFFICE'
-    | 'IFOOD'
-    | 'UBER_EATS'
-    | 'RAPPI'
-    | 'DELIVERY_CENTER'
-    | 'OTHER';
+  provider: OrderProvider;
   createdAt: Date;
   updatedAt?: Date;
   rejectedReason?: string | null;

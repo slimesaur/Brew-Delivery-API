@@ -10,5 +10,6 @@ import * as Services from './services';
   imports: [EnvModule, DatabaseModule, IFoodAuthModule],
   controllers: [IFoodController],
   providers: [...Object.values(Services)],
+  exports: [Services.IFoodIntegrations],
 })
 export class IFoodModule {}

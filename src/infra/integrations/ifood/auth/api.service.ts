@@ -26,7 +26,7 @@ interface RouteValues {
   [Routes.MERCHANT_STATUS]: { merchantId: string };
   [Routes.MERCHANT_STATUS]: { merchantId: string };
   [Routes.INTERRUPTIONS]: { merchantId: string; interruptionId: string };
-  [Routes.INTERRUPTION_DELETE]: { orderId: string };
+  [Routes.INTERRUPTION_DELETE]: { merchantId: string; interruptionId: string };
   [Routes.ORDERS]: { orderId: string };
   [Routes.CONFIRM_ORDER]: { orderId: string };
   [Routes.START_ORDER]: { orderId: string };

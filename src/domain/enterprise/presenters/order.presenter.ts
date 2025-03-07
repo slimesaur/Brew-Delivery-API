@@ -9,6 +9,7 @@ class Presenter {
   static serialize(order: Order) {
     return {
       id: order.id.toString(),
+      display_id: order.get('displayId'),
       external_id: order.get('externalId'),
       provider: order.get('provider'),
       status: order.get('status'),

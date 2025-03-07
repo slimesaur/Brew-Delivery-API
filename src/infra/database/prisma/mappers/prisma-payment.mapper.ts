@@ -19,7 +19,7 @@ export class PrismaPaymentMapper {
           (value) => new UniqueEntityID(value),
         ),
         metadata: raw.meta as PaymentProps['metadata'],
-        amount: new Amount({ amount: raw.amount }),
+        amount: new Amount({ amount: raw.amount, isInteger: true }),
         createdAt: raw.created_at,
         updatedAt: raw.updated_at,
       },

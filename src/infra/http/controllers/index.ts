@@ -9,3 +9,4 @@ export * from './notifications';
 export * from './product-products';
 export * from './product-templates';
 export * from './sessions';
+export * from './orders';

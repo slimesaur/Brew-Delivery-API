@@ -35,8 +35,8 @@ export class PaginationParams<T extends string, Y extends string> {
     company,
     sort,
   }: Partial<PaginationParamsOptions<T, Y>> = {}) {
-    this.page = Number(page ?? 1);
-    this.limit = Number(limit ?? 40);
+    this.page = Number(page || 1);
+    this.limit = Number(limit || 40);
     this.search = search;
     this.filter = filter;
     this.sort = PaginationParams.parseSort(sort || {});

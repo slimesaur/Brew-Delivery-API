@@ -17,6 +17,10 @@ class CustomCreated implements DomainEvent {
   public getAggregateId(): UniqueEntityID {
     return this.aggregate.id;
   }
+
+  public isEqual(): boolean {
+    return false;
+  }
 }
 
 class Custom extends Entity<{}> {

@@ -432,13 +432,14 @@ model OrderEvent {
 }
 
 model OrderCoupon {
-  id         String   @id @default(uuid())
-  order_id   String
-  coupon_id  String
-  type       String
-  applied_by String
-  total      Int
-  created_at DateTime @default(now())
+  id          String   @id @default(uuid())
+  order_id    String
+  coupon_id   String
+  coupon_code String
+  type        String
+  applied_by  String
+  total       Int
+  created_at  DateTime @default(now())
 
   appliedBy User   @relation(fields: [applied_by], references: [id])
   order     Order  @relation(fields: [order_id], references: [id])

@@ -10,3 +10,4 @@ export * from './product-template';
 export * from './freight';
 export * from './freight';
 export * from './product-product';
+export * from './order';

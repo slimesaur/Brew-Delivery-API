@@ -39,7 +39,10 @@ export class PrismaProductTemplateMapper {
           null,
           (value) => new UniqueEntityID(value),
         ),
-        standardPrice: new Amount({ amount: raw.standard_price }),
+        standardPrice: new Amount({
+          amount: raw.standard_price,
+          isInteger: true,
+        }),
         metadata: raw.meta as ProductTemplateProps['metadata'],
         deletedAt: raw.deleted_at,
         createdAt: raw.created_at,

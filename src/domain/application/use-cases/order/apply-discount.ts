@@ -2,7 +2,7 @@ import { Either, left, right } from '@/core/either';
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { BadError, ResourceNotFoundError } from '@/core/errors';
-import { Order, ProductDetails, User } from '@/domain/enterprise/entities';
+import { Order } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
 import {
@@ -18,9 +18,7 @@ interface ApplyDiscountRequest {
 
 type ApplyDiscountResponse = Either<
   ResourceNotFoundError | BadError,
-  {
-    order: Order;
-  }
+  { order: Order }
 >;
 
 @Injectable()
@@ -35,150 +33,147 @@ export class ApplyDiscount {
   async execute({
     order,
   }: ApplyDiscountRequest): Promise<ApplyDiscountResponse> {
-    const listLines = order.get('lines');
-
-    const lines = listLines.getItems();
+    const lines = order.get('lines')?.getItems() ?? [];
+    const coupons = order.get('coupons')?.getItems() ?? [];
 
     const { data: products } = await this.productsRepository.findMany({
       limit: lines.length,
-      company: order.get('companyId').toString(),
-      filter: {
-        id: lines.map((l) => l.id.toString()),
-      },
+      company: order.get('companyId')?.toString(),
+      filter: { id: lines.map((l) => l.id.toString()) },
       page: 0,
     });
 
-    const coupons = order.get('coupons').getItems();
-
-    const { data } = await this.couponRepositories.findMany({
+    const { data: couponsData } = await this.couponRepositories.findMany({
       limit: coupons.length,
       page: 0,
-      company: order.get('companyId').toString(),
-      filter: {
-        id: coupons.map((c) => c.id.toString()),
-      },
+      company: order.get('companyId')?.toString(),
+      filter: { id: coupons.map((c) => c.id.toString()) },
     });
 
     const userId = order.get('clientId')?.toString();
-    let user: User | null = null;
+    const user = userId ? await this.usersRepository.findById(userId) : null;
 
-    if (userId) user = await this.usersRepository.findById(userId);
+    for (const coupon of coupons) {
+      const foundCoupon = couponsData.find((c) =>
+        c.couponId.equals(coupon.get('couponId')),
+      );
 
-    for await (const coupon of coupons) {
-      const find = data.find((c) => c.couponId.equals(coupon.get('couponId')));
-
-      if (!find || find.deletedAt || !find.active)
+      if (!foundCoupon || foundCoupon.deletedAt || !foundCoupon.active) {
         return left(
           new BadError('Cupom desativado! Por favor tente outro cupom'),
         );
+      }
 
-      if (find.isSingleUse) {
-        const result = await this.ordersRepository.findMany({
+      // Verificação de uso único
+      if (foundCoupon.isSingleUse) {
+        const existingOrders = await this.ordersRepository.findMany({
           limit: 2,
           page: 0,
-          filter: { coupon: find.couponId.toString() },
+          filter: { coupon: foundCoupon.couponId.toString() },
         });
 
-        if (result.total) {
+        if (existingOrders.total) {
           return left(new BadError('Cupom já utilizado pelo usuário!'));
         }
       }
 
-      if (find.limitOfUses < find.totalOfUsed) {
+      // Limite de uso do cupom
+      if (foundCoupon.limitOfUses <= foundCoupon.totalOfUsed) {
         return left(new BadError('Cupom esgotado!'));
       }
 
-      if (find.minimumOrders) {
-        if (user === null || typeof user === 'undefined')
-          return left(
-            new BadError('Necessário vincular sua conta para usar o cupom!'),
-          );
-
-        if (user!.get('totalPurchases') < find.minimumOrders) {
+      // Requisitos de pedidos mínimos do usuário
+      if (foundCoupon.minimumOrders) {
+        const totalPurchases = user?.props?.totalPurchases || 0;
+        if (totalPurchases < foundCoupon.minimumOrders) {
           return left(
             new BadError(
-              'Necessário ter atingido ' + find.minimumOrders + ' pedidos',
+              `Necessário ter atingido ${foundCoupon.minimumOrders} pedidos`,
             ),
           );
         }
       }
 
+      // Verificação de valor mínimo do pedido
       const subtotal = order.get('subtotal');
-
-      if (find.minimumOrderValue.float > subtotal.float) {
+      if (foundCoupon.minimumOrderValue.float > subtotal.float) {
         return left(
           new BadError(
-            'Necessário gastar ' +
-              find.minimumOrderValue.formatted +
-              ' no carrinho',
+            `Necessário gastar ${foundCoupon.minimumOrderValue.formatted} no carrinho`,
           ),
         );
       }
 
+      // Verificação de usuários permitidos
       if (
-        find.users?.length &&
-        !find.users.find((a) => a.id.equals(user?.id))
+        foundCoupon.users?.length &&
+        !foundCoupon.users.some((allowedUser) =>
+          allowedUser.id.equals(user?.id),
+        )
       ) {
-        return left(new BadError('Cupom não disponivel para esse usuário!'));
+        return left(new BadError('Cupom não disponível para esse usuário!'));
       }
 
+      // Verificação de validade do cupom
       const today = new Date();
-
-      if (find.expiresAt >= today)
+      if (foundCoupon.expiresAt <= today) {
         return left(
           new BadError('Cupom expirado! Por favor tente outro cupom'),
         );
+      }
 
-      const productsAvailables: UniqueEntityID[] = [];
+      // Filtrar produtos aplicáveis ao cupom
+      const productsAvailable: UniqueEntityID[] = [];
 
-      if (find.categories?.length) {
-        const result = await this.productsRepository.findMany({
+      if (foundCoupon.categories?.length) {
+        const categoryProducts = await this.productsRepository.findMany({
           limit: 999,
           page: 0,
-          company: order.get('companyId').toString(),
+          company: order.get('companyId')?.toString(),
           filter: {
-            category_id: find.categories.map((c) => c.id.toString()),
+            category_id: foundCoupon.categories.map((c) => c.id.toString()),
           },
         });
 
-        productsAvailables.push(
-          ...result.data.map((p) => p.get('productTemplateId')),
+        productsAvailable.push(
+          ...categoryProducts.data.map((p) => p.get('productTemplateId')),
         );
       }
 
-      if (find.products?.length) {
-        productsAvailables.push(...find.products.map((p) => p.id));
+      if (foundCoupon.products?.length) {
+        productsAvailable.push(...foundCoupon.products.map((p) => p.id));
       }
 
-      const includes = products.filter((p) =>
-        productsAvailables.find((id) => p.get('id').equals(id)),
+      const applicableProducts = products.filter((p) =>
+        productsAvailable.some((id) => p.get('id').equals(id)),
       );
 
-      if (!includes.length) {
+      if (!applicableProducts.length) {
         return left(new BadError('Sem produtos válidos para esse cupom'));
       }
 
-      if (find.type === 'FREE_SHIPPING') {
-        const value = new Amount(order.get('deliveryFee'));
-
-        if (find.maxDiscount?.float && value.float > find.maxDiscount.float) {
-          value.set(find.maxDiscount);
-        }
+      // Aplicação de desconto
+      if (foundCoupon.type === 'FREE_SHIPPING') {
+        const shippingFee = new Amount(order.get('deliveryFee'));
+        const discountValue = foundCoupon.maxDiscount?.float
+          ? Math.min(shippingFee.float, foundCoupon.maxDiscount.float)
+          : shippingFee.float;
 
         coupon.update({
-          total: new Amount(value),
+          total: new Amount({ amount: discountValue }),
           type: coupon.get('type'),
+          couponCode: foundCoupon.code,
         });
       } else if (
-        find.type === 'PERCENT_SHIPPING' ||
-        find.type === 'FIXED_SHIPPING'
+        foundCoupon.type === 'PERCENT_SHIPPING' ||
+        foundCoupon.type === 'FIXED_SHIPPING'
       ) {
-        let percentageValue = find.percentageValue;
+        let percentageValue = foundCoupon.percentageValue;
 
-        if (find.type === 'FIXED_SHIPPING') {
+        if (foundCoupon.type === 'FIXED_SHIPPING') {
           const fee = new Amount(order.get('deliveryFee'));
 
-          const value = new Amount(find.fixedValue);
+          const value = new Amount(foundCoupon.fixedValue);
 
           if (fee.float < value.float) value.set(fee);
 
@@ -190,19 +185,20 @@ export class ApplyDiscount {
         );
 
         if (
-          find.maxDiscount?.float &&
-          discount.float > find.maxDiscount.float
+          foundCoupon.maxDiscount?.float &&
+          discount.float > foundCoupon.maxDiscount.float
         ) {
-          discount.set(find.maxDiscount);
+          discount.set(foundCoupon.maxDiscount);
         }
 
         coupon.update({
           total: new Amount(discount),
           type: coupon.get('type'),
+          couponCode: foundCoupon.code,
         });
       } else {
         const linesToDiscount = lines.filter((l) =>
-          productsAvailables.find((id) => l.get('productId')?.equals(id)),
+          productsAvailable.some((id) => l.get('productId')?.equals(id)),
         );
 
         const sum = linesToDiscount.reduce(
@@ -210,54 +206,48 @@ export class ApplyDiscount {
           new Amount(),
         );
 
-        let percentage = 0;
+        let percentage =
+          foundCoupon.type === 'PERCENTAGE' ? foundCoupon.percentageValue : 0;
 
-        if (find.type === 'PERCENTAGE') {
-          percentage = find.percentageValue;
-        } else {
-          const value = new Amount(find.fixedValue);
+        if (foundCoupon.type === 'FIXED') {
+          const fixedAmount = new Amount(foundCoupon.fixedValue);
 
-          if (sum.float < value.float) value.set(sum);
-
-          percentage = value.mul(100).div(sum.float).float;
+          if (sum.float < fixedAmount.float) fixedAmount.set(sum);
+          percentage = fixedAmount.mul(100).div(sum.float).float;
         }
 
-        const discount = new Amount(sum).discount(percentage);
+        const totalDiscount = new Amount(sum).discount(percentage);
 
         if (
-          find.maxDiscount?.float &&
-          discount.float > find.maxDiscount.float
+          foundCoupon.maxDiscount?.float &&
+          totalDiscount.float > foundCoupon.maxDiscount.float
         ) {
-          discount.set(find.maxDiscount);
-          percentage = sum.percentage(discount).float;
+          totalDiscount.set(foundCoupon.maxDiscount);
+          percentage = sum.percentage(totalDiscount).float;
         }
 
-        const totalDiscount = new Amount();
+        linesToDiscount.forEach((l) => {
+          const subtotal = new Amount(l.get('subtotal'));
+          const total = subtotal.discount(percentage);
 
-        linesToDiscount.map((l) => {
-          const value = new Amount(l.get('subtotal'));
-
-          const total = new Amount(value).discount(percentage);
-
-          const discountValue = value.sub(discount);
-
-          totalDiscount.add(discountValue);
-
+          const discount = new Amount(subtotal).sub(total);
           l.update({
             total: total,
-            discount: discountValue,
+            discount,
             percentageDiscount: percentage,
-            fixedDiscount: discountValue,
+            fixedDiscount: discount,
           });
         });
 
         coupon.update({
-          total: new Amount(totalDiscount),
+          total: totalDiscount,
           type: coupon.get('type'),
+          couponCode: foundCoupon.code,
         });
       }
     }
 
+    // Atualização do pedido com os descontos aplicados
     const discount = coupons.reduce(
       (acc, cur) => acc.add(cur.get('total')),
       new Amount(),
@@ -266,7 +256,7 @@ export class ApplyDiscount {
       order.get('deliveryFee'),
     );
 
-    if (discount > total) discount.set(total);
+    if (discount.float > total.float) discount.set(total);
 
     order.update({ discount, total: total.sub(discount) });
 

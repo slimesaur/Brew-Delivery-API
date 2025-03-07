@@ -5,10 +5,11 @@ import { Order } from '../../enterprise/entities';
 
 export enum OrderFilters {
   coupon = 'coupon',
+  display_id = 'displayId',
 }
 
 export enum OrderSort {
-  name = 'name',
+  display_id = 'displayId',
 }
 
 export type PaginationOrderParams = PaginationParamsOptions<

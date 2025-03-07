@@ -221,7 +221,7 @@ export class RegisterOrderUseCase {
 
     order = applyDiscount.value.order;
 
-    if (order.get('displayId')) {
+    if (!order.get('displayId')) {
       const displayId = await this.sequencesRepository.getSequence(
         'order',
         order.get('companyId').toString(),

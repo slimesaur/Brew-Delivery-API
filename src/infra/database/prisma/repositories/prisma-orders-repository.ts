@@ -7,9 +7,11 @@ import {
 } from '@/domain/application/repositories/orders-repository';
 import { Order } from '@/domain/enterprise/entities/order';
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 
 import { PrismaOrderMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
+import { applyFilters } from '../utils/apply-filters';
 
 @Injectable()
 export class PrismaOrdersRepository implements OrdersRepository {
@@ -76,8 +78,51 @@ export class PrismaOrdersRepository implements OrdersRepository {
   }
 
   async findMany(params: PaginationOrderParams) {
-    const { limit, page } = new PaginationParams(params);
-    const orders = await this.prisma.order.findMany({});
+    const { limit, page, filter, company } = new PaginationParams(params);
+
+    const where = await applyFilters<Prisma.OrderWhereInput>({
+      appliedFiltersInput: {
+        coupons: filter?.coupon,
+        display_id: filter?.displayId,
+        company: company,
+      },
+      availableFilters: {
+        company: async (company) => ({
+          AND: [
+            {
+              company_id: company.filter as string,
+            },
+          ],
+        }),
+        coupons: async (coupon) => ({
+          OR: [
+            {
+              coupons: {
+                some: {
+                  coupon_id: coupon.filter as string,
+                },
+              },
+            },
+          ],
+        }),
+        display_id: async (displayId) => ({
+          OR: [{ display_id: displayId.filter as string | null }],
+        }),
+      },
+    });
+
+    const orders = await this.prisma.order.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: { created_at: 'desc' },
+      include: {
+        lines: true,
+        coupons: true,
+        payments: true,
+        events: true,
+      },
+    });
 
     const total = await this.prisma.order.count();
 

@@ -19,3 +19,4 @@ export * from './prisma-order-event.mapper';
 export * from './prisma-order-coupon.mapper';
 export * from './prisma-metadata.mapper';
 export * from './prisma-sequence.mapper';
+export * from './prisma-coupon-detail.mapper';

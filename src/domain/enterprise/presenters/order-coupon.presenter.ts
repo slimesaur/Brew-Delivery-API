@@ -5,6 +5,7 @@ class Presenter {
     return {
       id: orderCoupon.id.toString(),
       order_id: orderCoupon.get('orderId').toString(),
+      coupon_code: orderCoupon.get('couponCode'),
       coupon_id: orderCoupon.get('couponId').toString(),
       type: orderCoupon.get('type'),
       applied_by: orderCoupon.get('appliedBy').toString(),
