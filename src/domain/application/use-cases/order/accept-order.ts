@@ -7,8 +7,13 @@ import {
 import { Order } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
+import { DeliveryService } from '../../delivery';
 import { ExternalIntegration } from '../../integrations';
-import { OrdersRepository, UsersRepository } from '../../repositories';
+import {
+  CompaniesRepository,
+  OrdersRepository,
+  UsersRepository,
+} from '../../repositories';
 
 interface AcceptOrderUseCaseRequest {
   orderId: string;
@@ -25,9 +30,11 @@ type AcceptOrderUseCaseResponse = Either<
 @Injectable()
 export class AcceptOrderUseCase {
   constructor(
+    private companiesRepository: CompaniesRepository,
     private ordersRepository: OrdersRepository,
     private usersRepository: UsersRepository,
     private integration: ExternalIntegration,
+    private delivery: DeliveryService,
   ) {}
 
   async execute({
@@ -46,7 +53,20 @@ export class AcceptOrderUseCase {
       return left(new ResourceNotFoundError('user_id', userId));
     }
 
-    if (!user.isAdmin && !user.companyId?.equals(order.get('companyId'))) {
+    const company = await this.companiesRepository.findById(
+      order.get('companyId').toString(),
+    );
+
+    if (!company) {
+      return left(
+        new ResourceNotFoundError(
+          'company_id',
+          order.get('companyId').toString(),
+        ),
+      );
+    }
+
+    if (!user.isAdmin && !user.companyId?.equals(company.id)) {
       return left(new UserWithoutPermissionError());
     }
 
@@ -67,6 +87,8 @@ export class AcceptOrderUseCase {
       order.get('provider'),
       order.get('externalId') || order.id.toString(),
     );
+
+    await this.delivery.request(order, company);
 
     order.approve(user.id);
 
