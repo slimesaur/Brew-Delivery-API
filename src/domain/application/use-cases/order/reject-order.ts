@@ -52,7 +52,11 @@ export class RejectOrderUseCase {
       return left(new UserWithoutPermissionError());
     }
 
-    if (order.get('status') !== 'PENDING') {
+    if (
+      !['DRAFT', 'PENDING_PAYMENT', 'PROCESSING_PAYMENT', 'PENDING'].includes(
+        order.get('status'),
+      )
+    ) {
       return left(
         new BadError('Só é possível rejeitar pedidos com status de PENDENTE'),
       );
