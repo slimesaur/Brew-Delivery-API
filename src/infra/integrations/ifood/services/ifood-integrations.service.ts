@@ -18,7 +18,7 @@ export class IFoodIntegrations extends ExternalIntegration {
   }
 
   async getCompanyStatus(_: OrderProvider, merchantId: string): Promise<any> {
-    const uri = this.service.getPath(this.service.ROUTES.MERCHANT_STATUS, {
+    const uri = this.service.getPath('MERCHANT_STATUS', {
       merchantId,
     });
 
@@ -52,7 +52,7 @@ export class IFoodIntegrations extends ExternalIntegration {
     merchantId: string,
     interruptionId: string,
   ): Promise<void> {
-    const uri = this.service.getPath(this.service.ROUTES.INTERRUPTION_DELETE, {
+    const uri = this.service.getPath('INTERRUPTION_DELETE', {
       interruptionId: interruptionId,
       merchantId,
     });
@@ -79,7 +79,7 @@ export class IFoodIntegrations extends ExternalIntegration {
   }
 
   async confirmOrder(_: OrderProvider, orderId: string): Promise<void> {
-    const uri = this.service.getPath(this.service.ROUTES.CONFIRM_ORDER, {
+    const uri = this.service.getPath('CONFIRM_ORDER', {
       orderId,
     });
 
@@ -108,7 +108,7 @@ export class IFoodIntegrations extends ExternalIntegration {
     _: OrderProvider,
     orderId: string,
   ): Promise<void> {
-    const uri = this.service.getPath(this.service.ROUTES.START_ORDER, {
+    const uri = this.service.getPath('START_ORDER', {
       orderId,
     });
 
@@ -134,7 +134,7 @@ export class IFoodIntegrations extends ExternalIntegration {
   }
 
   async markOrderReady(_: OrderProvider, orderId: string): Promise<void> {
-    const uri = this.service.getPath(this.service.ROUTES.READY_ORDER, {
+    const uri = this.service.getPath('READY_ORDER', {
       orderId,
     });
 
@@ -162,7 +162,7 @@ export class IFoodIntegrations extends ExternalIntegration {
   }
 
   async dispatchOrder(_: OrderProvider, orderId: string): Promise<void> {
-    const uri = this.service.getPath(this.service.ROUTES.DISPATCH_ORDER, {
+    const uri = this.service.getPath('DISPATCH_ORDER', {
       orderId,
     });
 
@@ -193,12 +193,9 @@ export class IFoodIntegrations extends ExternalIntegration {
     _: OrderProvider,
     orderId: string,
   ): Promise<Array<CancelationReason>> {
-    const uri = this.service.getPath(
-      this.service.ROUTES.LIST_CANCELLATIONS_ORDER,
-      {
-        orderId,
-      },
-    );
+    const uri = this.service.getPath('LIST_CANCELLATIONS_ORDER', {
+      orderId,
+    });
 
     try {
       const { data } = await this.service.api.get(uri);
@@ -230,7 +227,7 @@ export class IFoodIntegrations extends ExternalIntegration {
     orderId: string,
     reason: Reason,
   ): Promise<void> {
-    const uri = this.service.getPath(this.service.ROUTES.CANCELLATION_ORDER, {
+    const uri = this.service.getPath('CANCELLATION_ORDER', {
       orderId,
     });
 
@@ -256,7 +253,7 @@ export class IFoodIntegrations extends ExternalIntegration {
   }
 
   async acceptDispute(_: OrderProvider, disputeId: string): Promise<void> {
-    const uri = this.service.getPath(this.service.ROUTES.ACCEPT_DISPUTE, {
+    const uri = this.service.getPath('ACCEPT_DISPUTE', {
       disputeId,
     });
 
@@ -282,7 +279,7 @@ export class IFoodIntegrations extends ExternalIntegration {
   }
 
   async rejectDispute(_: OrderProvider, disputeId: string): Promise<void> {
-    const uri = this.service.getPath(this.service.ROUTES.REJECT_DISPUTE, {
+    const uri = this.service.getPath('REJECT_DISPUTE', {
       disputeId,
     });
 
@@ -313,7 +310,7 @@ export class IFoodIntegrations extends ExternalIntegration {
     alternativeId: string,
     data: any,
   ): Promise<void> {
-    const uri = this.service.getPath(this.service.ROUTES.ALTERNATIVE_DISPUTE, {
+    const uri = this.service.getPath('ALTERNATIVE_DISPUTE', {
       alternativeId,
       disputeId,
     });
