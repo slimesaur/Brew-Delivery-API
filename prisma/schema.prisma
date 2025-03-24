@@ -481,6 +481,7 @@ enum PaymentMethod {
   CREDIT_CARD
   PIX
   ON_DELIVERY
+  IFOOD
 }
 
 model Payment {

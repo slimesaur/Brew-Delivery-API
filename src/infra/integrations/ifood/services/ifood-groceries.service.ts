@@ -3,7 +3,7 @@ import {
   OrdersRepository,
   ProductTemplatesRepository,
 } from '@/domain/application/repositories';
-import { Company, Order, PaymentMethod } from '@/domain/enterprise/entities';
+import { Company, Order } from '@/domain/enterprise/entities';
 import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 import axios from 'axios';
 
@@ -231,12 +231,9 @@ export class IfoodGroceries {
     });
 
     orderBag.payment.methods.forEach((payment) => {
-      const method: PaymentMethod =
-        payment.liability === 'IFOOD' ? 'CREDIT_CARD' : 'ON_DELIVERY';
-
       order.addPayment({
-        status: method === 'CREDIT_CARD' ? 'FINISHED' : 'PENDING',
-        method,
+        status: payment.liability === 'IFOOD' ? 'FINISHED' : 'PENDING',
+        method: 'IFOOD',
         paymentId: payment.uniqueId,
         amount: new Amount({ amount: payment.amount.value, isInteger: true }),
         metadata: {
@@ -245,6 +242,7 @@ export class IfoodGroceries {
             isInteger: true,
           }).float,
           brandCard: payment.card?.brand,
+          method: payment.name,
         },
       });
     });

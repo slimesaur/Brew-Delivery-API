@@ -4,7 +4,7 @@ import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
 
 export type PaymentStatus = 'PENDING' | 'FINISHED' | 'CANCELLED' | 'FAILED';
-export type PaymentMethod = 'CREDIT_CARD' | 'PIX' | 'ON_DELIVERY';
+export type PaymentMethod = 'CREDIT_CARD' | 'PIX' | 'ON_DELIVERY' | 'IFOOD';
 
 export interface PaymentProps {
   orderId: UniqueEntityID;

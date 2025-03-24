@@ -3,15 +3,10 @@ import {
   OrdersRepository,
   ProductTemplatesRepository,
 } from '@/domain/application/repositories';
-import { Company, Order, PaymentMethod } from '@/domain/enterprise/entities';
+import { Company, Order } from '@/domain/enterprise/entities';
 import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 
-import {
-  DeliveryBy,
-  IEventIFood,
-  IOrderDetails,
-  PaymentMethod as IfoodPaymentMethod,
-} from '../dtos';
+import { DeliveryBy, IEventIFood, IOrderDetails } from '../dtos';
 
 @Injectable()
 export class IfoodFood {
@@ -167,16 +162,9 @@ export class IfoodFood {
     });
 
     orderDetails.payments.methods.forEach((payment) => {
-      let method: PaymentMethod;
-
-      if (payment.type === 'ONLINE') {
-        if (payment.method === IfoodPaymentMethod.PIX) method = 'PIX';
-        else method = 'CREDIT_CARD';
-      } else method = 'ON_DELIVERY';
-
       order.addPayment({
         status: payment.type === 'ONLINE' ? 'FINISHED' : 'PENDING',
-        method,
+        method: 'IFOOD',
         paymentId: payment.transaction?.authorizationCode,
         amount: new Amount({ amount: payment.value }),
         metadata: {
@@ -184,6 +172,7 @@ export class IfoodFood {
           acquirerDocument: payment.transaction?.acquirerDocument,
           changeFor: payment.cash?.changeFor,
           brandCard: payment.card?.brand,
+          method: payment.method,
         },
       });
     });
