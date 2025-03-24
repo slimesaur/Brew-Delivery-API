@@ -51,10 +51,7 @@ export class DispatchOrderUseCase {
       return right(undefined);
     }
 
-    await this.integration.dispatchOrder(
-      order.get('provider'),
-      order.get('externalId') || order.id.toString(),
-    );
+    await this.integration.dispatchOrder(order.get('provider'), order);
 
     order.dispatch();
 

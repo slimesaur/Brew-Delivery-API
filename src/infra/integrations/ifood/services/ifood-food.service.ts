@@ -1,0 +1,194 @@
+import { Amount } from '@/core/entities/amount';
+import {
+  OrdersRepository,
+  ProductTemplatesRepository,
+} from '@/domain/application/repositories';
+import { Company, Order, PaymentMethod } from '@/domain/enterprise/entities';
+import { Injectable, HttpStatus, Logger } from '@nestjs/common';
+
+import {
+  DeliveryBy,
+  IEventIFood,
+  IOrderDetails,
+  PaymentMethod as IfoodPaymentMethod,
+} from '../dtos';
+
+@Injectable()
+export class IfoodFood {
+  private readonly VERSION = '1.0.0';
+  private readonly logger = new Logger(IfoodFood.name);
+
+  constructor(
+    private orderRepository: OrdersRepository,
+    private productsRepository: ProductTemplatesRepository,
+  ) {}
+
+  public async execute(
+    event: IEventIFood<'PLACED'>,
+    orderDetails: IOrderDetails,
+    company: Company,
+  ): Promise<{
+    status: number;
+    error?: string;
+  }> {
+    const sku = orderDetails.items
+      .map((item) => item.externalCode)
+      .filter(Boolean) as string[];
+
+    const { data: products } = await this.productsRepository.findMany({
+      limit: orderDetails.items.length + 10,
+      page: 1,
+      filter: {
+        sku,
+      },
+    });
+
+    if (!products.length) {
+      this.logger.warn(`Products with skus ${sku} not found in the database`);
+    }
+
+    let deliveryType = 'DELIVERY';
+
+    if (orderDetails.takeout) {
+      deliveryType = 'TAKEOUT';
+    } else if (orderDetails.dineIn) {
+      deliveryType = 'DINE_IN';
+    }
+
+    const delivery = orderDetails.delivery;
+
+    const withoutDelivery = Boolean(
+      orderDetails.takeout || orderDetails.dineIn,
+    );
+
+    const order = Order.create({
+      externalId: event.orderId,
+      displayId: 'IF' + orderDetails.displayId,
+      status: 'PENDING',
+      provider: 'IFOOD',
+      createdAt: new Date(orderDetails.createdAt || event.createdAt),
+      companyId: company.id,
+      latitude:
+        delivery?.deliveryAddress.coordinates.latitude ||
+        company.get('latitude'),
+      longitude:
+        delivery?.deliveryAddress.coordinates.longitude ||
+        company.get('longitude'),
+      deliveryAddress:
+        delivery?.deliveryAddress.streetName || company.get('address'),
+      deliveryNumber:
+        delivery?.deliveryAddress.streetNumber || company.get('addressNumber'),
+      deliveryNeighborhood:
+        delivery?.deliveryAddress.neighborhood || company.get('neighborhood'),
+      deliveryCity: delivery?.deliveryAddress.city || company.get('city'),
+      deliveryState: delivery?.deliveryAddress.state || company.get('state'),
+      deliveryCountry:
+        delivery?.deliveryAddress.country || company.get('country'),
+      deliveryPostalCode:
+        delivery?.deliveryAddress.postalCode || company.get('postalCode'),
+      deliveryComplement: delivery?.deliveryAddress.complement,
+      deliveryInstructions: delivery?.deliveryAddress.reference,
+      deliveryId:
+        withoutDelivery || delivery?.deliveredBy === DeliveryBy.IFOOD
+          ? orderDetails.id
+          : null,
+      clientName: orderDetails.customer.name,
+      contactPhone: orderDetails.customer.phone?.number || '',
+      recipientName: orderDetails.customer.name,
+      recipientPhone: orderDetails.customer.phone?.number || '',
+      recipientDocument: orderDetails.customer.documentNumber || '',
+      appVersion: this.VERSION,
+      deliveryFee: new Amount({ amount: orderDetails.total.deliveryFee || 0 }),
+      discount: new Amount({ amount: orderDetails.total.benefits || 0 }),
+      subtotal: new Amount({ amount: orderDetails.total.subTotal || 0 }),
+      total: new Amount({ amount: orderDetails.total.orderAmount || 0 }),
+      metadata: {
+        type: orderDetails.category,
+        deliveryType: deliveryType,
+        deliveryBy: delivery?.deliveredBy || DeliveryBy.MERCHANT,
+        clientId: orderDetails.customer.id,
+        additionalFees: orderDetails.total.additionalFees || 0,
+        fees: orderDetails.additionalFees || [],
+        displayId: orderDetails.displayId,
+        localizer: orderDetails.customer.phone?.localizer,
+        orderTiming: orderDetails.orderTiming,
+        startDate: orderDetails.preparationStartDateTime,
+        benefits: orderDetails.benefits || [],
+        pickupCode: orderDetails.delivery?.pickupCode || '',
+      },
+    });
+
+    order.addEvent({
+      externalId: event.id,
+      name: 'Webhook iFood Event',
+      description: 'iFood event received',
+      code: event.code,
+      metadata: event,
+      processed: true,
+    });
+
+    orderDetails.items.forEach((item) => {
+      const product = item.externalCode
+        ? products.find((product) => product.get('sku') === item.externalCode)
+        : undefined;
+
+      order.addLine({
+        productId: product?.id,
+        sku: product?.get('sku') || item.externalCode || item.id,
+        name: item.name,
+        quantity: item.quantity,
+        percentageDiscount: 0,
+        fixedDiscount: new Amount({ amount: 0 }),
+        discount: new Amount({ amount: 0 }),
+        unitPrice: new Amount({ amount: item.unitPrice }).add({
+          amount: item.optionsPrice,
+        }),
+        subtotal: new Amount({ amount: item.price }),
+        total: new Amount({ amount: item.totalPrice }),
+        metadata: {
+          options:
+            item.options?.map((option) => ({
+              id: option.id,
+              name: option.name,
+              quantity: option.quantity,
+              price: new Amount({ amount: option.price }),
+              customizations:
+                option.customizations?.map((customization) => ({
+                  id: customization.id,
+                  name: customization.name,
+                  quantity: customization.quantity,
+                  price: new Amount({ amount: customization.price }),
+                })) || [],
+            })) || [],
+          observations: item.observations,
+        },
+      });
+    });
+
+    orderDetails.payments.methods.forEach((payment) => {
+      let method: PaymentMethod;
+
+      if (payment.type === 'ONLINE') {
+        if (payment.method === IfoodPaymentMethod.PIX) method = 'PIX';
+        else method = 'CREDIT_CARD';
+      } else method = 'ON_DELIVERY';
+
+      order.addPayment({
+        status: payment.type === 'ONLINE' ? 'FINISHED' : 'PENDING',
+        method,
+        paymentId: payment.transaction?.authorizationCode,
+        amount: new Amount({ amount: payment.value }),
+        metadata: {
+          authorizationCode: payment.transaction?.authorizationCode,
+          acquirerDocument: payment.transaction?.acquirerDocument,
+          changeFor: payment.cash?.changeFor,
+          brandCard: payment.card?.brand,
+        },
+      });
+    });
+
+    await this.orderRepository.create(order);
+
+    return { status: HttpStatus.ACCEPTED };
+  }
+}

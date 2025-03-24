@@ -156,9 +156,9 @@ export class Order extends AggregateRoot<OrderProps> {
     this.dispatchChangeEvent();
   }
 
-  public approve(userId: UniqueEntityID) {
+  public approve(userId: UniqueEntityID | null, date?: Date) {
     this.update({
-      approvedAt: new Date(),
+      approvedAt: date || new Date(),
       approvedBy: userId,
       status: 'APPROVED',
     });
@@ -193,11 +193,19 @@ export class Order extends AggregateRoot<OrderProps> {
     });
   }
 
-  public cancel(userId: UniqueEntityID, reason: string) {
+  public cancel(userId: UniqueEntityID | null, reason: string, date?: Date) {
     this.update({
       cancelledBy: userId,
       cancelledReason: reason,
-      cancelledAt: new Date(),
+      cancelledAt: date || new Date(),
+    });
+  }
+
+  public finish(date?: Date) {
+    this.update({
+      updatedAt: new Date(),
+      status: 'FINISHED',
+      finishedAt: date || new Date(),
     });
   }
 

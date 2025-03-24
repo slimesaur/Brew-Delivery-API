@@ -4,7 +4,7 @@ import { EnvService } from '@/infra/env/env.service';
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance } from 'axios';
 
-import { Routes } from './types';
+import { Routes } from '../dtos';
 
 @Injectable()
 export class IFoodAuthService {

@@ -6,6 +6,7 @@ import {
   Req,
   Res,
   RawBodyRequest,
+  Logger,
 } from '@nestjs/common';
 import { Request, Response } from 'express';
 
@@ -14,6 +15,7 @@ import { IFoodProccessEvent, IFoodWebhookService } from './services';
 @Controller('/ifood/webhook')
 @Public()
 export class IFoodController {
+  private readonly logger = new Logger(IFoodController.name);
   constructor(
     private validator: IFoodWebhookService,
     private createEvent: IFoodProccessEvent,
@@ -37,6 +39,9 @@ export class IFoodController {
       res.status(status).send({ error });
       return;
     }
+
+    this.logger.log('Event received');
+    console.log(event);
 
     const data = await this.createEvent.execute(event);
 

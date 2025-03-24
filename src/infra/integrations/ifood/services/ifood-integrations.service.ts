@@ -3,7 +3,7 @@ import {
   CancelationReason,
   Reason,
 } from '@/domain/application/integrations';
-import { OrderProvider } from '@/domain/enterprise/entities';
+import { Order, OrderProvider } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
@@ -28,17 +28,13 @@ export class IFoodIntegrations extends ExternalIntegration {
       return data;
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        this.logger.error(`Error fetching ${uri}: ${error.message}`);
         this.logger.error(
-          `Error authenticating with iFood API: ${error.message}`,
+          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
         );
-        this.logger.error(
-          `Error authenticating with iFood API: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(
-          `Error authenticating with iFood API: ${error.response?.status}`,
-        );
+        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
       } else {
-        this.logger.error(`Error authenticating with iFood API`);
+        this.logger.error(`Error fetching ${uri}`);
 
         this.logger.error(error);
       }
@@ -61,82 +57,89 @@ export class IFoodIntegrations extends ExternalIntegration {
       await this.service.api.delete(uri);
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        this.logger.error(`Error fetching ${uri}: ${error.message}`);
         this.logger.error(
-          `Error authenticating with iFood API: ${error.message}`,
+          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
         );
-        this.logger.error(
-          `Error authenticating with iFood API: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(
-          `Error authenticating with iFood API: ${error.response?.status}`,
-        );
+        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
       } else {
-        this.logger.error(`Error authenticating with iFood API`);
+        this.logger.error(`Error fetching ${uri}`);
 
         this.logger.error(error);
       }
     }
   }
 
-  async confirmOrder(_: OrderProvider, orderId: string): Promise<void> {
+  async confirmOrder(_: OrderProvider, order: Order): Promise<void> {
     const uri = this.service.getPath('CONFIRM_ORDER', {
-      orderId,
+      orderId: order.id.toString(),
     });
 
     try {
       await this.service.api.post(uri);
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        this.logger.error(`Error fetching ${uri}: ${error.message}`);
         this.logger.error(
-          `Error authenticating with iFood API: ${error.message}`,
+          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
         );
-        this.logger.error(
-          `Error authenticating with iFood API: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(
-          `Error authenticating with iFood API: ${error.response?.status}`,
-        );
+        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
       } else {
-        this.logger.error(`Error authenticating with iFood API`);
+        this.logger.error(`Error fetching ${uri}`);
 
         this.logger.error(error);
       }
     }
   }
 
-  async startOrderPreparation(
-    _: OrderProvider,
-    orderId: string,
-  ): Promise<void> {
-    const uri = this.service.getPath('START_ORDER', {
-      orderId,
-    });
+  async startOrderPreparation(_: OrderProvider, order: Order): Promise<void> {
+    let uri: string | null = null;
+
+    const type = order.get('metadata')?.type || 'FOOD';
+
+    if (type === 'FOOD' || type === 'FOOD_SELF_SERVICE')
+      uri = this.service.getPath('START_ORDER', {
+        orderId: order.id.toString(),
+      });
+    else if (type === 'GROCERY')
+      uri = this.service.getPath('PICKING_START_SEPARATION', {
+        orderId: order.id.toString(),
+      });
+
+    if (!uri) return;
 
     try {
       await this.service.api.post(uri);
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        this.logger.error(`Error fetching ${uri}: ${error.message}`);
         this.logger.error(
-          `Error authenticating with iFood API: ${error.message}`,
+          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
         );
-        this.logger.error(
-          `Error authenticating with iFood API: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(
-          `Error authenticating with iFood API: ${error.response?.status}`,
-        );
+        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
       } else {
-        this.logger.error(`Error authenticating with iFood API`);
+        this.logger.error(`Error fetching ${uri}`);
 
         this.logger.error(error);
       }
     }
   }
 
-  async markOrderReady(_: OrderProvider, orderId: string): Promise<void> {
-    const uri = this.service.getPath('READY_ORDER', {
-      orderId,
-    });
+  async markOrderReady(_: OrderProvider, order: Order): Promise<void> {
+    let uri: string | null = null;
+
+    const type = order.get('metadata')?.type || 'FOOD';
+
+    if (type === 'FOOD' || type === 'FOOD_SELF_SERVICE')
+      uri = this.service.getPath('READY_ORDER', {
+        orderId: order.id.toString(),
+      });
+    else if (type === 'GROCERY')
+      uri = this.service.getPath('PICKING_END_SEPARATION', {
+        orderId: order.id.toString(),
+      });
+
+    if (!uri) return;
 
     try {
       const { data } = await this.service.api.post(uri);
@@ -144,27 +147,38 @@ export class IFoodIntegrations extends ExternalIntegration {
       return data;
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        this.logger.error(`Error fetching ${uri}: ${error.message}`);
         this.logger.error(
-          `Error authenticating with iFood API: ${error.message}`,
+          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
         );
-        this.logger.error(
-          `Error authenticating with iFood API: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(
-          `Error authenticating with iFood API: ${error.response?.status}`,
-        );
+        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
       } else {
-        this.logger.error(`Error authenticating with iFood API`);
+        this.logger.error(`Error fetching ${uri}`);
 
         this.logger.error(error);
       }
     }
   }
 
-  async dispatchOrder(_: OrderProvider, orderId: string): Promise<void> {
-    const uri = this.service.getPath('DISPATCH_ORDER', {
-      orderId,
-    });
+  async dispatchOrder(_: OrderProvider, order: Order): Promise<void> {
+    let uri: string | null = null;
+
+    const metadata = order.get('metadata') || {};
+
+    const type = metadata.type || 'FOOD';
+    const deliveryType = metadata.deliveryType || 'DELIVERY';
+    const deliveryBy = metadata.deliveryBy || 'MERCHANT';
+
+    if (
+      type !== 'FOOD_SELF_SERVICE' &&
+      deliveryBy === 'MERCHANT' &&
+      deliveryType === 'DELIVERY'
+    )
+      uri = this.service.getPath('DISPATCH_ORDER', {
+        orderId: order.id.toString(),
+      });
+
+    if (!uri) return;
 
     try {
       const { data } = await this.service.api.post(uri);
@@ -172,17 +186,13 @@ export class IFoodIntegrations extends ExternalIntegration {
       return data;
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        this.logger.error(`Error fetching ${uri}: ${error.message}`);
         this.logger.error(
-          `Error authenticating with iFood API: ${error.message}`,
+          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
         );
-        this.logger.error(
-          `Error authenticating with iFood API: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(
-          `Error authenticating with iFood API: ${error.response?.status}`,
-        );
+        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
       } else {
-        this.logger.error(`Error authenticating with iFood API`);
+        this.logger.error(`Error fetching ${uri}`);
 
         this.logger.error(error);
       }
@@ -191,10 +201,10 @@ export class IFoodIntegrations extends ExternalIntegration {
 
   async listCancellationReasons(
     _: OrderProvider,
-    orderId: string,
+    order: Order,
   ): Promise<Array<CancelationReason>> {
     const uri = this.service.getPath('LIST_CANCELLATIONS_ORDER', {
-      orderId,
+      orderId: order.id.toString(),
     });
 
     try {
@@ -203,17 +213,13 @@ export class IFoodIntegrations extends ExternalIntegration {
       return data;
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        this.logger.error(`Error fetching ${uri}: ${error.message}`);
         this.logger.error(
-          `Error authenticating with iFood API: ${error.message}`,
+          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
         );
-        this.logger.error(
-          `Error authenticating with iFood API: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(
-          `Error authenticating with iFood API: ${error.response?.status}`,
-        );
+        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
       } else {
-        this.logger.error(`Error authenticating with iFood API`);
+        this.logger.error(`Error fetching ${uri}`);
 
         this.logger.error(error);
       }
@@ -224,28 +230,24 @@ export class IFoodIntegrations extends ExternalIntegration {
 
   async requestOrderCancellation(
     _: OrderProvider,
-    orderId: string,
+    order: Order,
     reason: Reason,
   ): Promise<void> {
     const uri = this.service.getPath('CANCELLATION_ORDER', {
-      orderId,
+      orderId: order.id.toString(),
     });
 
     try {
       await this.service.api.post(uri, reason);
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        this.logger.error(`Error fetching ${uri}: ${error.message}`);
         this.logger.error(
-          `Error authenticating with iFood API: ${error.message}`,
+          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
         );
-        this.logger.error(
-          `Error authenticating with iFood API: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(
-          `Error authenticating with iFood API: ${error.response?.status}`,
-        );
+        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
       } else {
-        this.logger.error(`Error authenticating with iFood API`);
+        this.logger.error(`Error fetching ${uri}`);
 
         this.logger.error(error);
       }
@@ -261,17 +263,13 @@ export class IFoodIntegrations extends ExternalIntegration {
       await this.service.api.post(uri);
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        this.logger.error(`Error fetching ${uri}: ${error.message}`);
         this.logger.error(
-          `Error authenticating with iFood API: ${error.message}`,
+          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
         );
-        this.logger.error(
-          `Error authenticating with iFood API: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(
-          `Error authenticating with iFood API: ${error.response?.status}`,
-        );
+        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
       } else {
-        this.logger.error(`Error authenticating with iFood API`);
+        this.logger.error(`Error fetching ${uri}`);
 
         this.logger.error(error);
       }
@@ -287,17 +285,13 @@ export class IFoodIntegrations extends ExternalIntegration {
       await this.service.api.post(uri);
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        this.logger.error(`Error fetching ${uri}: ${error.message}`);
         this.logger.error(
-          `Error authenticating with iFood API: ${error.message}`,
+          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
         );
-        this.logger.error(
-          `Error authenticating with iFood API: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(
-          `Error authenticating with iFood API: ${error.response?.status}`,
-        );
+        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
       } else {
-        this.logger.error(`Error authenticating with iFood API`);
+        this.logger.error(`Error fetching ${uri}`);
 
         this.logger.error(error);
       }
@@ -319,17 +313,13 @@ export class IFoodIntegrations extends ExternalIntegration {
       await this.service.api.post(uri, data);
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        this.logger.error(`Error fetching ${uri}: ${error.message}`);
         this.logger.error(
-          `Error authenticating with iFood API: ${error.message}`,
+          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
         );
-        this.logger.error(
-          `Error authenticating with iFood API: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(
-          `Error authenticating with iFood API: ${error.response?.status}`,
-        );
+        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
       } else {
-        this.logger.error(`Error authenticating with iFood API`);
+        this.logger.error(`Error fetching ${uri}`);
 
         this.logger.error(error);
       }

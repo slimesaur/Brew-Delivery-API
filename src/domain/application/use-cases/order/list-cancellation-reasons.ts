@@ -53,7 +53,7 @@ export class ListCancellationReasonsUseCase {
 
     const reasons = await this.integration.listCancellationReasons(
       order.get('provider'),
-      order.get('externalId') || order.id.toString(),
+      order,
     );
 
     return right({ reasons });

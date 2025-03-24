@@ -2,8 +2,8 @@ import { EnvService } from '@/infra/env/env.service';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
+import { RouteKeys, Routes, RouteValues } from '../dtos';
 import { IFoodAuthService } from './auth.service';
-import { RouteKeys, RouteValues } from './types';
 
 @Injectable()
 export class IFoodService {
@@ -48,7 +48,8 @@ export class IFoodService {
     uri: T,
     values: RouteValues[T],
   ): string {
-    let parsed = uri as string;
+    let parsed = Routes[uri];
+
     Object.keys(values).forEach((key) => {
       parsed = parsed.replace(`\$${key}`, String(values[key]));
     });

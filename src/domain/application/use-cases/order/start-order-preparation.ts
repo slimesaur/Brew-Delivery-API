@@ -51,10 +51,7 @@ export class StartOrderPreparationUseCase {
       return right(undefined);
     }
 
-    await this.integration.startOrderPreparation(
-      order.get('provider'),
-      order.get('externalId') || order.id.toString(),
-    );
+    await this.integration.startOrderPreparation(order.get('provider'), order);
 
     order.startPreparation();
 

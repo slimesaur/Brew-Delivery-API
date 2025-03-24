@@ -43,6 +43,18 @@ enum TakeoutMode {
   PICKUP_AREA = 'PICKUP_AREA',
 }
 
+enum PaymentMethod {
+  CASH = 'CASH ',
+  CREDIT = 'CREDIT ',
+  DEBIT = 'DEBIT ',
+  MEAL_VOUCHER = 'MEAL_VOUCHER ',
+  FOOD_VOUCHER = 'FOOD_VOUCHER ',
+  GIFT_CARD = 'GIFT_CARD ',
+  DIGITAL_WALLET = 'DIGITAL_WALLET ',
+  PIX = 'PIX ',
+  OTHER = 'OTHER',
+}
+
 export {
   DeliveryBy,
   DeliveryMode,
@@ -52,4 +64,5 @@ export {
   ReplacementOptions,
   Segmentation,
   TakeoutMode,
+  PaymentMethod,
 };

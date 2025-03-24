@@ -1,4 +1,4 @@
-import { OrderProvider } from '@/domain/enterprise/entities';
+import { Order, OrderProvider } from '@/domain/enterprise/entities';
 
 export interface CancelationReason {
   cancelCodeId: string;
@@ -22,34 +22,25 @@ export abstract class ExternalIntegration {
     interruptionId: string,
   ): Promise<void>;
 
-  abstract confirmOrder(
-    provider: OrderProvider,
-    orderId: string,
-  ): Promise<void>;
+  abstract confirmOrder(provider: OrderProvider, order: Order): Promise<void>;
 
   abstract startOrderPreparation(
     provider: OrderProvider,
-    orderId: string,
+    order: Order,
   ): Promise<void>;
 
-  abstract markOrderReady(
-    provider: OrderProvider,
-    orderId: string,
-  ): Promise<void>;
+  abstract markOrderReady(provider: OrderProvider, order: Order): Promise<void>;
 
-  abstract dispatchOrder(
-    provider: OrderProvider,
-    orderId: string,
-  ): Promise<void>;
+  abstract dispatchOrder(provider: OrderProvider, order: Order): Promise<void>;
 
   abstract listCancellationReasons(
     provider: OrderProvider,
-    orderId: string,
+    order: Order,
   ): Promise<Array<CancelationReason>>;
 
   abstract requestOrderCancellation(
     provider: OrderProvider,
-    orderId: string,
+    order: Order,
     reason: Reason,
   ): Promise<void>;
 

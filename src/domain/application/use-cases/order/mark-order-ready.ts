@@ -51,10 +51,7 @@ export class MarkOrderReadyUseCase {
       return right(undefined);
     }
 
-    await this.integration.markOrderReady(
-      order.get('provider'),
-      order.get('externalId') || order.id.toString(),
-    );
+    await this.integration.markOrderReady(order.get('provider'), order);
 
     order.markAsReady();
 

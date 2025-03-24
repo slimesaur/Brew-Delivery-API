@@ -3,7 +3,7 @@ import {
   CancelationReason,
   Reason,
 } from '@/domain/application/integrations';
-import { OrderProvider } from '@/domain/enterprise/entities';
+import { Order, OrderProvider } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
 import { IFoodIntegrations } from './ifood/services/ifood-integrations.service';
@@ -43,65 +43,62 @@ export class IntegrationsService extends ExternalIntegration {
     return service.deleteInterruption(provider, merchantId, interruptionId);
   }
 
-  async confirmOrder(provider: OrderProvider, orderId: string): Promise<void> {
+  async confirmOrder(provider: OrderProvider, order: Order): Promise<void> {
     const service = this.getSerivce(provider);
 
     if (!service) return;
 
-    return service.confirmOrder(provider, orderId);
+    return service.confirmOrder(provider, order);
   }
 
   async startOrderPreparation(
     provider: OrderProvider,
-    orderId: string,
+    order: Order,
   ): Promise<void> {
     const service = this.getSerivce(provider);
 
     if (!service) return;
 
-    return service.startOrderPreparation(provider, orderId);
+    return service.startOrderPreparation(provider, order);
   }
 
-  async markOrderReady(
-    provider: OrderProvider,
-    orderId: string,
-  ): Promise<void> {
+  async markOrderReady(provider: OrderProvider, order: Order): Promise<void> {
     const service = this.getSerivce(provider);
 
     if (!service) return;
 
-    return service.markOrderReady(provider, orderId);
+    return service.markOrderReady(provider, order);
   }
 
-  async dispatchOrder(provider: OrderProvider, orderId: string): Promise<void> {
+  async dispatchOrder(provider: OrderProvider, order: Order): Promise<void> {
     const service = this.getSerivce(provider);
 
     if (!service) return;
 
-    return service.dispatchOrder(provider, orderId);
+    return service.dispatchOrder(provider, order);
   }
 
   async listCancellationReasons(
     provider: OrderProvider,
-    orderId: string,
+    order: Order,
   ): Promise<Array<CancelationReason>> {
     const service = this.getSerivce(provider);
 
     if (!service) return [];
 
-    return service.listCancellationReasons(provider, orderId);
+    return service.listCancellationReasons(provider, order);
   }
 
   async requestOrderCancellation(
     provider: OrderProvider,
-    orderId: string,
+    order: Order,
     reason: Reason,
   ): Promise<void> {
     const service = this.getSerivce(provider);
 
     if (!service) return;
 
-    return service.requestOrderCancellation(provider, orderId, reason);
+    return service.requestOrderCancellation(provider, order, reason);
   }
 
   async acceptDispute(

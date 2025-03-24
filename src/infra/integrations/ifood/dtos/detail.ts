@@ -9,39 +9,39 @@ import {
   TakeoutMode,
 } from './enums';
 
-export interface ISponsorshipValue {
+interface Sponsorship {
   name: string;
   value: number;
   description: string;
 }
 
-export interface ICampaign {
+interface ICampaign {
   id?: string;
   name?: string;
 }
 
-export interface IBenefit {
+interface Benefit {
   targetId?: string;
-  sponsorshipValues: ISponsorshipValue[];
+  sponsorshipValues: Sponsorship[];
   value: number;
   target: 'CART' | 'DELIVERY_FEE' | 'ITEM' | 'PROGRESSIVE_DISCOUNT_ITEM';
   campaign?: ICampaign;
 }
 
-export interface ICash {
+interface Cash {
   changeFor: number;
 }
 
-export interface ICard {
+interface Card {
   brand: string;
 }
 
-export interface ITransaction {
+interface Transaction {
   authorizationCode: string;
   acquirerDocument: string;
 }
 
-export interface IPaymentMethod {
+interface PaymentMethod {
   wallet?: {
     name: string;
   };
@@ -50,23 +50,23 @@ export interface IPaymentMethod {
   currency: string;
   type: 'ONLINE' | 'OFFLINE';
   value: number;
-  cash?: ICash;
-  card?: ICard;
-  transaction?: ITransaction;
+  cash?: Cash;
+  card?: Card;
+  transaction?: Transaction;
 }
 
-export interface IPayments {
-  methods: IPaymentMethod[];
+export interface Payments {
+  methods: PaymentMethod[];
   pending: number;
   prepaid: number;
 }
 
-export interface IMerchant {
+interface Merchant {
   name: string;
   id: string;
 }
 
-export interface ITotal {
+interface Total {
   benefits?: number;
   deliveryFee?: number;
   orderAmount?: number;
@@ -74,17 +74,17 @@ export interface ITotal {
   additionalFees?: number;
 }
 
-export interface IScale {
+interface Scale {
   minQuantity: number;
   price: number;
 }
 
-export interface IScalePrices {
+interface ScalePrices {
   defaultPrice: number;
-  scales: IScale[];
+  scales: Scale[];
 }
 
-export interface ICustomization {
+interface Customization {
   id: string;
   name: string;
   groupName: string;
@@ -96,50 +96,49 @@ export interface ICustomization {
   price: number; // unit * qty
 }
 
-export interface IOption {
+export interface Option {
   unitPrice: number;
-  type: string;
-  groupName: string;
-
   unit: string;
   ean?: string;
   quantity: number;
   externalCode?: string; // OK
   price: number;
   name: string;
+  groupName?: string;
+  type?: string;
   index: number;
   id: string;
   addition: number;
-  customizations?: ICustomization[];
+  customizations?: Customization[];
 }
 
-export interface IItem {
+export interface Item {
   unitPrice: number;
-  type: string;
   quantity: number;
-  externalCode?: string; // referencia interna
+  externalCode?: string;
   totalPrice: number;
   index: number;
   unit: string;
   ean?: string;
   price: number;
-  scalePrices?: IScalePrices;
+  scalePrices?: ScalePrices;
   observations?: string;
   imageUrl?: string;
   name: string;
-  options?: IOption[];
+  type?: string;
+  options?: Option[];
   id: string;
   optionsPrice: number;
 }
 
-export interface IPhone {
+interface Phone {
   number: string;
   localizer?: string;
   localizerExpiration?: string; // DATE
 }
 
-export interface ICustomer {
-  phone?: IPhone;
+interface Customer {
+  phone?: Phone;
   documentNumber?: string;
   name: string;
   ordersCountOnMerchant: number;
@@ -147,25 +146,25 @@ export interface ICustomer {
   id: string;
 }
 
-export interface ILiability {
+interface Liability {
   name?: string;
   percentage?: number;
 }
 
-export interface IAdditionalFee {
+interface AdditionalFee {
   type: string;
   value: number;
   description: string;
   fullDescription: string;
-  liabilities?: ILiability[];
+  liabilities?: Liability[];
 }
 
-export interface ICoordinates {
+interface Coordinates {
   latitude: number;
   longitude: number;
 }
 
-export interface IDeliveryAddress {
+export interface DeliveryAddress {
   reference?: string;
   country: string;
   streetName: string;
@@ -173,59 +172,67 @@ export interface IDeliveryAddress {
   streetNumber: string;
   city: string;
   postalCode: string;
-  coordinates: ICoordinates;
+  coordinates: Coordinates;
   neighborhood?: string;
   state: string;
   complement?: string;
 }
 
-export interface IDelivery {
+interface Delivery {
   mode: DeliveryMode;
+  pickupCode: string;
+  description: string;
   deliveredBy: DeliveryBy;
-  deliveryAddress: IDeliveryAddress;
+  deliveryAddress: DeliveryAddress;
   deliveryDateTime: string; // DATE
 }
 
-export interface ISchedule {
+interface Schedule {
   deliveryDateTimeStart: string; // DATE
   deliveryDateTimeEnd: string; // DATE
 }
 
-export interface IIndoor {
+interface Indoor {
   mode: IndoorMode;
   deliveryDateTime: string; // DATE
   table?: string;
 }
 
-export interface ITakeout {
+interface DineIn {
+  deliveryDateTime: string; // DATE
+}
+
+interface ITakeout {
   mode: TakeoutMode;
   takeoutDateTime: string; // DATE
 }
 
-export interface IPicking {
+interface Picking {
   picker?: string;
   replacementOptions?: ReplacementOptions;
 }
 
-export interface IIFood {
-  benefits: IBenefit[];
+export interface IOrderDetails {
+  benefits?: Benefit[];
   orderType: OrderType;
-  payments: IPayments;
-  merchant: IMerchant;
-  salesChannel: string;
-  picking?: IPicking;
+  payments: Payments;
+  merchant: Merchant;
+  salesChannel?: string;
+  category?: string; // GROCERY
+  picking?: Picking;
   orderTiming: OrderTiming;
   createdAt: string; // DATE
-  total: ITotal;
+  total: Total;
   preparationStartDateTime: string; // DATE
   id: string;
   displayId: string;
-  items: IItem[];
-  customer: ICustomer;
+  items: Item[];
+  customer: Customer;
   extraInfo?: string;
-  additionalFees?: IAdditionalFee[];
-  delivery?: IDelivery;
-  schedule?: ISchedule;
-  indoor?: IIndoor;
+  additionalFees?: AdditionalFee[];
+  delivery?: Delivery;
+  schedule?: Schedule;
+  indoor?: Indoor;
+  dineIn?: DineIn;
   takeout?: ITakeout;
 }

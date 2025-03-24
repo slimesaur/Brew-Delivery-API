@@ -64,7 +64,7 @@ export class RejectOrderUseCase {
 
     await this.integration.requestOrderCancellation(
       order.get('provider'),
-      order.get('externalId') || order.id.toString(),
+      order,
       reason,
     );
 

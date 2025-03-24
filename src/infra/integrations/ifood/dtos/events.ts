@@ -1,5 +1,5 @@
+import { DeliveryAddress, Payments, Item, Option } from './detail';
 import { ChangeType, Events, OrderPatched, RequestDriverFailed } from './enums';
-import { IDeliveryAddress, IPayments, IItem, IOption } from './ifood';
 
 type IEventKeys = keyof typeof Events;
 
@@ -9,20 +9,17 @@ interface IChanged<T extends number | string = number> {
 }
 
 interface IItemChanged extends Record<OrderPatched, unknown> {
-  [OrderPatched.DELETE_ITEMS]: Pick<IItem, 'id' | 'externalCode'> & {
+  [OrderPatched.DELETE_ITEMS]: Pick<Item, 'id' | 'externalCode'> & {
     uniqueId: string;
   };
   [OrderPatched.ADD_ITEMS]: Pick<
-    IItem,
+    Item,
     'id' | 'externalCode' | 'unitPrice' | 'optionsPrice' | 'totalPrice'
   > & {
     uniqueId: string;
-    options: Pick<IOption, 'id' | 'externalCode' | 'quantity' | 'unitPrice'>;
+    options: Pick<Option, 'id' | 'externalCode' | 'quantity' | 'unitPrice'>;
   };
-  [OrderPatched.EDIT_ITEMS]: Pick<
-    IItem,
-    'id' | 'externalCode' | 'unitPrice'
-  > & {
+  [OrderPatched.EDIT_ITEMS]: Pick<Item, 'id' | 'externalCode' | 'unitPrice'> & {
     changes: {
       optionsChanges: Array<{
         changeType: ChangeType;
@@ -49,12 +46,12 @@ interface IChange<T extends OrderPatched = OrderPatched.EDIT_ITEMS> {
 interface IMetadata extends Record<IEventKeys, unknown> {
   DELIVERY_DROP_CODE_REQUESTED: { CODE: string };
   ASSIGN_DRIVER: { workerPhone: string; workerName: string };
-  DELIVERY_ADDRESS_CHANGE_REQUESTED: { address: IDeliveryAddress };
+  DELIVERY_ADDRESS_CHANGE_REQUESTED: { address: DeliveryAddress };
   REQUEST_DRIVER_FAILED: { rejectReaseon: RequestDriverFailed };
   ORDER_PATCHED: {
     changes: Array<IChange>;
     total: { subtotal: IChanged };
-    payments: IPayments;
+    payments: Payments;
   };
 }
 
