@@ -106,6 +106,7 @@ export class IfoodFood {
         type: orderDetails.category,
         deliveryType: deliveryType,
         deliveryBy: delivery?.deliveredBy || DeliveryBy.MERCHANT,
+        isScheduled: !!orderDetails.schedule,
         clientId: orderDetails.customer.id,
         additionalFees: orderDetails.total.additionalFees || 0,
         fees: orderDetails.additionalFees || [],

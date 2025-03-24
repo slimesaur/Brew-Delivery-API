@@ -172,6 +172,7 @@ export class IfoodGroceries {
         type: 'GROCERY',
         deliveryType: deliveryType,
         deliveryBy: delivery?.type || 'MERCHANT',
+        isScheduled: !!orderDetails.schedule,
         clientId: customer.id,
         additionalFees: fees.float,
         fees: orderBag.fees || [],
