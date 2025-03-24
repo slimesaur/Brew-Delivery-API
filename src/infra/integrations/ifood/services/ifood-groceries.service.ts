@@ -225,6 +225,7 @@ export class IfoodGroceries {
           unavailable: item.unavailable,
           options: [],
           observations: item.note,
+          originalQuantity: item.quantity,
         },
       });
     });
