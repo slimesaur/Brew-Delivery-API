@@ -84,8 +84,6 @@ export class AcceptOrderUseCase {
 
     await this.integration.confirmOrder(order.get('provider'), order);
 
-    await this.integration.startOrderPreparation(order.get('provider'), order);
-
     await this.delivery.request(order, company);
 
     order.approve(user.id);
