@@ -219,6 +219,7 @@ model ProductTemplate {
   id             String    @id @default(uuid())
   name           String
   sku            String?
+  ean            String?
   description    String?
   sequence       Int?
   standard_price Int
@@ -396,7 +397,8 @@ model OrderLine {
   product_id          String?
   coupon_id           String?
   name                String
-  sku                 String
+  sku                 String?
+  ean                 String?
   meta                Json?
   quantity            Int
   unit_price          Int
