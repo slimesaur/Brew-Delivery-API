@@ -51,7 +51,7 @@ class Presenter {
       discount: order.get('discount').float,
       subtotal: order.get('subtotal').float,
       total: order.get('total').float,
-      meta: order.get('metadata'),
+      metadata: order.get('metadata'),
       events: order
         .get('events')
         .getItems()

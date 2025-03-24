@@ -9,7 +9,7 @@ class Presenter {
       gateway: card.get('gateway'),
       last4: card.get('lastFourDigits'),
       user_id: card.get('userId').toString(),
-      meta: card.get('metadata'),
+      metadata: card.get('metadata'),
       created_at: card.get('createdAt'),
       deleted_at: card.get('deletedAt'),
     };

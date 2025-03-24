@@ -7,6 +7,7 @@ class Presenter {
       company_id: product.get('companyId').toString(),
       product_id: product.get('productTemplateId').toString(),
       price: product.get('price').float,
+      metadata: product.get('metadata'),
       active: Boolean(product.get('active')),
       deleted_at: product.get('deletedAt'),
       created_at: product.get('createdAt'),

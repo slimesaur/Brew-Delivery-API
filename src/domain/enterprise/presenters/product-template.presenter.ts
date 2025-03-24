@@ -14,7 +14,7 @@ class Presenter {
       category_id: producttemplate.get('categoryId')?.toString(),
       subcategory_id: producttemplate.get('subCategoryId')?.toString(),
       standard_price: producttemplate.get('standardPrice').float,
-      meta: producttemplate.get('metadata'),
+      metadata: producttemplate.get('metadata'),
       deleted_at: producttemplate.get('deletedAt'),
       created_at: producttemplate.get('createdAt'),
       updated_at: producttemplate.get('updatedAt'),

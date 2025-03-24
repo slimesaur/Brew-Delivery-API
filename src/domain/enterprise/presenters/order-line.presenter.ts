@@ -19,6 +19,7 @@ class Presenter {
       discount: orderLine.get('discount').float,
       total: orderLine.get('total').float,
       created_at: orderLine.get('createdAt'),
+      metadata: orderLine.get('metadata'),
     };
   }
 }
