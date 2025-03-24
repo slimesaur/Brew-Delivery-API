@@ -6,6 +6,7 @@ import {
   OrderEventList,
   OrderLineList,
   OrderProps,
+  OrderProvider,
 } from '@/domain/enterprise/entities';
 import { PaymentList } from '@/domain/enterprise/entities/payment-list';
 import { resolveValue } from '@/utils/resolve-value';
@@ -36,6 +37,7 @@ export class PrismaOrderMapper {
       {
         displayId: raw.display_id || undefined,
         status: raw.status,
+        provider: (raw.provider || 'BACKOFFICE') as OrderProvider,
         externalId: raw.external_id || undefined,
         createdAt: raw.created_at,
         updatedAt: raw.updated_at,
