@@ -6,6 +6,7 @@ import { Optional } from '@/core/types/optional';
 export interface ProductTemplateProps {
   name: string;
   sku?: string | null;
+  ean?: string | null;
   description?: string | null;
   sequence?: number | null;
   attachmentId?: UniqueEntityID | null;

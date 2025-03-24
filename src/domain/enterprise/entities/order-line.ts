@@ -9,7 +9,8 @@ export interface OrderLineProps {
   productId?: UniqueEntityID | null;
   couponId?: UniqueEntityID | null;
   metadata?: Record<string, any>;
-  sku: string;
+  sku?: string;
+  ean?: string;
   name: string;
   quantity: number;
   unitPrice: Amount;

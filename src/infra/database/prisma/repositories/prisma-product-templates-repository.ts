@@ -38,6 +38,9 @@ export class PrismaProductTemplatesRepository
     const sku = (
       Array.isArray(filter?.sku) ? filter.sku : [filter?.sku]
     ).filter(Boolean) as string[];
+    const ean = (
+      Array.isArray(filter?.ean) ? filter.ean : [filter?.ean]
+    ).filter(Boolean) as string[];
 
     const where = await applyFilters<Prisma.ProductTemplateWhereInput>({
       appliedFiltersInput: {
@@ -45,7 +48,8 @@ export class PrismaProductTemplatesRepository
         id: filter?.id,
         deleted_at: filter?.active,
         category_id: filter?.category_id,
-        sku: sku?.length ? 'fiil' : undefined,
+        sku: sku?.length ? 'fill' : undefined,
+        ean: ean?.length ? 'fill' : undefined,
       },
       availableFilters: {
         id: async (id) => ({
@@ -81,6 +85,15 @@ export class PrismaProductTemplatesRepository
             {
               sku: {
                 in: sku,
+              },
+            },
+          ],
+        }),
+        ean: async () => ({
+          OR: [
+            {
+              ean: {
+                in: ean,
               },
             },
           ],

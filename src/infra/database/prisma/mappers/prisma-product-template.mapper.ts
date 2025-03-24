@@ -21,6 +21,7 @@ export class PrismaProductTemplateMapper {
       {
         name: raw.name,
         sku: raw.sku,
+        ean: raw.ean,
         description: raw.description,
         sequence: raw.sequence,
         attachmentId: resolveValue(
@@ -59,6 +60,7 @@ export class PrismaProductTemplateMapper {
       id: product.id.toString(),
       name: product.get('name'),
       sku: product.get('sku'),
+      ean: product.get('ean'),
       description: product.get('description'),
       sequence: product.get('sequence'),
       attachment_id: product.get('attachmentId')?.toString() || null,

@@ -5,6 +5,7 @@ import { ProductTemplate } from '../../enterprise/entities';
 
 export enum ProductTemplateFilters {
   sku = 'sku',
+  ean = 'ean',
   name = 'name',
   id = 'id',
   active = 'active',

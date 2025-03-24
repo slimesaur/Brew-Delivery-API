@@ -6,6 +6,7 @@ class Presenter {
       id: producttemplate.id.toString(),
       name: producttemplate.get('name'),
       sku: producttemplate.get('sku'),
+      ean: producttemplate.get('ean'),
       description: producttemplate.get('description'),
       sequence: producttemplate.get('sequence'),
       attachment_id: producttemplate.get('attachmentId')?.toString(),

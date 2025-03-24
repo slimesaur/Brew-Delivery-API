@@ -9,6 +9,7 @@ class Presenter {
       product_id: orderLine.get('productId')?.toString(),
       coupon_id: orderLine.get('couponId')?.toString(),
       sku: orderLine.get('sku'),
+      ean: orderLine.get('ean'),
       name: orderLine.get('name'),
       quantity: orderLine.get('quantity'),
       unit_price: orderLine.get('unitPrice').float,
