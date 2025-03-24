@@ -72,7 +72,7 @@ export class IFoodIntegrations extends ExternalIntegration {
 
   async confirmOrder(_: OrderProvider, order: Order): Promise<void> {
     const uri = this.service.getPath('CONFIRM_ORDER', {
-      orderId: order.id.toString(),
+      orderId: order.get('externalId') || order.id.toString(),
     });
 
     try {
@@ -99,11 +99,11 @@ export class IFoodIntegrations extends ExternalIntegration {
 
     if (type === 'FOOD' || type === 'FOOD_SELF_SERVICE')
       uri = this.service.getPath('START_ORDER', {
-        orderId: order.id.toString(),
+        orderId: order.get('externalId') || order.id.toString(),
       });
     else if (type === 'GROCERY')
       uri = this.service.getPath('PICKING_START_SEPARATION', {
-        orderId: order.id.toString(),
+        orderId: order.get('externalId') || order.id.toString(),
       });
 
     if (!uri) return;
@@ -132,11 +132,11 @@ export class IFoodIntegrations extends ExternalIntegration {
 
     if (type === 'FOOD' || type === 'FOOD_SELF_SERVICE')
       uri = this.service.getPath('READY_ORDER', {
-        orderId: order.id.toString(),
+        orderId: order.get('externalId') || order.id.toString(),
       });
     else if (type === 'GROCERY')
       uri = this.service.getPath('PICKING_END_SEPARATION', {
-        orderId: order.id.toString(),
+        orderId: order.get('externalId') || order.id.toString(),
       });
 
     if (!uri) return;
@@ -175,7 +175,7 @@ export class IFoodIntegrations extends ExternalIntegration {
       deliveryType === 'DELIVERY'
     )
       uri = this.service.getPath('DISPATCH_ORDER', {
-        orderId: order.id.toString(),
+        orderId: order.get('externalId') || order.id.toString(),
       });
 
     if (!uri) return;
@@ -204,7 +204,7 @@ export class IFoodIntegrations extends ExternalIntegration {
     order: Order,
   ): Promise<Array<CancelationReason>> {
     const uri = this.service.getPath('LIST_CANCELLATIONS_ORDER', {
-      orderId: order.id.toString(),
+      orderId: order.get('externalId') || order.id.toString(),
     });
 
     try {
@@ -234,7 +234,7 @@ export class IFoodIntegrations extends ExternalIntegration {
     reason: Reason,
   ): Promise<void> {
     const uri = this.service.getPath('CANCELLATION_ORDER', {
-      orderId: order.id.toString(),
+      orderId: order.get('externalId') || order.id.toString(),
     });
 
     try {

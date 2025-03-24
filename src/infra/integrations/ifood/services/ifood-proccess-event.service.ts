@@ -7,7 +7,12 @@ import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 import axios from 'axios';
 
 import { IFoodService } from '../auth/api.service';
-import { Events, IEventIFood, IOrderDetails } from '../dtos';
+import {
+  Events,
+  NonInternalProcessEvents,
+  IEventIFood,
+  IOrderDetails,
+} from '../dtos';
 import { IfoodFood } from './ifood-food.service';
 import { IfoodGroceries } from './ifood-groceries.service';
 
@@ -29,7 +34,7 @@ export class IFoodProccessEvent {
     error?: string;
   }> {
     if (event.code === Events.KEEPALIVE) {
-      this.logger.log('Keepalive event received');
+      this.logger.debug('Keepalive event received');
       return { status: HttpStatus.ACCEPTED };
     }
 
@@ -44,7 +49,7 @@ export class IFoodProccessEvent {
     status: number;
     error?: string;
   }> {
-    const order = await this.orderRepository.findByExternalId(event.orderId);
+    let order = await this.orderRepository.findByExternalId(event.orderId);
 
     if (!order) {
       this.logger.error(
@@ -59,9 +64,10 @@ export class IFoodProccessEvent {
       description: 'iFood event received',
       code: event.code,
       metadata: event,
+      processed: this.isProcessed(event),
     });
 
-    await this.udpateStatus(order, event);
+    order = await this.udpateStatus(order, event);
 
     await this.orderRepository.save(order);
 
@@ -128,23 +134,37 @@ export class IFoodProccessEvent {
     }
   }
 
+  private isProcessed(event: IEventIFood) {
+    return !NonInternalProcessEvents[
+      event.fullCode as keyof typeof NonInternalProcessEvents
+    ];
+  }
+
   private async udpateStatus(order: Order, event: IEventIFood) {
     const metadata = order.get('metadata') || {};
     const status = order.get('status');
 
     const date = new Date(event.createdAt);
 
-    if (event.code === Events.CONCLUDED && status !== 'FINISHED')
+    if (event.code === Events.CONCLUDED && status !== 'FINISHED') {
       order.finish(date);
-    if (event.code === Events.CANCELLED && status !== 'CANCELLED')
+    }
+    if (event.code === Events.CANCELLED && status !== 'CANCELLED') {
       order.cancel(null, 'Canceled by iFood', date);
-    if (event.code === Events.DISPATCHED && status !== 'DELIVERING')
+    }
+    if (event.code === Events.DISPATCHED && status !== 'DELIVERING') {
       order.dispatch();
-    if (event.code === Events.READY_TO_PICKUP && !metadata?.mark_as_ready)
+    }
+    if (event.code === Events.READY_TO_PICKUP && !metadata?.mark_as_ready) {
       order.markAsReady();
-    if (event.code === Events.READY_TO_PICKUP && !metadata?.start_preparation)
+    }
+    if (event.code === Events.READY_TO_PICKUP && !metadata?.start_preparation) {
       order.startPreparation();
-    if (event.code === Events.CONFIRMED && !order.get('approvedAt'))
+    }
+    if (event.code === Events.CONFIRMED && !order.get('approvedAt')) {
       order.approve(null, date);
+    }
+
+    return order;
   }
 }

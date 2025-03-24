@@ -40,8 +40,7 @@ export class IFoodController {
       return;
     }
 
-    this.logger.log('Event received');
-    console.log(event);
+    this.logger.debug(event);
 
     const data = await this.createEvent.execute(event);
 

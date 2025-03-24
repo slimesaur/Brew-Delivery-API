@@ -91,4 +91,14 @@ enum ChangeType {
   DELETE_OPTIONS = 'DELETE_OPTIONS',
 }
 
-export { Events, RequestDriverFailed, OrderPatched, ChangeType };
+enum NonInternalProcessEvents {
+  HANDSHAKE_DISPUTE = 'HSD',
+}
+
+export {
+  Events,
+  NonInternalProcessEvents,
+  RequestDriverFailed,
+  OrderPatched,
+  ChangeType,
+};
