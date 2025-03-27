@@ -1,6 +1,6 @@
 import { OrderNotification } from '@/domain/application/notifications';
+import { OrderPresenter } from '@/domain/application/presenters';
 import { Order } from '@/domain/enterprise/entities';
-import { OrderPresenter } from '@/domain/enterprise/presenters';
 import { Injectable } from '@nestjs/common';
 
 import { WebSocketService } from '../websocket.service';

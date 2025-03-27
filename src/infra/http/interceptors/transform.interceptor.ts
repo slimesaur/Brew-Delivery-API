@@ -1,5 +1,5 @@
 import { PaginatedResult } from '@/core/repositories/paginated-result';
-import * as Presenters from '@/domain/enterprise/presenters';
+import * as Presenters from '@/domain/application/presenters';
 import {
   CallHandler,
   ExecutionContext,
