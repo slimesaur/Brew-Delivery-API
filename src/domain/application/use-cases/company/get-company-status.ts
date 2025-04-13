@@ -6,7 +6,7 @@ import {
 import { Company, OrderProvider } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { ExternalIntegration } from '../../integrations';
+import { OrderChannelIntegration } from '../../integrations';
 import { UsersRepository, CompaniesRepository } from '../../repositories';
 
 interface GetCompanyStatusUseCaseRequest {
@@ -27,7 +27,7 @@ export class GetCompanyStatusUseCase {
   constructor(
     private usersRepository: UsersRepository,
     private companiesRepository: CompaniesRepository,
-    private integration: ExternalIntegration,
+    private orderChannel: OrderChannelIntegration,
   ) {}
 
   async execute({
@@ -62,7 +62,7 @@ export class GetCompanyStatusUseCase {
       return left(new UserWithoutPermissionError());
     }
 
-    const status = await this.integration.getCompanyStatus(
+    const status = await this.orderChannel.getCompanyStatus(
       provider,
       company.get('ifoodId') || '',
     );

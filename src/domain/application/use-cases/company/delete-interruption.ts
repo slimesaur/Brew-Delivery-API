@@ -6,7 +6,7 @@ import {
 import { Company, OrderProvider } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { ExternalIntegration } from '../../integrations';
+import { OrderChannelIntegration } from '../../integrations';
 import { UsersRepository, CompaniesRepository } from '../../repositories';
 
 interface DeleteInterruptionUseCaseRequest {
@@ -26,7 +26,7 @@ export class DeleteInterruptionUseCase {
   constructor(
     private usersRepository: UsersRepository,
     private companiesRepository: CompaniesRepository,
-    private integration: ExternalIntegration,
+    private orderChannel: OrderChannelIntegration,
   ) {}
 
   async execute({
@@ -67,7 +67,7 @@ export class DeleteInterruptionUseCase {
       return left(new UserWithoutPermissionError());
     }
 
-    await this.integration.deleteInterruption(
+    await this.orderChannel.deleteInterruption(
       provider,
       company.get('ifoodId') || '',
       interruptionId,

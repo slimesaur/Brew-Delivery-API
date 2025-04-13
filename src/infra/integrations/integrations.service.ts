@@ -1,20 +1,20 @@
 import {
-  ExternalIntegration,
+  OrderChannelIntegration,
   CancelationReason,
   Reason,
 } from '@/domain/application/integrations';
 import { Order, OrderProvider } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { IFoodIntegrations } from './ifood/services/ifood-integrations.service';
+import { IFoodChannelIntegrations } from './ifood/services/ifood-channel-integrations.service';
 
 @Injectable()
-export class IntegrationsService extends ExternalIntegration {
-  constructor(private ifood: IFoodIntegrations) {
+export class IntegrationsService extends OrderChannelIntegration {
+  constructor(private ifood: IFoodChannelIntegrations) {
     super();
   }
 
-  private getSerivce(provider: OrderProvider): ExternalIntegration | null {
+  private getSerivce(provider: OrderProvider): OrderChannelIntegration | null {
     if (provider === 'IFOOD') return this.ifood;
 
     return null;

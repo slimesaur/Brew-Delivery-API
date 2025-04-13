@@ -6,7 +6,7 @@ import {
 } from '@/core/errors';
 import { Injectable } from '@nestjs/common';
 
-import { ExternalIntegration } from '../../integrations';
+import { OrderChannelIntegration } from '../../integrations';
 import { OrdersRepository, UsersRepository } from '../../repositories';
 
 interface MarkOrderReadyUseCaseRequest {
@@ -24,7 +24,7 @@ export class MarkOrderReadyUseCase {
   constructor(
     private usersRepository: UsersRepository,
     private ordersRepository: OrdersRepository,
-    private integration: ExternalIntegration,
+    private orderChannel: OrderChannelIntegration,
   ) {}
 
   async execute({
@@ -51,7 +51,7 @@ export class MarkOrderReadyUseCase {
       return right(undefined);
     }
 
-    await this.integration.markOrderReady(order.get('provider'), order);
+    await this.orderChannel.markOrderReady(order.get('provider'), order);
 
     order.markAsReady();
 

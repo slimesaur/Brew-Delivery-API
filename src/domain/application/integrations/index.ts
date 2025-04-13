@@ -1,1 +1,1 @@
-export * from './external-integration';
+export * from './order-channel-integration';

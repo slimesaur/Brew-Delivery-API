@@ -6,7 +6,7 @@ import {
 } from '@/core/errors';
 import { Injectable } from '@nestjs/common';
 
-import { ExternalIntegration } from '../../integrations';
+import { OrderChannelIntegration } from '../../integrations';
 import { OrdersRepository, UsersRepository } from '../../repositories';
 
 interface DispatchOrderUseCaseRequest {
@@ -24,7 +24,7 @@ export class DispatchOrderUseCase {
   constructor(
     private usersRepository: UsersRepository,
     private ordersRepository: OrdersRepository,
-    private integration: ExternalIntegration,
+    private orderChannel: OrderChannelIntegration,
   ) {}
 
   async execute({
@@ -51,7 +51,7 @@ export class DispatchOrderUseCase {
       return right(undefined);
     }
 
-    await this.integration.dispatchOrder(order.get('provider'), order);
+    await this.orderChannel.dispatchOrder(order.get('provider'), order);
 
     order.dispatch();
 

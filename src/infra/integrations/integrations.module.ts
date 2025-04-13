@@ -6,7 +6,7 @@ import { IntegrationsService } from './integrations.service';
 
 const providers: ClassProvider[] = [
   {
-    provide: I.ExternalIntegration,
+    provide: I.OrderChannelIntegration,
     useClass: IntegrationsService,
   },
 ];

@@ -6,7 +6,7 @@ import {
 } from '@/core/errors';
 import { Injectable } from '@nestjs/common';
 
-import { ExternalIntegration } from '../../integrations';
+import { OrderChannelIntegration } from '../../integrations';
 import { OrdersRepository, UsersRepository } from '../../repositories';
 
 interface RejectOrderUseCaseRequest {
@@ -28,7 +28,7 @@ export class RejectOrderUseCase {
   constructor(
     private usersRepository: UsersRepository,
     private ordersRepository: OrdersRepository,
-    private integration: ExternalIntegration,
+    private orderChannel: OrderChannelIntegration,
   ) {}
 
   async execute({
@@ -62,7 +62,7 @@ export class RejectOrderUseCase {
       );
     }
 
-    await this.integration.requestOrderCancellation(
+    await this.orderChannel.requestOrderCancellation(
       order.get('provider'),
       order,
       reason,

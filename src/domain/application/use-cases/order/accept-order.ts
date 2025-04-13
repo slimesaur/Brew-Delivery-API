@@ -8,7 +8,7 @@ import { Order } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
 import { DeliveryService } from '../../delivery';
-import { ExternalIntegration } from '../../integrations';
+import { OrderChannelIntegration } from '../../integrations';
 import {
   CompaniesRepository,
   OrdersRepository,
@@ -33,7 +33,7 @@ export class AcceptOrderUseCase {
     private companiesRepository: CompaniesRepository,
     private ordersRepository: OrdersRepository,
     private usersRepository: UsersRepository,
-    private integration: ExternalIntegration,
+    private orderChannel: OrderChannelIntegration,
     private delivery: DeliveryService,
   ) {}
 
@@ -82,7 +82,7 @@ export class AcceptOrderUseCase {
       );
     }
 
-    await this.integration.confirmOrder(order.get('provider'), order);
+    await this.orderChannel.confirmOrder(order.get('provider'), order);
 
     await this.delivery.request(order, company);
 

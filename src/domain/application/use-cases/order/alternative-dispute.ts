@@ -5,7 +5,7 @@ import {
 } from '@/core/errors';
 import { Injectable } from '@nestjs/common';
 
-import { ExternalIntegration } from '../../integrations';
+import { OrderChannelIntegration } from '../../integrations';
 import { UsersRepository, OrdersRepository } from '../../repositories';
 
 interface AlternativeDisputeUseCaseRequest {
@@ -26,7 +26,7 @@ export class AlternativeDisputeUseCase {
   constructor(
     private usersRepository: UsersRepository,
     private ordersRepository: OrdersRepository,
-    private integration: ExternalIntegration,
+    private orderChannel: OrderChannelIntegration,
   ) {}
 
   async execute({
@@ -52,7 +52,7 @@ export class AlternativeDisputeUseCase {
       return left(new UserWithoutPermissionError());
     }
 
-    await this.integration.provideAlternativeDispute(
+    await this.orderChannel.provideAlternativeDispute(
       order.get('provider'),
       disputeId,
       alternativeId,
