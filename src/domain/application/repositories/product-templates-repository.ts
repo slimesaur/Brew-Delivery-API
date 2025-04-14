@@ -8,7 +8,7 @@ export enum ProductTemplateFilters {
   ean = 'ean',
   name = 'name',
   id = 'id',
-  active = 'active',
+  desactive = 'desactive',
   category_id = 'category_id',
 }
 

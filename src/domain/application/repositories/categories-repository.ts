@@ -6,6 +6,7 @@ import { Category, CategoryDetails } from '../../enterprise/entities';
 export enum CategoryFilters {
   name = 'name',
   parent_id = 'parentId',
+  desactive = 'desactive',
 }
 
 export enum CategorySort {

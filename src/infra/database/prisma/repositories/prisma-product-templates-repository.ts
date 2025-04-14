@@ -46,28 +46,19 @@ export class PrismaProductTemplatesRepository
       appliedFiltersInput: {
         name: filter?.name,
         id: filter?.id,
-        deleted_at: filter?.active,
         category_id: filter?.category_id,
         sku: sku?.length ? 'fill' : undefined,
         ean: ean?.length ? 'fill' : undefined,
+        deleted_at: filter?.desactive ? new Date() : null,
       },
       availableFilters: {
+        deleted_at: async (active) => ({
+          AND: [{ deleted_at: active.filter === null ? null : { not: null } }],
+        }),
         id: async (id) => ({
           AND: [
             {
               id: id.filter as string,
-            },
-          ],
-        }),
-        deleted_at: async (active) => ({
-          AND: [
-            {
-              deleted_at:
-                active === null
-                  ? {
-                      not: null,
-                    }
-                  : null,
             },
           ],
         }),

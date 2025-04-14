@@ -29,12 +29,13 @@ export class IFoodAuthService {
   async execute(
     token?: string,
     expiresAt?: Date,
+    force = false,
   ): Promise<{ token: string; expiresAt: Date; diff: boolean }> {
     const now = new Date();
 
     now.setSeconds(now.getSeconds() + 5 * 60);
 
-    if (token && expiresAt && expiresAt > now) {
+    if (!force && token && expiresAt && expiresAt > now) {
       this.logger.log(`Token expires at: ${expiresAt}`);
 
       return { token, expiresAt, diff: false };
@@ -51,7 +52,7 @@ export class IFoodAuthService {
       return expiresAt && expiresAt > now;
     });
 
-    if (hasTokenValid) {
+    if (!force && hasTokenValid) {
       const meta = hasTokenValid.get('meta');
       const accessToken = meta.accessToken;
       const expiresAt = hasTokenValid.get('expiresAt') || now;

@@ -7,7 +7,7 @@ export enum ProductProductFilters {
   sku = 'sku',
   name = 'name',
   id = 'id',
-  active = 'active',
+  desactive = 'desactive',
   category_id = 'category_id',
 }
 

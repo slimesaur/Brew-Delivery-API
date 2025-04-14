@@ -65,6 +65,12 @@ export class IFoodService {
     return this.mountUri(route, values);
   }
 
+  public async forceToken(): Promise<boolean> {
+    const token = await this.auth.execute(undefined, undefined, true);
+
+    return Boolean(token.token);
+  }
+
   private get token() {
     return IFoodService.TOKEN;
   }

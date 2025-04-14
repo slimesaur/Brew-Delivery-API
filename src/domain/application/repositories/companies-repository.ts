@@ -6,7 +6,7 @@ import { Company } from '../../enterprise/entities';
 export enum CompanyFilters {
   cnpj = 'cnpj',
   name = 'name',
-  active = 'active',
+  desactive = 'desactive',
   id = 'id',
 }
 

@@ -48,13 +48,12 @@ export class PrismaProductProductsRepository
         id: filter?.id,
         category_id: filter?.category_id,
         sku: sku?.length ? 'fiil' : undefined,
-      },
-      defaultFilters: {
-        deleted_at: async () => ({
-          AND: [{ deleted_at: null }],
-        }),
+        deleted_at: filter?.desactive ? new Date() : null,
       },
       availableFilters: {
+        deleted_at: async (active) => ({
+          AND: [{ deleted_at: active.filter === null ? null : { not: null } }],
+        }),
         id: async (id) => ({
           AND: [
             {

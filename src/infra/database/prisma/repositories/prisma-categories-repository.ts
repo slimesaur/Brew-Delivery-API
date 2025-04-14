@@ -37,8 +37,12 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
       appliedFiltersInput: {
         name: filter?.name,
         parent_id: filter?.parentId,
+        deleted_at: filter?.desactive ? new Date() : null,
       },
       availableFilters: {
+        deleted_at: async (active) => ({
+          AND: [{ deleted_at: active.filter === null ? null : { not: null } }],
+        }),
         name: async (name) => ({
           OR: [{ name: { contains: name.filter as string } }],
         }),

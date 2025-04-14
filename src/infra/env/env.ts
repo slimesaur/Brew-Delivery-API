@@ -5,6 +5,7 @@ export const envSchema = z.object({
   PORT: z.coerce.number().optional().default(3333),
   APP_NAME: z.string().optional().default('brew'),
   APP_VERSION: z.string().optional().default('0.0.1'),
+  APP_VIEW_URL: z.string(),
 
   // database
   DATABASE_URL: z.string(),
@@ -60,6 +61,9 @@ export const envSchema = z.object({
   IFOOD_WEBHOOK_SECRET: z.string(),
   IFOOD_CLIENT_ID: z.string(),
   IFOOD_CLIENT_SECRET: z.string(),
+
+  // bling
+  BLING_URL: z.string().url(),
 });
 
 export type Env = z.infer<typeof envSchema>;
