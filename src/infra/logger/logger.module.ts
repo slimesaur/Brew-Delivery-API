@@ -68,7 +68,7 @@ const level = () => {
   }
 
   if (process.env.NODE_ENV !== 'production') {
-    return 'info';
+    return 'debug';
   }
 
   return 'info';
