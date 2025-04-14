@@ -11,6 +11,7 @@ export enum OrderFilters {
 
 export enum OrderSort {
   display_id = 'displayId',
+  created_at = 'createdAt',
 }
 
 export type PaginationOrderParams = PaginationParamsOptions<

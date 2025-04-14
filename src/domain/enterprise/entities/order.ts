@@ -127,7 +127,7 @@ export class Order extends AggregateRoot<OrderProps> {
     event: Optional<OrderEventProps, 'createdAt' | 'processed' | 'orderId'>,
   ) {
     this.props.events.add(OrderEvent.create({ ...event, orderId: this.id }));
-    this.dispatchChangeEvent();
+    if (!event.processed) this.dispatchChangeEvent();
   }
 
   addLine(
@@ -198,6 +198,7 @@ export class Order extends AggregateRoot<OrderProps> {
       cancelledBy: userId,
       cancelledReason: reason,
       cancelledAt: date || new Date(),
+      status: 'CANCELLED',
     });
   }
 
@@ -214,6 +215,7 @@ export class Order extends AggregateRoot<OrderProps> {
       rejectedBy: userId,
       rejectedReason: reason,
       rejectedAt: new Date(),
+      status: 'REJECTED',
     });
   }
 

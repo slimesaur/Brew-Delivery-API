@@ -19,6 +19,12 @@ export class ListCancellationReasonsController {
       throw result.value;
     }
 
+    console.log(
+      result.value.reasons,
+      'reasons',
+      Array.isArray(result.value.reasons),
+    );
+
     return result.value.reasons;
   }
 }

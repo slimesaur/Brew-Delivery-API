@@ -159,7 +159,9 @@ export class IfoodGroceries {
       deliveryComplement: delivery?.destination.complement,
       deliveryId: delivery?.provider !== 'MERCHANT' ? orderBag.id : null,
       clientName: customer.name,
-      contactPhone: customer.phones[0]?.phone || '',
+      contactPhone: customer.phones?.length
+        ? customer.phones[0]?.phone || ''
+        : '',
       recipientName: customer.name,
       recipientPhone: customer.phones?.length ? customer.phones[0].phone : '',
       recipientDocument: orderBag.taxPayer.identification.value || '',

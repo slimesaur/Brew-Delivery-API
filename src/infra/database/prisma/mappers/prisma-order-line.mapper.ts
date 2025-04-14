@@ -1,6 +1,6 @@
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { OrderLine } from '@/domain/enterprise/entities';
+import { OrderLine, OrderLineProps } from '@/domain/enterprise/entities';
 import { resolveValue } from '@/utils/resolve-value';
 import { OrderLine as PrismaOrderLine, Prisma } from '@prisma/client';
 
@@ -34,6 +34,7 @@ export class PrismaOrderLineMapper {
         discount: new Amount({ amount: raw.discount, isInteger: true }),
         total: new Amount({ amount: raw.total, isInteger: true }),
         createdAt: raw.created_at,
+        metadata: raw.meta as OrderLineProps['metadata'],
       },
       new UniqueEntityID(raw.id),
     );
@@ -57,6 +58,7 @@ export class PrismaOrderLineMapper {
       discount: orderline.get('discount').integer,
       total: orderline.get('total').integer,
       created_at: orderline.get('createdAt'),
+      meta: orderline.get('metadata'),
     };
   }
 }

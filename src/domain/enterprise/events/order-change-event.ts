@@ -17,10 +17,8 @@ export class OrderChangeEvent implements DomainEvent {
   }
 
   isEqual(value: OrderChangeEvent) {
-    if (!this.order.id.equals(value.order.id)) return false;
-
     if (!(value instanceof OrderChangeEvent)) return false;
 
-    return true;
+    return this.order.id.equals(value.order.id);
   }
 }

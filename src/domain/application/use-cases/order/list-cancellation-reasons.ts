@@ -56,6 +56,8 @@ export class ListCancellationReasonsUseCase {
       order,
     );
 
+    console.log(reasons, Array.isArray(reasons));
+
     return right({ reasons });
   }
 }

@@ -44,6 +44,10 @@ export class TransformInterceptor implements NestInterceptor {
 
     if (data === null || typeof data === 'undefined') return data;
 
+    if (Array.isArray(data)) {
+      return data;
+    }
+
     if (typeof data === 'object') {
       return Object.keys(data).reduce((acc, key) => {
         return {
