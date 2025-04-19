@@ -1,12 +1,30 @@
 import { Company } from '@/domain/enterprise/entities';
 
+export interface AuthParams {
+  provider: string;
+  company?: Company;
+}
+
+export interface Credentials extends AuthParams {
+  credentials: Record<string, string>;
+}
+export interface AuthResponse {
+  success: boolean;
+  metadata?: any;
+}
+export interface WebhookRequest extends AuthParams {
+  queryParams?: Record<string, string>;
+}
+
+export interface WebhookResponse {
+  success: boolean;
+  redirect?: string;
+}
+
 export abstract class AuthIntegration {
-  abstract configureCredentials(
-    company: Company,
-    clientId: string,
-    clientSecret: string,
-  ): Promise<boolean>;
-  abstract generateAuthorizationUrl(company: Company): Promise<string>;
-  abstract isAuthenticated(company: Company): Promise<boolean>;
-  abstract authenticate(company: Company): Promise<boolean>;
+  abstract configureCredentials(data: Credentials): Promise<boolean>;
+  abstract generateAuthorizationUrl(data: AuthParams): Promise<string | null>;
+  abstract isAuthenticated(data: AuthParams): Promise<boolean>;
+  abstract authenticate(data: AuthParams): Promise<AuthResponse>;
+  abstract callback(data: WebhookRequest): Promise<WebhookResponse>;
 }

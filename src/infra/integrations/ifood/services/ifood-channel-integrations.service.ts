@@ -3,21 +3,27 @@ import {
   CancelationReason,
   Reason,
 } from '@/domain/application/integrations';
-import { Order, OrderProvider } from '@/domain/enterprise/entities';
+import { Order } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
 import { IFoodService } from '../auth/api.service';
+import { IFoodProccessEvent } from './ifood-proccess-event.service';
+import { IFoodWebhookService } from './ifood-webhook.service';
 
 @Injectable()
 export class IFoodChannelIntegrations extends OrderChannelIntegration {
   private readonly logger = new Logger(IFoodChannelIntegrations.name);
 
-  constructor(private service: IFoodService) {
+  constructor(
+    private service: IFoodService,
+    private validator: IFoodWebhookService,
+    private processEvent: IFoodProccessEvent,
+  ) {
     super();
   }
 
-  async getCompanyStatus(_: OrderProvider, merchantId: string): Promise<any> {
+  async getCompanyStatus(_: string, merchantId: string): Promise<any> {
     const uri = this.service.getPath('MERCHANT_STATUS', {
       merchantId,
     });
@@ -44,7 +50,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
   }
 
   async deleteInterruption(
-    _: OrderProvider,
+    _: string,
     merchantId: string,
     interruptionId: string,
   ): Promise<void> {
@@ -70,7 +76,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     }
   }
 
-  async confirmOrder(_: OrderProvider, order: Order): Promise<void> {
+  async confirmOrder(_: string, order: Order): Promise<void> {
     const uri = this.service.getPath('CONFIRM_ORDER', {
       orderId: order.get('externalId') || order.id.toString(),
     });
@@ -92,7 +98,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     }
   }
 
-  async startOrderPreparation(_: OrderProvider, order: Order): Promise<void> {
+  async startOrderPreparation(_: string, order: Order): Promise<void> {
     let uri: string | null = null;
 
     const type = order.get('metadata')?.type || 'FOOD';
@@ -125,7 +131,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     }
   }
 
-  async markOrderReady(_: OrderProvider, order: Order): Promise<void> {
+  async markOrderReady(_: string, order: Order): Promise<void> {
     let uri: string | null = null;
 
     const type = order.get('metadata')?.type || 'FOOD';
@@ -160,7 +166,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     }
   }
 
-  async dispatchOrder(_: OrderProvider, order: Order): Promise<void> {
+  async dispatchOrder(_: string, order: Order): Promise<void> {
     let uri: string | null = null;
 
     const metadata = order.get('metadata') || {};
@@ -200,7 +206,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
   }
 
   async listCancellationReasons(
-    _: OrderProvider,
+    _: string,
     order: Order,
   ): Promise<Array<CancelationReason>> {
     const uri = this.service.getPath('LIST_CANCELLATIONS_ORDER', {
@@ -229,7 +235,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
   }
 
   async requestOrderCancellation(
-    _: OrderProvider,
+    _: string,
     order: Order,
     reason: Reason,
   ): Promise<void> {
@@ -254,7 +260,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     }
   }
 
-  async acceptDispute(_: OrderProvider, disputeId: string): Promise<void> {
+  async acceptDispute(_: string, disputeId: string): Promise<void> {
     const uri = this.service.getPath('ACCEPT_DISPUTE', {
       disputeId,
     });
@@ -276,7 +282,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     }
   }
 
-  async rejectDispute(_: OrderProvider, disputeId: string): Promise<void> {
+  async rejectDispute(_: string, disputeId: string): Promise<void> {
     const uri = this.service.getPath('REJECT_DISPUTE', {
       disputeId,
     });
@@ -299,7 +305,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
   }
 
   async provideAlternativeDispute(
-    _: OrderProvider,
+    _: string,
     disputeId: string,
     alternativeId: string,
     data: any,
@@ -324,5 +330,31 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
         this.logger.error(error);
       }
     }
+  }
+
+  async webhook(
+    _: string,
+    headers: Record<string, string>,
+    _queryParams: Record<string, string>,
+    body: any,
+    rawBody: Buffer | undefined,
+  ): Promise<{ data: any; code: number; redirect?: string }> {
+    const signature = headers['X-IFood-Signature'];
+
+    const { status, error, event } = await this.validator.execute(
+      body,
+      rawBody,
+      signature,
+    );
+
+    if (status) {
+      return { code: status, data: { error } };
+    }
+
+    this.logger.debug(event);
+
+    const data = await this.processEvent.execute(event);
+
+    return { code: data.status, data: { error: data.error } };
   }
 }

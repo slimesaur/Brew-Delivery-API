@@ -69,8 +69,6 @@ model Company {
   updated_at DateTime  @default(now()) @updatedAt
   deleted_at DateTime?
 
-  foody_token        String?
-  foody_webhook      String?
   ifood_id           String?
   ifood_use_delivery Boolean? @default(false)
 

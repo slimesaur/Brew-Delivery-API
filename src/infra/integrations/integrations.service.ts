@@ -1,9 +1,10 @@
+import { BadFormattedError } from '@/core/errors';
 import {
   OrderChannelIntegration,
   CancelationReason,
   Reason,
 } from '@/domain/application/integrations';
-import { Order, OrderProvider } from '@/domain/enterprise/entities';
+import { Order } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
 import { IFoodChannelIntegrations } from './ifood/services/ifood-channel-integrations.service';
@@ -14,130 +15,107 @@ export class IntegrationsService extends OrderChannelIntegration {
     super();
   }
 
-  private getSerivce(provider: OrderProvider): OrderChannelIntegration | null {
-    if (provider === 'IFOOD') return this.ifood;
+  private getIntegration(name: string): OrderChannelIntegration {
+    switch (name) {
+      case 'IFOOD':
+        return this.ifood;
 
-    return null;
+      default:
+        throw new BadFormattedError(`Invalid integration name: ${name}`, {
+          name,
+        });
+    }
   }
 
-  async getCompanyStatus(
-    provider: OrderProvider,
-    merchantId: string,
-  ): Promise<any> {
-    const service = this.getSerivce(provider);
-
-    if (!service) return null;
-
-    return service.getCompanyStatus(provider, merchantId);
+  async getCompanyStatus(provider: string, merchantId: string): Promise<any> {
+    return this.getIntegration(provider).getCompanyStatus(provider, merchantId);
   }
 
   async deleteInterruption(
-    provider: OrderProvider,
+    provider: string,
     merchantId: string,
     interruptionId: string,
   ): Promise<void> {
-    const service = this.getSerivce(provider);
-
-    if (!service) return;
-
-    return service.deleteInterruption(provider, merchantId, interruptionId);
+    return this.getIntegration(provider).deleteInterruption(
+      provider,
+      merchantId,
+      interruptionId,
+    );
   }
 
-  async confirmOrder(provider: OrderProvider, order: Order): Promise<void> {
-    const service = this.getSerivce(provider);
-
-    if (!service) return;
-
-    return service.confirmOrder(provider, order);
+  async confirmOrder(provider: string, order: Order): Promise<void> {
+    return this.getIntegration(provider).confirmOrder(provider, order);
   }
 
-  async startOrderPreparation(
-    provider: OrderProvider,
-    order: Order,
-  ): Promise<void> {
-    const service = this.getSerivce(provider);
-
-    if (!service) return;
-
-    return service.startOrderPreparation(provider, order);
+  async startOrderPreparation(provider: string, order: Order): Promise<void> {
+    return this.getIntegration(provider).startOrderPreparation(provider, order);
   }
 
-  async markOrderReady(provider: OrderProvider, order: Order): Promise<void> {
-    const service = this.getSerivce(provider);
-
-    if (!service) return;
-
-    return service.markOrderReady(provider, order);
+  async markOrderReady(provider: string, order: Order): Promise<void> {
+    return this.getIntegration(provider).markOrderReady(provider, order);
   }
 
-  async dispatchOrder(provider: OrderProvider, order: Order): Promise<void> {
-    const service = this.getSerivce(provider);
-
-    if (!service) return;
-
-    return service.dispatchOrder(provider, order);
+  async dispatchOrder(provider: string, order: Order): Promise<void> {
+    return this.getIntegration(provider).dispatchOrder(provider, order);
   }
 
   async listCancellationReasons(
-    provider: OrderProvider,
+    provider: string,
     order: Order,
   ): Promise<Array<CancelationReason>> {
-    const service = this.getSerivce(provider);
-
-    if (!service) return [];
-
-    return service.listCancellationReasons(provider, order);
+    return this.getIntegration(provider).listCancellationReasons(
+      provider,
+      order,
+    );
   }
 
   async requestOrderCancellation(
-    provider: OrderProvider,
+    provider: string,
     order: Order,
     reason: Reason,
   ): Promise<void> {
-    const service = this.getSerivce(provider);
-
-    if (!service) return;
-
-    return service.requestOrderCancellation(provider, order, reason);
+    return this.getIntegration(provider).requestOrderCancellation(
+      provider,
+      order,
+      reason,
+    );
   }
 
-  async acceptDispute(
-    provider: OrderProvider,
-    disputeId: string,
-  ): Promise<void> {
-    const service = this.getSerivce(provider);
-
-    if (!service) return;
-
-    return service.acceptDispute(provider, disputeId);
+  async acceptDispute(provider: string, disputeId: string): Promise<void> {
+    return this.getIntegration(provider).acceptDispute(provider, disputeId);
   }
 
-  async rejectDispute(
-    provider: OrderProvider,
-    disputeId: string,
-  ): Promise<void> {
-    const service = this.getSerivce(provider);
-
-    if (!service) return;
-
-    return service.rejectDispute(provider, disputeId);
+  async rejectDispute(provider: string, disputeId: string): Promise<void> {
+    return this.getIntegration(provider).rejectDispute(provider, disputeId);
   }
 
   async provideAlternativeDispute(
-    provider: OrderProvider,
+    provider: string,
     disputeId: string,
     alternativeId: string,
     data: any,
   ): Promise<void> {
-    const service = this.getSerivce(provider);
-
-    if (!service) return;
-
-    return service.provideAlternativeDispute(
+    return this.getIntegration(provider).provideAlternativeDispute(
       provider,
       disputeId,
       alternativeId,
       data,
+    );
+  }
+
+  webhook(
+    provider: string,
+    headers: Record<string, string>,
+    queryParams: Record<string, string>,
+    body: any,
+    rawBody: Buffer | undefined,
+  ): Promise<{ data: any; code: number; redirect?: string }> {
+    return this.getIntegration(provider).webhook(
+      provider,
+      headers,
+      queryParams,
+      body,
+      rawBody,
     );
   }
 }

@@ -20,5 +20,10 @@ export type WebHookResponse = Promise<
 
 export abstract class DeliveryService {
   abstract request(order: Order, company: Company): Promise<Order>;
-  abstract webhook(payload: unknown): WebHookResponse;
+  abstract webhook(
+    headers: Record<string, string>,
+    queryParams: Record<string, string>,
+    body: any,
+    rawBody: Buffer | undefined,
+  ): WebHookResponse;
 }

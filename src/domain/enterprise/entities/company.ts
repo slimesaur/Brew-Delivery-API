@@ -22,8 +22,6 @@ export interface CompanyProps {
   createdAt: Date;
   updatedAt?: Date | null;
   deletedAt?: Date | null;
-  foodyToken?: string;
-  foodyWebhook?: string;
   ifoodId?: string;
   ifoodUseDelivery?: boolean;
 }

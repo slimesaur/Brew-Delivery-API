@@ -3,6 +3,7 @@ import { ClassProvider, Module } from '@nestjs/common';
 
 import { DatabaseModule } from '../database/database.module';
 import { EnvModule } from '../env/env.module';
+import { IntegrationsModule } from '../integrations/integrations.module';
 import { DirectFreightCalculator } from './direct-freight-calculator';
 import { FoodyModule } from './foody/foody.module';
 import { FoodyDeliveryService } from './foody/foody.service';
@@ -19,7 +20,7 @@ const providers: ClassProvider[] = [
 ];
 
 @Module({
-  imports: [EnvModule, DatabaseModule, FoodyModule],
+  imports: [EnvModule, DatabaseModule, FoodyModule, IntegrationsModule],
   providers: providers,
   exports: providers.map((provider) => provider.provide),
 })

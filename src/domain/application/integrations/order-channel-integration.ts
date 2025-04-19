@@ -1,4 +1,4 @@
-import { Order, OrderProvider } from '@/domain/enterprise/entities';
+import { Order } from '@/domain/enterprise/entities';
 
 export interface CancelationReason {
   cancelCodeId: string;
@@ -11,53 +11,49 @@ export interface Reason {
 }
 
 export abstract class OrderChannelIntegration {
-  abstract getCompanyStatus(
-    provider: OrderProvider,
-    merchantId: string,
-  ): Promise<any>;
+  abstract getCompanyStatus(provider: string, merchantId: string): Promise<any>;
 
   abstract deleteInterruption(
-    provider: OrderProvider,
+    provider: string,
     merchantId: string,
     interruptionId: string,
   ): Promise<void>;
 
-  abstract confirmOrder(provider: OrderProvider, order: Order): Promise<void>;
+  abstract confirmOrder(provider: string, order: Order): Promise<void>;
 
-  abstract startOrderPreparation(
-    provider: OrderProvider,
-    order: Order,
-  ): Promise<void>;
+  abstract startOrderPreparation(provider: string, order: Order): Promise<void>;
 
-  abstract markOrderReady(provider: OrderProvider, order: Order): Promise<void>;
+  abstract markOrderReady(provider: string, order: Order): Promise<void>;
 
-  abstract dispatchOrder(provider: OrderProvider, order: Order): Promise<void>;
+  abstract dispatchOrder(provider: string, order: Order): Promise<void>;
 
   abstract listCancellationReasons(
-    provider: OrderProvider,
+    provider: string,
     order: Order,
   ): Promise<Array<CancelationReason>>;
 
   abstract requestOrderCancellation(
-    provider: OrderProvider,
+    provider: string,
     order: Order,
     reason: Reason,
   ): Promise<void>;
 
-  abstract acceptDispute(
-    provider: OrderProvider,
-    disputeId: string,
-  ): Promise<void>;
+  abstract acceptDispute(provider: string, disputeId: string): Promise<void>;
 
-  abstract rejectDispute(
-    provider: OrderProvider,
-    disputeId: string,
-  ): Promise<void>;
+  abstract rejectDispute(provider: string, disputeId: string): Promise<void>;
 
   abstract provideAlternativeDispute(
-    provider: OrderProvider,
+    provider: string,
     disputeId: string,
     alternativeId: string,
     data: any,
   ): Promise<void>;
+
+  abstract webhook(
+    provider: string,
+    headers: Record<string, string>,
+    queryParams: Record<string, string>,
+    body: any,
+    rawBody: Buffer | undefined,
+  ): Promise<{ data: any; code: number; redirect?: string }>;
 }

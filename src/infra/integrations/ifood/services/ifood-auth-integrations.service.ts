@@ -1,5 +1,9 @@
-import { AuthIntegration } from '@/domain/application/integrations';
-import { Company } from '@/domain/enterprise/entities';
+import {
+  AuthIntegration,
+  AuthParams,
+  AuthResponse,
+  WebhookResponse,
+} from '@/domain/application/integrations';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
@@ -17,8 +21,8 @@ export class IFoodAuthIntegrations extends AuthIntegration {
     return true;
   }
 
-  async isAuthenticated(company: Company): Promise<boolean> {
-    const merchantId = company.get('ifoodId');
+  async isAuthenticated({ company }: AuthParams): Promise<boolean> {
+    const merchantId = company!.get('ifoodId');
 
     if (!merchantId) return false;
 
@@ -47,11 +51,17 @@ export class IFoodAuthIntegrations extends AuthIntegration {
     }
   }
 
-  async authenticate(): Promise<boolean> {
-    return await this.service.forceToken();
+  async authenticate(): Promise<AuthResponse> {
+    const success = await this.service.forceToken();
+
+    return { success };
   }
 
   async generateAuthorizationUrl(): Promise<string> {
     return 'https://portal.ifood.com.br';
+  }
+
+  async callback(): Promise<WebhookResponse> {
+    return { success: false, redirect: 'https://portal.ifood.com.br' };
   }
 }

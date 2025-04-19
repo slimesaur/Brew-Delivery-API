@@ -4,6 +4,7 @@ import {
   DeliveryService,
   WebHookResponse,
 } from '@/domain/application/delivery';
+import { AuthIntegration } from '@/domain/application/integrations';
 import {
   CompaniesRepository,
   OrdersRepository,
@@ -92,6 +93,7 @@ export class FoodyDeliveryService implements DeliveryService {
     private envService: EnvService,
     private companiesRepository: CompaniesRepository,
     private ordersRepository: OrdersRepository,
+    private authIntegrations: AuthIntegration,
   ) {
     this.api = axios.create({
       baseURL: this.envService.get('FOODY_DELIVERY_URL'),
@@ -106,7 +108,12 @@ export class FoodyDeliveryService implements DeliveryService {
       return order;
     }
 
-    const token = company.get('foodyToken');
+    const auth = await this.authIntegrations.authenticate({
+      provider: 'foody-delivery',
+      company,
+    });
+
+    const token = auth?.metadata?.token;
 
     if (!token) {
       order.addEvent({
@@ -203,7 +210,11 @@ export class FoodyDeliveryService implements DeliveryService {
     return order;
   }
 
-  async webhook(payload: unknown): WebHookResponse {
+  async webhook(
+    _headers: Record<string, string>,
+    _queryParams: Record<string, string>,
+    payload: any,
+  ): WebHookResponse {
     const { uid, event, token, status } = payload as WebHook;
 
     this.logger.log(`Webhook received: ${JSON.stringify(payload)}`);
@@ -222,9 +233,22 @@ export class FoodyDeliveryService implements DeliveryService {
       return left(new ResourceNotFoundError('deliveryId', uid));
     }
 
-    const company = await this.companiesRepository.findByFoodyToken(token);
+    const company = await this.companiesRepository.findById(
+      order.get('companyId').toString(),
+    );
 
     if (!company) {
+      this.logger.log(`Company not found with deliveryId: ${uid}`);
+      return left(new ResourceNotFoundError('deliveryId', uid));
+    }
+
+    const isValid = await this.authIntegrations.callback({
+      provider: 'foody_delivery',
+      company,
+      queryParams: { token },
+    });
+
+    if (!isValid) {
       this.logger.log(`Company not found with token: ${token}`);
       return left(new ResourceNotFoundError('token', token));
     }

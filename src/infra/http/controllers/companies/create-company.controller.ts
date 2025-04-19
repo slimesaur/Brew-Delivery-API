@@ -19,8 +19,6 @@ const bodySchema = z.object({
   latitude: z.coerce.number(),
   longitude: z.coerce.number(),
   tax: z.coerce.number(),
-  foody_token: z.string().optional(),
-  foody_webhook: z.string().optional(),
 });
 
 const bodyValidationPipe = new ZodValidationPipe(bodySchema);
@@ -50,8 +48,6 @@ export class CreateCompanyController {
       postal_code,
       state,
       tax,
-      foody_token,
-      foody_webhook,
     } = body;
 
     const result = await this.registerCompany.execute({
@@ -69,8 +65,6 @@ export class CreateCompanyController {
       postalCode: postal_code,
       state,
       tax,
-      foodyToken: foody_token,
-      foodyWebhook: foody_webhook,
     });
 
     if (result.isLeft()) {

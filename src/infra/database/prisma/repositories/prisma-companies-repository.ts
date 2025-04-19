@@ -37,18 +37,6 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
     return PrismaCompanyMapper.toDomain(company);
   }
 
-  async findByFoodyToken(token: string): Promise<Company | null> {
-    const company = await this.prisma.company.findFirst({
-      where: { foody_token: token },
-    });
-
-    if (!company) {
-      return null;
-    }
-
-    return PrismaCompanyMapper.toDomain(company);
-  }
-
   async findByIfoodId(id: string): Promise<Company | null> {
     const company = await this.prisma.company.findFirst({
       where: { ifood_id: id },

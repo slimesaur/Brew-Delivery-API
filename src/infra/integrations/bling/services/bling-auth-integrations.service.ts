@@ -1,10 +1,18 @@
-import { AuthIntegration } from '@/domain/application/integrations';
+import {
+  AuthIntegration,
+  AuthParams,
+  AuthResponse,
+  Credentials,
+  WebhookRequest,
+  WebhookResponse,
+} from '@/domain/application/integrations';
 import { MetadataRepository } from '@/domain/application/repositories';
-import { Company, Metadata } from '@/domain/enterprise/entities';
+import { Metadata } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { BlingService } from '../auth/api.service';
 import { METADATA_KEY, METADATA_PROVIDER } from '../dtos';
+import { BlingOauthCallbackService } from './bling-oauth-callback.service';
 
 @Injectable()
 export class BlingAuthIntegrations extends AuthIntegration {
@@ -12,20 +20,20 @@ export class BlingAuthIntegrations extends AuthIntegration {
 
   constructor(
     private service: BlingService,
+    private oauth: BlingOauthCallbackService,
     private metadataRepository: MetadataRepository,
   ) {
     super();
   }
 
-  async configureCredentials(
-    company: Company,
-    clientId: string,
-    clientSecret: string,
-  ): Promise<boolean> {
+  async configureCredentials({
+    company,
+    credentials,
+  }: Credentials): Promise<boolean> {
     const metadatas = await this.metadataRepository.find(
       METADATA_KEY,
       METADATA_PROVIDER,
-      company.id.toString(),
+      company!.id.toString(),
     );
 
     if (metadatas.length) {
@@ -35,6 +43,8 @@ export class BlingAuthIntegrations extends AuthIntegration {
       );
     }
 
+    const { clientId, clientSecret } = credentials;
+
     const metadata = Metadata.create({
       provider: METADATA_PROVIDER,
       code: METADATA_KEY,
@@ -42,7 +52,7 @@ export class BlingAuthIntegrations extends AuthIntegration {
         clientId,
         clientSecret,
       },
-      companyId: company.id,
+      companyId: company!.id,
     });
 
     await this.metadataRepository.create(metadata);
@@ -50,23 +60,23 @@ export class BlingAuthIntegrations extends AuthIntegration {
     return true;
   }
 
-  async isAuthenticated(company: Company): Promise<boolean> {
-    const token = await this.service.getToken(company.id.toString());
+  async isAuthenticated({ company }: AuthParams): Promise<boolean> {
+    const token = await this.service.getToken(company!.id.toString());
 
     return Boolean(token.token);
   }
 
-  async authenticate(company: Company): Promise<boolean> {
-    const token = await this.service.getToken(company.id.toString());
+  async authenticate({ company }: AuthParams): Promise<AuthResponse> {
+    const token = await this.service.getToken(company!.id.toString());
 
-    return Boolean(token.token);
+    return { success: Boolean(token.token) };
   }
 
-  async generateAuthorizationUrl(company: Company): Promise<string> {
+  async generateAuthorizationUrl({ company }: AuthParams): Promise<string> {
     const metadata = await this.metadataRepository.find(
       METADATA_KEY,
       METADATA_PROVIDER,
-      company.id.toString(),
+      company!.id.toString(),
     );
 
     if (!metadata.length) {
@@ -79,5 +89,13 @@ export class BlingAuthIntegrations extends AuthIntegration {
       clientId: meta.get('meta').clientId as string,
       metaId: meta.id.toString(),
     });
+  }
+
+  async callback({ queryParams }: WebhookRequest): Promise<WebhookResponse> {
+    const { state, code } = queryParams!;
+
+    const redirect = await this.oauth.execute(state, code);
+
+    return { success: true, redirect };
   }
 }

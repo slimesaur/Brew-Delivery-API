@@ -1,5 +1,4 @@
 import { Company } from '@/domain/enterprise/entities/company';
-import { hideToken } from '@/utils/hide-token';
 
 class Presenter {
   static serialize(company: Company) {
@@ -20,8 +19,6 @@ class Presenter {
       postal_code: company.get('postalCode'),
       state: company.get('state'),
       created_at: company.get('createdAt'),
-      foody_token: hideToken(company.get('foodyToken')),
-      foody_webhook: hideToken(company.get('foodyWebhook')),
       ifood_id: company.get('ifoodId'),
       ifood_use_delivery: company.get('ifoodUseDelivery'),
       updated_at: company.get('updatedAt') || undefined,
