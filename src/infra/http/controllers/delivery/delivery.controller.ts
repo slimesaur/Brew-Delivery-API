@@ -16,10 +16,10 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 
-@Controller('/integrations/:provider/delivery')
+@Controller('/delivery/webhook')
 @Public()
-export class DeliveryIntegrationController {
-  private readonly logger = new Logger(DeliveryIntegrationController.name);
+export class DeliveryController {
+  private readonly logger = new Logger(DeliveryController.name);
 
   constructor(private readonly deliveryService: DeliveryService) {}
 

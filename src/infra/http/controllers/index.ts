@@ -11,3 +11,4 @@ export * from './product-templates';
 export * from './sessions';
 export * from './orders';
 export * from './integrations';
+export * from './delivery';
