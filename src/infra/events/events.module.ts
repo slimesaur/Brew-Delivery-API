@@ -5,12 +5,14 @@ import { Module, OnModuleInit } from '@nestjs/common';
 
 import { DatabaseModule } from '../database/database.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { DomainEventCleanupJob } from './prisma/domain-event-cleanup-job';
 import { PrismaEventDispatcherRepository } from './prisma/prisma-event-dispatcher-repository';
 
 @Module({
   imports: [DatabaseModule, NotificationsModule],
   providers: [
     ...Object.values(Subscribers),
+    DomainEventCleanupJob,
     {
       provide: EventDispatcherRepository,
       useClass: PrismaEventDispatcherRepository,
