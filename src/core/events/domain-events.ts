@@ -1,45 +1,36 @@
-import { Entity } from '../entities/entity';
 import { UniqueEntityID } from '../entities/unique-entity-id';
 import { DomainEvent } from './domain-event';
+import { EventDispatcherRepository } from './event-dispatcher-repository';
 
 type DomainEventCallback = (event: {}) => void;
 
 export class DomainEvents {
   private static handlersMap: Record<string, DomainEventCallback[]> = {};
-  private static markedEntities: Map<string, Entity<{}>> = new Map();
-
+  private static eventRepo: EventDispatcherRepository;
   public static shouldRun = true;
 
-  public static markEntityForDispatch(entity: Entity<{}>) {
-    const entityFound = !!this.findMarkedEntityByID(entity.id);
-
-    if (!entityFound) {
-      this.markedEntities.set(entity.id.toString(), entity);
-    }
+  public static configureRepository(repo: EventDispatcherRepository) {
+    this.eventRepo = repo;
   }
 
-  private static dispatchEntityEvents(entity: Entity<{}>) {
-    entity.domainEvents.forEach((event: DomainEvent) => this.dispatch(event));
+  public static async registerEvent(event: DomainEvent): Promise<void> {
+    if (!this.shouldRun || !this.eventRepo) return;
+
+    await this.eventRepo.saveEvent(event);
   }
 
-  private static removeEntityFromMarkedDispatchList(entity: Entity<{}>) {
-    this.markedEntities.delete(entity.id.toString());
-  }
-
-  private static findMarkedEntityByID(
+  public static async dispatchEventsForEntity(
     id: UniqueEntityID,
-  ): Entity<{}> | undefined {
-    return this.markedEntities.get(id.toString());
-  }
+  ): Promise<void> {
+    if (!this.shouldRun || !this.eventRepo) return;
 
-  public static dispatchEventsForEntity(id: UniqueEntityID) {
-    const entity = this.findMarkedEntityByID(id);
+    await this.eventRepo.markEventsAsReady(id);
 
-    if (entity) {
-      this.dispatchEntityEvents(entity);
-      entity.clearEvents();
-      this.removeEntityFromMarkedDispatchList(entity);
-    }
+    const events = await this.eventRepo.fetchReadyEventsForEntity(id);
+
+    await Promise.all(events.map((event) => this.dispatch(event)));
+
+    await this.eventRepo.markAsDispatched(id);
   }
 
   public static register(
@@ -57,10 +48,6 @@ export class DomainEvents {
 
   public static clearHandlers() {
     this.handlersMap = {};
-  }
-
-  public static clearMarkedEntitys() {
-    this.markedEntities.clear();
   }
 
   private static dispatch(event: DomainEvent) {

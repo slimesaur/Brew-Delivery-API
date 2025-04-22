@@ -1,11 +1,26 @@
+import { DomainEvents } from '@/core/events/domain-events';
+import { EventDispatcherRepository } from '@/core/events/event-dispatcher-repository';
 import * as Subscribers from '@/domain/application/subscribers';
-import { Module } from '@nestjs/common';
+import { Module, OnModuleInit } from '@nestjs/common';
 
 import { DatabaseModule } from '../database/database.module';
 import { NotificationsModule } from '../notifications/notifications.module';
+import { PrismaEventDispatcherRepository } from './prisma/prisma-event-dispatcher-repository';
 
 @Module({
   imports: [DatabaseModule, NotificationsModule],
-  providers: [...Object.values(Subscribers)],
+  providers: [
+    ...Object.values(Subscribers),
+    {
+      provide: EventDispatcherRepository,
+      useClass: PrismaEventDispatcherRepository,
+    },
+  ],
 })
-export class EventsModule {}
+export class EventsModule implements OnModuleInit {
+  constructor(private readonly eventRepo: EventDispatcherRepository) {}
+
+  onModuleInit() {
+    DomainEvents.configureRepository(this.eventRepo);
+  }
+}

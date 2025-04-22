@@ -110,7 +110,7 @@ export abstract class Entity<
       this._domainEvents.push(domainEvent);
     }
 
-    DomainEvents.markEntityForDispatch(this as unknown as Entity<{}>);
+    DomainEvents.registerEvent(domainEvent);
   }
 
   public clearEvents() {

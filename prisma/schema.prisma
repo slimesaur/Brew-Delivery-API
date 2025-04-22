@@ -522,3 +522,18 @@ model Metadata {
   @@index([code, provider])
   @@map("metadata")
 }
+
+model Event {
+  id         String   @id @default(uuid())
+  event_name String
+  entity_id  String
+  json       Json
+  status     String   @default("draft")
+  ocurred_at DateTime @default(now())
+  expires_at DateTime
+
+  @@index([event_name], map: "idx_event_name")
+  @@index([entity_id], map: "idx_entity_id")
+  @@index([expires_at], map: "idx_expires_at")
+  @@map("events")
+}
