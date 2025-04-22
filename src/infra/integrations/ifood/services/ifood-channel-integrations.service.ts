@@ -339,7 +339,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     body: any,
     rawBody: Buffer | undefined,
   ): Promise<{ data: any; code: number; redirect?: string }> {
-    const signature = headers['X-IFood-Signature'];
+    const signature = headers['x-ifood-signature'];
 
     const { status, error, event } = await this.validator.execute(
       body,
