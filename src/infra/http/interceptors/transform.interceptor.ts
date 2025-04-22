@@ -13,10 +13,12 @@ import { map } from 'rxjs/operators';
 export class TransformInterceptor implements NestInterceptor {
   private presenters = Object.values(Presenters);
 
-  parse(data) {
+  parse(data, level = 0) {
+    if (level > 1) return data;
+
     if (data instanceof PaginatedResult) {
       return {
-        data: data.data.map((item) => this.parse(item)),
+        data: data.data.map((item) => this.parse(item, level + 1)),
         page: data.page,
         limit: data.limit,
         total: data.total,
@@ -52,7 +54,7 @@ export class TransformInterceptor implements NestInterceptor {
       return Object.keys(data).reduce((acc, key) => {
         return {
           ...acc,
-          [key]: this.parse(data[key]),
+          [key]: this.parse(data[key], level + 1),
         };
       }, {});
     }
