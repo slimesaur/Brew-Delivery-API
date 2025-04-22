@@ -28,4 +28,8 @@ export abstract class ValueObject<
 
     return JSON.stringify(vo.props) === JSON.stringify(this.props);
   }
+
+  public toJSON() {
+    return this.props;
+  }
 }

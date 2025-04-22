@@ -2,6 +2,7 @@ import { AggregateRoot } from '@/core/entities/aggregate-root';
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
+import { resolveValue } from '@/utils/resolve-value';
 
 import { OrderChangeEvent } from '../events';
 import { OrderCouponList } from './order-coupon-list';
@@ -118,6 +119,56 @@ export class Order extends AggregateRoot<OrderProps> {
         payments: props.payments ?? new PaymentList(),
       },
       id,
+    );
+
+    return order;
+  }
+
+  static fromJSON(json: any) {
+    const lines = OrderLineList.fromJSON(json.lines);
+    const coupons = OrderCouponList.fromJSON(json.coupons);
+    const events = OrderEventList.fromJSON(json.events);
+    const payments = PaymentList.fromJSON(json.payments);
+
+    const order = new Order(
+      {
+        ...json,
+        clientId: resolveValue(
+          json.clientId,
+          null,
+          (id) => new UniqueEntityID(id),
+        ),
+        createdBy: resolveValue(
+          json.createdBy,
+          null,
+          (id) => new UniqueEntityID(id),
+        ),
+        approvedBy: resolveValue(
+          json.approvedBy,
+          null,
+          (id) => new UniqueEntityID(id),
+        ),
+        rejectedBy: resolveValue(
+          json.rejectedBy,
+          null,
+          (id) => new UniqueEntityID(id),
+        ),
+        cancelledBy: resolveValue(
+          json.cancelledBy,
+          null,
+          (id) => new UniqueEntityID(id),
+        ),
+        companyId: new UniqueEntityID(json.companyId),
+        deliveryFee: new Amount({ amount: json.deliveryFee || 0 }),
+        discount: new Amount({ amount: json.discount || 0 }),
+        subtotal: new Amount({ amount: json.subtotal || 0 }),
+        total: new Amount({ amount: json.total || 0 }),
+        lines,
+        coupons,
+        events,
+        payments,
+      },
+      new UniqueEntityID(json.id),
     );
 
     return order;

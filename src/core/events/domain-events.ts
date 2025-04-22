@@ -64,16 +64,16 @@ export class DomainEvents {
   }
 
   private static dispatch(event: DomainEvent) {
-    const eventClassName: string = event.constructor.name;
+    const eventName = event.eventName;
 
-    const isEventRegistered = eventClassName in this.handlersMap;
+    const isEventRegistered = eventName in this.handlersMap;
 
     if (!this.shouldRun) {
       return;
     }
 
     if (isEventRegistered) {
-      const handlers = this.handlersMap[eventClassName];
+      const handlers = this.handlersMap[eventName];
 
       for (const handler of handlers) {
         handler(event);

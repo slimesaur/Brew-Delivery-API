@@ -1,6 +1,7 @@
 import { Entity } from '@/core/entities/entity';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
+import { resolveValue } from '@/utils/resolve-value';
 
 export interface OrderEventProps {
   orderId: UniqueEntityID;
@@ -30,6 +31,22 @@ export class OrderEvent extends Entity<OrderEventProps> {
     if (!event.props.externalId) {
       event.props.externalId = event.id.toString();
     }
+
+    return event;
+  }
+
+  static fromJSON(json: any) {
+    const event = new OrderEvent(
+      {
+        ...json,
+        orderId: resolveValue(
+          json.orderId,
+          null,
+          (id) => new UniqueEntityID(id),
+        ),
+      },
+      new UniqueEntityID(json.id),
+    );
 
     return event;
   }

@@ -1,3 +1,4 @@
+import { Amount } from './amount';
 import { Entity } from './entity';
 import { UniqueEntityID } from './unique-entity-id';
 
@@ -25,6 +26,19 @@ class TestEntity extends Entity<{
 class TestEntity2 extends TestEntity {
   set updatedAt(value: Date) {
     this.props.updatedAt = value;
+  }
+}
+
+class EntityWithSerializableProps extends Entity<{
+  paymentId: UniqueEntityID;
+  createdAt: Date;
+  total: Amount;
+}> {
+  constructor(
+    props: { paymentId: UniqueEntityID; createdAt: Date; total: Amount },
+    _id?: UniqueEntityID,
+  ) {
+    super(props, _id);
   }
 }
 
@@ -110,5 +124,26 @@ describe('entity', () => {
     const entity1 = new TestEntity({ name: 'test', age: 20, document: '123' });
 
     expect(entity1.equals(null as unknown as TestEntity)).toBe(false);
+  });
+
+  it('should serialize entity with UniqueEntityID, Date and custom value object (Amount)', () => {
+    const id = new UniqueEntityID('mock-id-123');
+    const createdAt = new Date('2024-01-01T12:00:00Z');
+    const total = new Amount({ amount: 100.5 });
+
+    const entity = new EntityWithSerializableProps({
+      paymentId: id,
+      createdAt,
+      total,
+    });
+
+    const json = entity.toJSON();
+
+    expect(json).toEqual({
+      id: entity.id.toString(),
+      paymentId: 'mock-id-123',
+      createdAt: createdAt.toISOString(),
+      total: 100.5,
+    });
   });
 });

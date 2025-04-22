@@ -29,4 +29,19 @@ export class OrderCoupon extends Entity<OrderCouponProps> {
 
     return coupon;
   }
+
+  static fromJSON(json: any) {
+    const coupon = new OrderCoupon(
+      {
+        ...json,
+        orderId: new UniqueEntityID(json.orderId),
+        couponId: new UniqueEntityID(json.couponId),
+        appliedBy: new UniqueEntityID(json.appliedBy),
+        total: new Amount({ amount: json.total }),
+      },
+      new UniqueEntityID(json.id),
+    );
+
+    return coupon;
+  }
 }

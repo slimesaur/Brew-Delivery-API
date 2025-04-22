@@ -32,6 +32,14 @@ export class Amount {
     }
   }
 
+  toString() {
+    return this.formatted;
+  }
+
+  toJSON() {
+    return this.float;
+  }
+
   get integer(): number {
     return this.amount;
   }

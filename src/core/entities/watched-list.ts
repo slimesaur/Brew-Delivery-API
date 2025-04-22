@@ -12,6 +12,7 @@ export abstract class WatchedList<T> {
   }
 
   abstract compareItems(a: T, b: T): boolean;
+  abstract toJSON();
 
   public getItems(): T[] {
     return this.currentItems;

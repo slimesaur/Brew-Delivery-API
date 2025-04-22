@@ -13,4 +13,14 @@ export class OrderEventList extends WatchedList<OrderEvent> {
 
     return a.id.equals(b.id);
   }
+
+  toJSON() {
+    return this.getItems().map((item) => item.toJSON());
+  }
+
+  static fromJSON(json: any) {
+    return new OrderEventList(
+      json.map((item: any) => OrderEvent.fromJSON(item)),
+    );
+  }
 }

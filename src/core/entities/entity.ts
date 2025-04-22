@@ -116,4 +116,21 @@ export abstract class Entity<
   public clearEvents() {
     this._domainEvents = [];
   }
+
+  public toJSON() {
+    const propsWithSerialization = Object.keys(this.props).reduce(
+      (acc, key) => {
+        const value = this.props[key];
+
+        acc[key] = typeof value?.toJSON === 'function' ? value.toJSON() : value;
+        return acc;
+      },
+      {} as Record<string, any>,
+    );
+
+    return {
+      id: this.id.toString(),
+      ...propsWithSerialization,
+    };
+  }
 }

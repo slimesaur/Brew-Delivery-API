@@ -11,6 +11,10 @@ export class UniqueEntityID {
     return this.value;
   }
 
+  toJSON() {
+    return this.toString();
+  }
+
   constructor(value?: string) {
     this.value = value ?? randomUUID();
   }

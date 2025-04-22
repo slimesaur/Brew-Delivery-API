@@ -5,11 +5,13 @@ import { UniqueEntityID } from '../entities/unique-entity-id';
 import { DomainEvent } from '../events/domain-event';
 import { EventHandler } from './event-handler';
 
-class CustomCreated implements DomainEvent {
+class CustomCreated extends DomainEvent {
   public ocurredAt: Date;
   private aggregate: Custom;
 
   constructor(aggregate: Custom) {
+    super();
+
     this.aggregate = aggregate;
     this.ocurredAt = new Date();
   }
@@ -21,6 +23,16 @@ class CustomCreated implements DomainEvent {
   public isEqual(): boolean {
     return false;
   }
+
+  public toJSON() {
+    return this.aggregate;
+  }
+
+  static fromJSON(json: any): CustomCreated {
+    const aggregate = Custom.fromJSON(json.id);
+
+    return new CustomCreated(aggregate);
+  }
 }
 
 class Custom extends Entity<{}> {
@@ -30,6 +42,10 @@ class Custom extends Entity<{}> {
     aggregate.addDomainEvent(new CustomCreated(aggregate));
 
     return aggregate;
+  }
+
+  static fromJSON(json: any) {
+    return new Custom({}, new UniqueEntityID(json.id));
   }
 }
 
@@ -63,5 +79,23 @@ describe('domain events', () => {
     expect(subscriber.called).toBe(1);
 
     expect(aggregate.domainEvents).toHaveLength(0);
+  });
+
+  it('should be able to dispatch and listen to events from JSON', async () => {
+    const subscriber = new CustomSubscriber();
+
+    // Simula um JSON recuperado do banco ou fila
+    const rawEventPayload = {
+      id: 'custom-id-123',
+    };
+
+    // Recria o evento a partir do JSON (simulando um reprocessamento)
+    const event = CustomCreated.fromJSON(rawEventPayload);
+
+    // Dispara o evento diretamente
+    DomainEvents['dispatch'](event); // acessa método privado para simular execução direta
+
+    // Valida se o subscriber reagiu
+    expect(subscriber.called).toBe(1);
   });
 });
