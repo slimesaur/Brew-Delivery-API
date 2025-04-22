@@ -14,7 +14,7 @@ class CustomCreated implements DomainEvent {
     this.ocurredAt = new Date();
   }
 
-  public getAggregateId(): UniqueEntityID {
+  public getEntityId(): UniqueEntityID {
     return this.aggregate.id;
   }
 

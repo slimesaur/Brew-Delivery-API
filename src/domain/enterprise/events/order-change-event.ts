@@ -12,7 +12,7 @@ export class OrderChangeEvent implements DomainEvent {
     this.ocurredAt = new Date();
   }
 
-  getAggregateId(): UniqueEntityID {
+  getEntityId(): UniqueEntityID {
     return this.order.id;
   }
 
