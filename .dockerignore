@@ -1,12 +1,53 @@
-# Ignore everything
-*
+# compiled output
+/dist
+/node_modules
 
-# Allow files and directories
-!/prisma/**
-!/src/**
-!/scripts/**
-!/.env
-!/init*.sh
-!/package.json
-!/tsconfig*.json
-!/yarn.lock
+# Logs
+logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# OS
+.DS_Store
+
+# Tests
+/coverage
+/.nyc_output
+
+# IDEs and editors
+/.idea
+.project
+.classpath
+.c9/
+*.launch
+.settings/
+*.sublime-workspace
+
+# IDE - VSCode
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Env
+.env
+.env.test
+
+# Docker
+data
+
+# Yarn
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+tmp/*
+!tmp/.gitkeep
