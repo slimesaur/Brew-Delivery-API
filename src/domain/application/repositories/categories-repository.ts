@@ -22,10 +22,12 @@ export type PaginatedCategoryResult = PaginatedResult<CategoryDetails>;
 
 export abstract class CategoriesRepository {
   abstract findById(id: string): Promise<Category | null>;
+  abstract findManyByIds(ids: string[]): Promise<Category[]>;
   abstract findMany(
     params: PaginationCategoryParams,
   ): Promise<PaginatedCategoryResult>;
   abstract create(category: Category): Promise<void>;
   abstract save(category: Category): Promise<void>;
+  abstract bulkUpdate(categories: Category[]): Promise<void>;
   abstract delete(category: Category): Promise<void>;
 }

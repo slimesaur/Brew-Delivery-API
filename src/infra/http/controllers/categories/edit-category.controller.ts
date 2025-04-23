@@ -17,7 +17,7 @@ const bodySchema = z.object({
   name: z.string(),
   description: z.string().optional().nullable(),
   sequence: z.coerce.number().optional(),
-  parent_id: z.string().optional(),
+  parent_id: z.string().optional().nullable(),
   image_id: z.string().nullable().optional(),
   selected_image_id: z.string().nullable().optional(),
 });

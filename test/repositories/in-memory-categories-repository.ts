@@ -25,6 +25,14 @@ export class InMemoryCategoriesRepository implements CategoriesRepository {
     });
   }
 
+  findManyByIds(ids: string[]): Promise<Category[]> {
+    const categories = this.items.filter((item) =>
+      ids.includes(item.id.toString()),
+    );
+
+    return Promise.resolve(categories);
+  }
+
   async create(category: Category) {
     this.items.push(category);
   }
@@ -43,5 +51,12 @@ export class InMemoryCategoriesRepository implements CategoriesRepository {
     this.items = this.items.map((item) =>
       item.id.equals(category.id) ? category : item,
     );
+  }
+
+  async bulkUpdate(categories: Category[]): Promise<void> {
+    this.items = this.items.map((item) => {
+      const category = categories.find((c) => c.id.equals(item.id));
+      return category || item;
+    });
   }
 }

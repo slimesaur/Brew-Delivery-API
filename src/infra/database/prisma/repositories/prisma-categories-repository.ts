@@ -30,6 +30,18 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
     return PrismaCategoryMapper.toDomain(category);
   }
 
+  async findManyByIds(ids: string[]): Promise<Category[]> {
+    const categories = await this.prisma.category.findMany({
+      where: {
+        id: {
+          in: ids,
+        },
+      },
+    });
+
+    return categories.map(PrismaCategoryMapper.toDomain);
+  }
+
   async findMany(params: PaginationCategoryParams) {
     const { limit, page, filter } = new PaginationParams(params);
 
@@ -71,6 +83,19 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
       limit: limit,
       page: page,
     });
+  }
+
+  async bulkUpdate(categories: Category[]): Promise<void> {
+    const updates = categories.map((category) => {
+      const data = PrismaCategoryMapper.toPrisma(category);
+
+      return this.prisma.category.update({
+        where: { id: category.id.toString() },
+        data,
+      });
+    });
+
+    await Promise.all(updates);
   }
 
   async save(category: Category): Promise<void> {
