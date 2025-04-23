@@ -55,16 +55,21 @@ export class PrismaUsersRepository implements UsersRepository {
         name: filter?.name,
         email: filter?.email,
         phone: filter?.phone,
-        is_admin: filter?.role
-          ? !!String(filter.role).match('admin')
-          : undefined,
         is_employee: filter?.role
           ? !!String(filter?.role)?.match('employee')
           : undefined,
         document: String(filter?.document).replace(/\D/g, ''),
         company_id: company,
+        is_blocked: !!filter?.desactive ? true : false,
       },
       availableFilters: {
+        is_blocked: async (is_blocked) => ({
+          AND: [
+            {
+              is_blocked: is_blocked.filter as boolean,
+            },
+          ],
+        }),
         document: async (document) => ({
           OR: [
             {
@@ -125,7 +130,7 @@ export class PrismaUsersRepository implements UsersRepository {
       },
     });
 
-    const companies = await this.prisma.user.findMany({
+    const users = await this.prisma.user.findMany({
       where: where,
       skip: (page - 1) * limit,
       orderBy: {
@@ -142,7 +147,7 @@ export class PrismaUsersRepository implements UsersRepository {
 
     return new PaginatedResult({
       total,
-      data: companies.map(PrismaUserMapper.toDomain),
+      data: users.map(PrismaUserMapper.toDomain),
       limit: limit,
       page: page,
     });

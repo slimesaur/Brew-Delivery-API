@@ -9,6 +9,7 @@ export enum UserFilters {
   phone = 'phone',
   email = 'email',
   document = 'document',
+  desactive = 'desactive',
 }
 
 export enum UserSort {

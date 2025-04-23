@@ -80,11 +80,11 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
             },
           ],
         }),
-        deleted_at: async (active) => ({
+        deleted_at: async (desactive) => ({
           AND: [
             {
               deleted_at:
-                active === null
+                desactive.filter !== null
                   ? {
                       not: null,
                     }

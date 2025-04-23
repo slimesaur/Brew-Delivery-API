@@ -50,10 +50,19 @@ export class PrismaProductProductsRepository
         sku: sku?.length ? 'fiil' : undefined,
         deleted_at: filter?.desactive ? new Date() : null,
       },
-      availableFilters: {
-        deleted_at: async (active) => ({
-          AND: [{ deleted_at: active.filter === null ? null : { not: null } }],
+      defaultFilters: {
+        deleted_at: async () => ({
+          AND: {
+            deleted_at: null,
+            products: {
+              every: {
+                active: filter?.desactive ? false : true,
+              },
+            },
+          },
         }),
+      },
+      availableFilters: {
         id: async (id) => ({
           AND: [
             {
@@ -108,7 +117,9 @@ export class PrismaProductProductsRepository
       include: {
         attachment: true,
         products: {
-          where: { company_id: company },
+          where: {
+            company_id: company,
+          },
           take: 1,
         },
       },
