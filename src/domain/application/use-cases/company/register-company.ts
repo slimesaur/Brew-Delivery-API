@@ -27,6 +27,8 @@ interface RegisterCompanyUseCaseRequest {
   latitude: number;
   longitude: number;
   tax: number;
+  ifoodId?: string;
+  ifoodUseDelivery?: boolean;
 }
 
 type RegisterCompanyUseCaseResponse = Either<
@@ -61,6 +63,8 @@ export class RegisterCompanyUseCase {
     latitude,
     longitude,
     tax,
+    ifoodId,
+    ifoodUseDelivery,
   }: RegisterCompanyUseCaseRequest): Promise<RegisterCompanyUseCaseResponse> {
     const companyWithCnpj = await this.companiesRepository.findByCnpj(cnpj);
 
@@ -103,6 +107,8 @@ export class RegisterCompanyUseCase {
       latitude,
       longitude,
       tax: taxParsed,
+      ifoodId,
+      ifoodUseDelivery,
     });
 
     await this.companiesRepository.create(company);

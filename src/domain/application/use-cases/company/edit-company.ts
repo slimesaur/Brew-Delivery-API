@@ -29,6 +29,8 @@ interface EditCompanyUseCaseRequest {
   longitude?: number;
   isOpen?: boolean;
   tax?: number;
+  ifoodId?: string;
+  ifoodUseDelivery?: boolean;
 }
 
 type EditCompanyUseCaseResponse = Either<
@@ -66,6 +68,8 @@ export class EditCompanyUseCase {
     longitude,
     isOpen,
     tax,
+    ifoodId,
+    ifoodUseDelivery,
   }: EditCompanyUseCaseRequest): Promise<EditCompanyUseCaseResponse> {
     const company = await this.companiesRepository.findById(companyId);
 
@@ -121,6 +125,8 @@ export class EditCompanyUseCase {
       longitude: longitude,
       tax: taxParsed,
       isOpen: isOpen,
+      ifoodId,
+      ifoodUseDelivery,
     });
 
     await this.companiesRepository.save(company);

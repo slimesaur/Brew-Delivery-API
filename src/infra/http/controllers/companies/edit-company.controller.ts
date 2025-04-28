@@ -19,6 +19,8 @@ const bodySchema = z.object({
   latitude: z.coerce.number().optional(),
   longitude: z.coerce.number().optional(),
   tax: z.coerce.number().optional(),
+  ifood_id: z.string().optional(),
+  ifood_use_delivery: z.boolean().optional(),
 });
 
 const bodyValidationPipe = new ZodValidationPipe(bodySchema);
@@ -51,6 +53,8 @@ export class EditCompanyController {
       postal_code,
       state,
       tax,
+      ifood_id,
+      ifood_use_delivery,
     } = body;
 
     const response = await this.useCase.execute({
@@ -69,6 +73,8 @@ export class EditCompanyController {
       postalCode: postal_code,
       state,
       tax,
+      ifoodId: ifood_id,
+      ifoodUseDelivery: ifood_use_delivery,
     });
 
     if (response.isLeft()) {
