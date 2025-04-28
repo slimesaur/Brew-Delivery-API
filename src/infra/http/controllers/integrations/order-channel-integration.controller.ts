@@ -37,13 +37,26 @@ export class OrderChannelIntegrationController {
       this.logger.debug(`Webhook headers: ${JSON.stringify(headers)}`);
       this.logger.debug(`Webhook query: ${JSON.stringify(queryParams)}`);
 
-      const { data, code, redirect } = await this.integrationsService.webhook(
+      const result = await this.integrationsService.webhook(
         provider,
         headers,
         queryParams,
         body,
         req.rawBody,
       );
+
+      if (result.isLeft()) {
+        this.logger.error(
+          `Error processing webhook ${provider}: ${result.value.message}`,
+        );
+        this.logger.error(result.value);
+        return res.status(HttpStatus.BAD_REQUEST).json({
+          success: false,
+          message: result.value.message,
+        });
+      }
+
+      const { code, data, redirect } = result.value;
 
       if (redirect) {
         return res.redirect(HttpStatus.FOUND, redirect);

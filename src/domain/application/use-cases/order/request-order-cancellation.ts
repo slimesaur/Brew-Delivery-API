@@ -59,11 +59,15 @@ export class RequestOrderCancellationUseCase {
       return left(new BadError('O pedido já foi cancelado anteriormente.'));
     }
 
-    await this.orderChannel.requestOrderCancellation(
+    const result = await this.orderChannel.requestOrderCancellation(
       order.get('provider'),
       order,
       reason,
     );
+
+    if (result.isLeft()) {
+      return left(result.value);
+    }
 
     order.cancel(user.id, reason.reason);
 

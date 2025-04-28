@@ -22,6 +22,7 @@ export class IfoodFood {
     event: IEventIFood<'PLACED'>,
     orderDetails: IOrderDetails,
     company: Company,
+    _order?: Order,
   ): Promise<{
     status: number;
     error?: string;
@@ -130,7 +131,8 @@ export class IfoodFood {
 
       order.addLine({
         productId: product?.id,
-        sku: product?.get('sku') || item.externalCode || item.id,
+        externalId: item.id,
+        sku: product?.get('sku') || item.externalCode || '',
         name: item.name,
         quantity: item.quantity,
         percentageDiscount: 0,

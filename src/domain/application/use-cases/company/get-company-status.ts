@@ -67,6 +67,10 @@ export class GetCompanyStatusUseCase {
       company.get('ifoodId') || '',
     );
 
-    return right({ status });
+    if (status.isLeft()) {
+      return left(status.value);
+    }
+
+    return right({ status: status.value });
   }
 }

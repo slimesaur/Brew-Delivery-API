@@ -1,13 +1,17 @@
+import { left, right } from '@/core/either';
+import { BadError } from '@/core/errors';
 import {
   OrderChannelIntegration,
   CancelationReason,
   Reason,
+  Result,
 } from '@/domain/application/integrations';
 import { Order } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
 import { IFoodService } from '../auth/api.service';
+import { Events } from '../dtos';
 import { IFoodProccessEvent } from './ifood-proccess-event.service';
 import { IFoodWebhookService } from './ifood-webhook.service';
 
@@ -23,7 +27,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     super();
   }
 
-  async getCompanyStatus(_: string, merchantId: string): Promise<any> {
+  async getCompanyStatus(_: string, merchantId: string): Promise<Result<any>> {
     const uri = this.service.getPath('MERCHANT_STATUS', {
       merchantId,
     });
@@ -31,21 +35,15 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     try {
       const { data } = await this.service.api.get(uri);
 
-      return data;
+      return right(data);
     } catch (error) {
-      if (axios.isAxiosError(error)) {
-        this.logger.error(`Error fetching ${uri}: ${error.message}`);
-        this.logger.error(
-          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
-      } else {
-        this.logger.error(`Error fetching ${uri}`);
+      const parsed = this.service.tryError(uri, error);
 
-        this.logger.error(error);
-      }
+      if (error) left(parsed);
 
-      return null;
+      return left(
+        new BadError('Ops, não foi possível obter o status da empresa'),
+      );
     }
   }
 
@@ -53,7 +51,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     _: string,
     merchantId: string,
     interruptionId: string,
-  ): Promise<void> {
+  ): Promise<Result> {
     const uri = this.service.getPath('INTERRUPTION_DELETE', {
       interruptionId: interruptionId,
       merchantId,
@@ -61,44 +59,36 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
 
     try {
       await this.service.api.delete(uri);
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        this.logger.error(`Error fetching ${uri}: ${error.message}`);
-        this.logger.error(
-          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
-      } else {
-        this.logger.error(`Error fetching ${uri}`);
 
-        this.logger.error(error);
-      }
+      return right(null);
+    } catch (error) {
+      const parsed = this.service.tryError(uri, error);
+
+      if (error) left(parsed);
+
+      return left(new BadError('Ops, não foi possível deletar a interrupção'));
     }
   }
 
-  async confirmOrder(_: string, order: Order): Promise<void> {
+  async confirmOrder(_: string, order: Order): Promise<Result> {
     const uri = this.service.getPath('CONFIRM_ORDER', {
       orderId: order.get('externalId') || order.id.toString(),
     });
 
     try {
       await this.service.api.post(uri);
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        this.logger.error(`Error fetching ${uri}: ${error.message}`);
-        this.logger.error(
-          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
-      } else {
-        this.logger.error(`Error fetching ${uri}`);
 
-        this.logger.error(error);
-      }
+      return right(null);
+    } catch (error) {
+      const parsed = this.service.tryError(uri, error);
+
+      if (error) left(parsed);
+
+      return left(new BadError('Ops, não foi possível confirmar o pedido'));
     }
   }
 
-  async startOrderPreparation(_: string, order: Order): Promise<void> {
+  async startOrderPreparation(_: string, order: Order): Promise<Result> {
     let uri: string | null = null;
 
     const type = order.get('metadata')?.type || 'FOOD';
@@ -112,26 +102,24 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
         orderId: order.get('externalId') || order.id.toString(),
       });
 
-    if (!uri) return;
+    if (!uri) return right(null);
 
     try {
       await this.service.api.post(uri);
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        this.logger.error(`Error fetching ${uri}: ${error.message}`);
-        this.logger.error(
-          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
-      } else {
-        this.logger.error(`Error fetching ${uri}`);
 
-        this.logger.error(error);
-      }
+      return right(null);
+    } catch (error) {
+      const parsed = this.service.tryError(uri, error);
+
+      if (error) left(parsed);
+
+      return left(
+        new BadError('Ops, não foi possível iniciar a preparação do pedido'),
+      );
     }
   }
 
-  async markOrderReady(_: string, order: Order): Promise<void> {
+  async markOrderReady(_: string, order: Order): Promise<Result> {
     let uri: string | null = null;
 
     const type = order.get('metadata')?.type || 'FOOD';
@@ -145,28 +133,34 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
         orderId: order.get('externalId') || order.id.toString(),
       });
 
-    if (!uri) return;
+    if (!uri) return right(null);
 
     try {
-      const { data } = await this.service.api.post(uri);
+      await this.service.api.post(uri);
 
-      return data;
+      return right(null);
     } catch (error) {
-      if (axios.isAxiosError(error)) {
-        this.logger.error(`Error fetching ${uri}: ${error.message}`);
-        this.logger.error(
-          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
-      } else {
-        this.logger.error(`Error fetching ${uri}`);
+      if (axios.isAxiosError(error) && error.response) {
+        const { data, status } = error.response;
 
-        this.logger.error(error);
+        if (status === 409 && data?.code === 'PICKING_COMPLETED')
+          return right(null);
+
+        if (status === 409 && data?.message)
+          return left(new BadError(data.message));
       }
+
+      const parsed = this.service.tryError(uri, error);
+
+      if (error) left(parsed);
+
+      return left(
+        new BadError('Ops, não foi possível marcar o pedido como pronto'),
+      );
     }
   }
 
-  async dispatchOrder(_: string, order: Order): Promise<void> {
+  async dispatchOrder(_: string, order: Order): Promise<Result> {
     let uri: string | null = null;
 
     const metadata = order.get('metadata') || {};
@@ -184,31 +178,25 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
         orderId: order.get('externalId') || order.id.toString(),
       });
 
-    if (!uri) return;
+    if (!uri) return right(null);
 
     try {
-      const { data } = await this.service.api.post(uri);
+      await this.service.api.post(uri);
 
-      return data;
+      return right(null);
     } catch (error) {
-      if (axios.isAxiosError(error)) {
-        this.logger.error(`Error fetching ${uri}: ${error.message}`);
-        this.logger.error(
-          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
-      } else {
-        this.logger.error(`Error fetching ${uri}`);
+      const parsed = this.service.tryError(uri, error);
 
-        this.logger.error(error);
-      }
+      if (error) left(parsed);
+
+      return left(new BadError('Ops, não foi possível despachar o pedido'));
     }
   }
 
   async listCancellationReasons(
     _: string,
     order: Order,
-  ): Promise<Array<CancelationReason>> {
+  ): Promise<Result<Array<CancelationReason>>> {
     const uri = this.service.getPath('LIST_CANCELLATIONS_ORDER', {
       orderId: order.get('externalId') || order.id.toString(),
     });
@@ -216,21 +204,15 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     try {
       const { data } = await this.service.api.get(uri);
 
-      return data;
+      return right(data);
     } catch (error) {
-      if (axios.isAxiosError(error)) {
-        this.logger.error(`Error fetching ${uri}: ${error.message}`);
-        this.logger.error(
-          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
-      } else {
-        this.logger.error(`Error fetching ${uri}`);
+      const parsed = this.service.tryError(uri, error);
 
-        this.logger.error(error);
-      }
+      if (error) left(parsed);
 
-      return [];
+      return left(
+        new BadError('Ops, não foi possível listar os motivos de cancelamento'),
+      );
     }
   }
 
@@ -238,69 +220,61 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     _: string,
     order: Order,
     reason: Reason,
-  ): Promise<void> {
+  ): Promise<Result> {
     const uri = this.service.getPath('CANCELLATION_ORDER', {
       orderId: order.get('externalId') || order.id.toString(),
     });
 
     try {
       await this.service.api.post(uri, reason);
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        this.logger.error(`Error fetching ${uri}: ${error.message}`);
-        this.logger.error(
-          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
-      } else {
-        this.logger.error(`Error fetching ${uri}`);
 
-        this.logger.error(error);
-      }
+      return right(null);
+    } catch (error) {
+      const parsed = this.service.tryError(uri, error);
+
+      if (error) left(parsed);
+
+      return left(new BadError('Ops, não foi possível cancelar o pedido'));
     }
   }
 
-  async acceptDispute(_: string, disputeId: string, data: any): Promise<void> {
+  async acceptDispute(
+    _: string,
+    disputeId: string,
+    data: any,
+  ): Promise<Result> {
     const uri = this.service.getPath('ACCEPT_DISPUTE', {
       disputeId,
     });
 
     try {
       await this.service.api.post(uri, data);
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        this.logger.error(`Error fetching ${uri}: ${error.message}`);
-        this.logger.error(
-          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
-      } else {
-        this.logger.error(`Error fetching ${uri}`);
 
-        this.logger.error(error);
-      }
+      return right(null);
+    } catch (error) {
+      const parsed = this.service.tryError(uri, error);
+
+      if (error) left(parsed);
+
+      return left(new BadError('Ops, não foi possível aceitar o pedido'));
     }
   }
 
-  async rejectDispute(_: string, disputeId: string): Promise<void> {
+  async rejectDispute(_: string, disputeId: string): Promise<Result> {
     const uri = this.service.getPath('REJECT_DISPUTE', {
       disputeId,
     });
 
     try {
       await this.service.api.post(uri);
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        this.logger.error(`Error fetching ${uri}: ${error.message}`);
-        this.logger.error(
-          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
-      } else {
-        this.logger.error(`Error fetching ${uri}`);
 
-        this.logger.error(error);
-      }
+      return right(null);
+    } catch (error) {
+      const parsed = this.service.tryError(uri, error);
+
+      if (error) left(parsed);
+
+      return left(new BadError('Ops, não foi possível rejeitar a disputa'));
     }
   }
 
@@ -309,7 +283,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     disputeId: string,
     alternativeId: string,
     data: any,
-  ): Promise<void> {
+  ): Promise<Result> {
     const uri = this.service.getPath('ALTERNATIVE_DISPUTE', {
       alternativeId,
       disputeId,
@@ -317,18 +291,75 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
 
     try {
       await this.service.api.post(uri, data);
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        this.logger.error(`Error fetching ${uri}: ${error.message}`);
-        this.logger.error(
-          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
-      } else {
-        this.logger.error(`Error fetching ${uri}`);
 
-        this.logger.error(error);
+      return right(null);
+    } catch (error) {
+      const parsed = this.service.tryError(uri, error);
+
+      if (error) left(parsed);
+
+      return left(new BadError('Ops, não foi possível fornecer alternativa'));
+    }
+  }
+
+  async editItem(
+    _: string,
+    order: Order,
+    itemId: string,
+    data: any,
+  ): Promise<Result> {
+    const uri = this.service.getPath('PICKING_MODIFY_ITEM', {
+      orderId: order.get('externalId') || order.id.toString(),
+      uniqueId: itemId,
+    });
+
+    try {
+      if (!itemId) return left(new BadError('É necessário informar o item'));
+
+      const metadata = order.get('metadata') || {};
+
+      if (metadata.type !== 'GROCERY') {
+        return left(new BadError('Só é possível editar itens de mercados'));
       }
+
+      const events = order.get('events').getItems() || [];
+
+      const hasStartedPicking = events.some(
+        (event) => event.get('code') === Events.SEPARATION_STARTED,
+      );
+
+      const hasFinishedPicking = events.some(
+        (event) => event.get('code') === Events.SEPARATION_ENDED,
+      );
+
+      if (!hasStartedPicking) {
+        return left(new BadError('É necessário iniciar separação de itens'));
+      }
+
+      if (hasFinishedPicking) {
+        return left(new BadError('Ja foi finalizada a separação de itens'));
+      }
+
+      if (data.quantity <= 0) {
+        await this.service.api.delete(uri);
+      } else {
+        await this.service.api.patch(uri, data);
+      }
+
+      return right(null);
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response) {
+        const { data, status } = error.response;
+
+        if (status === 409 && data?.message)
+          return left(new BadError(data.message));
+      }
+
+      const parsed = this.service.tryError(uri, error);
+
+      if (parsed) left(parsed);
+
+      return left(new BadError('Ops, não foi possível editar o item'));
     }
   }
 
@@ -338,7 +369,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     _queryParams: Record<string, string>,
     body: any,
     rawBody: Buffer | undefined,
-  ): Promise<{ data: any; code: number; redirect?: string }> {
+  ): Promise<Result<{ data: any; code: number; redirect?: string }>> {
     const signature = headers['x-ifood-signature'];
 
     const { status, error, event } = await this.validator.execute(
@@ -348,13 +379,13 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     );
 
     if (status) {
-      return { code: status, data: { error } };
+      return right({ code: status, data: { error } });
     }
 
     this.logger.debug(event);
 
     const data = await this.processEvent.execute(event);
 
-    return { code: data.status, data: { error: data.error } };
+    return right({ code: data.status, data: { error: data.error } });
   }
 }

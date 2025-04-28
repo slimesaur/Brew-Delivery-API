@@ -67,11 +67,15 @@ export class DeleteInterruptionUseCase {
       return left(new UserWithoutPermissionError());
     }
 
-    await this.orderChannel.deleteInterruption(
+    const result = await this.orderChannel.deleteInterruption(
       provider,
       company.get('ifoodId') || '',
       interruptionId,
     );
+
+    if (result.isLeft()) {
+      return left(result.value);
+    }
 
     return right(undefined);
   }

@@ -1,3 +1,4 @@
+import { AppError } from '@/core/errors/app-error';
 import { EnvService } from '@/infra/env/env.service';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
@@ -69,6 +70,22 @@ export class IFoodService {
     const token = await this.auth.execute(undefined, undefined, true);
 
     return Boolean(token.token);
+  }
+
+  public tryError(uri: string, error: any): AppError | null {
+    if (axios.isAxiosError(error)) {
+      this.logger.error(`Error fetching ${uri}: ${error.message}`);
+      this.logger.error(
+        `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
+      );
+      this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
+    } else {
+      this.logger.error(`Error fetching ${uri}`);
+
+      this.logger.error(error);
+    }
+
+    return null;
   }
 
   private get token() {

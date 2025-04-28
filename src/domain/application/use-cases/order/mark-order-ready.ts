@@ -51,7 +51,14 @@ export class MarkOrderReadyUseCase {
       return right(undefined);
     }
 
-    await this.orderChannel.markOrderReady(order.get('provider'), order);
+    const result = await this.orderChannel.markOrderReady(
+      order.get('provider'),
+      order,
+    );
+
+    if (result.isLeft()) {
+      return left(result.value);
+    }
 
     order.markAsReady();
 

@@ -82,7 +82,14 @@ export class AcceptOrderUseCase {
       );
     }
 
-    await this.orderChannel.confirmOrder(order.get('provider'), order);
+    const result = await this.orderChannel.confirmOrder(
+      order.get('provider'),
+      order,
+    );
+
+    if (result.isLeft()) {
+      return left(result.value);
+    }
 
     await this.delivery.request(order, company);
 

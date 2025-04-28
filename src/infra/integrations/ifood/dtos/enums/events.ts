@@ -9,6 +9,8 @@ enum Events {
   DISPATCHED = 'DSP',
   CONCLUDED = 'CON',
   CANCELLED = 'CAN',
+  SEPARATION_STARTED = 'SPS',
+  SEPARATION_ENDED = 'SPE',
 
   // Dispute
   HANDSHAKE_DISPUTE = 'HSD',

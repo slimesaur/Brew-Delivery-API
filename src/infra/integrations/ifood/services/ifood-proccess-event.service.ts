@@ -38,7 +38,10 @@ export class IFoodProccessEvent {
       return { status: HttpStatus.ACCEPTED };
     }
 
-    if (event.code === Events.PLACED) {
+    if (
+      event.code === Events.PLACED ||
+      event.code === Events.SEPARATION_ENDED
+    ) {
       return await this.createOrder(event);
     } else {
       return await this.createEvent(event);
@@ -53,7 +56,7 @@ export class IFoodProccessEvent {
 
     if (!order) {
       this.logger.error(
-        `Order with external id ${event.orderId} not found in the database`,
+        `Order with external id ${event.orderId} not found in the database to event ${event.code}`,
       );
       return { status: HttpStatus.NOT_FOUND, error: 'Order not found' };
     }
@@ -80,7 +83,7 @@ export class IFoodProccessEvent {
   }> {
     const order = await this.orderRepository.findByExternalId(event.orderId);
 
-    if (order) {
+    if (order && event.code === Events.PLACED) {
       this.logger.log(
         `Order with external id ${event.orderId} already exists in the database`,
       );
@@ -128,9 +131,19 @@ export class IFoodProccessEvent {
     }
 
     if (orderDetails.category === 'GROCERY') {
-      return await this.groceries.execute(event, orderDetails, company);
+      return await this.groceries.execute(
+        event,
+        orderDetails,
+        company,
+        order || undefined,
+      );
     } else {
-      return await this.food.execute(event, orderDetails, company);
+      return await this.food.execute(
+        event,
+        orderDetails,
+        company,
+        order || undefined,
+      );
     }
   }
 
@@ -161,6 +174,36 @@ export class IFoodProccessEvent {
     if (event.code === Events.READY_TO_PICKUP && !metadata?.start_preparation) {
       order.startPreparation();
     }
+
+    if (
+      event.code === Events.SEPARATION_STARTED &&
+      !metadata?.start_preparation
+    ) {
+      order.startPreparation();
+    }
+
+    if (event.code === Events.SEPARATION_STARTED && !metadata?.allowEdit) {
+      order.update({
+        metadata: {
+          ...metadata,
+          allowEdit: true,
+        },
+      });
+    }
+
+    if (event.code === Events.SEPARATION_ENDED && !metadata?.mark_as_ready) {
+      order.markAsReady();
+    }
+
+    if (event.code === Events.SEPARATION_ENDED && metadata?.allowEdit) {
+      order.update({
+        metadata: {
+          ...metadata,
+          allowEdit: false,
+        },
+      });
+    }
+
     if (event.code === Events.CONFIRMED && !order.get('approvedAt')) {
       order.approve(null, date);
     }

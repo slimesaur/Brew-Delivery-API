@@ -10,6 +10,7 @@ export class PrismaOrderLineMapper {
       {
         companyId: new UniqueEntityID(raw.company_id),
         orderId: new UniqueEntityID(raw.order_id),
+        externalId: raw.external_id || undefined,
         productId: resolveValue(
           raw.product_id,
           null,
@@ -43,6 +44,7 @@ export class PrismaOrderLineMapper {
   static toPrisma(orderline: OrderLine): Prisma.OrderLineUncheckedCreateInput {
     return {
       id: orderline.id.toString(),
+      external_id: orderline.get('externalId'),
       company_id: orderline.get('companyId')?.toString(),
       order_id: orderline.get('orderId')?.toString(),
       product_id: orderline.get('productId')?.toString() || null,

@@ -10,6 +10,7 @@ export interface OrderLineProps {
   productId?: UniqueEntityID | null;
   couponId?: UniqueEntityID | null;
   metadata?: Record<string, any>;
+  externalId?: string;
   sku?: string;
   ean?: string;
   name: string;

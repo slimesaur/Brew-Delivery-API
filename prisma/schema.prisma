@@ -390,6 +390,7 @@ model Order {
 
 model OrderLine {
   id                  String   @id @default(uuid())
+  external_id         String?
   order_id            String
   company_id          String
   product_id          String?

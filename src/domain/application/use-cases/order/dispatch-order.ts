@@ -51,7 +51,14 @@ export class DispatchOrderUseCase {
       return right(undefined);
     }
 
-    await this.orderChannel.dispatchOrder(order.get('provider'), order);
+    const result = await this.orderChannel.dispatchOrder(
+      order.get('provider'),
+      order,
+    );
+
+    if (result.isLeft()) {
+      return left(result.value);
+    }
 
     order.dispatch();
 

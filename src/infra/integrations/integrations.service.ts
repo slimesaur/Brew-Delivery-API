@@ -1,7 +1,6 @@
 import { BadFormattedError } from '@/core/errors';
 import {
   OrderChannelIntegration,
-  CancelationReason,
   Reason,
 } from '@/domain/application/integrations';
 import { Order } from '@/domain/enterprise/entities';
@@ -27,7 +26,7 @@ export class IntegrationsService extends OrderChannelIntegration {
     }
   }
 
-  async getCompanyStatus(provider: string, merchantId: string): Promise<any> {
+  async getCompanyStatus(provider: string, merchantId: string) {
     return this.getIntegration(provider).getCompanyStatus(provider, merchantId);
   }
 
@@ -35,7 +34,7 @@ export class IntegrationsService extends OrderChannelIntegration {
     provider: string,
     merchantId: string,
     interruptionId: string,
-  ): Promise<void> {
+  ) {
     return this.getIntegration(provider).deleteInterruption(
       provider,
       merchantId,
@@ -43,26 +42,23 @@ export class IntegrationsService extends OrderChannelIntegration {
     );
   }
 
-  async confirmOrder(provider: string, order: Order): Promise<void> {
+  async confirmOrder(provider: string, order: Order) {
     return this.getIntegration(provider).confirmOrder(provider, order);
   }
 
-  async startOrderPreparation(provider: string, order: Order): Promise<void> {
+  async startOrderPreparation(provider: string, order: Order) {
     return this.getIntegration(provider).startOrderPreparation(provider, order);
   }
 
-  async markOrderReady(provider: string, order: Order): Promise<void> {
+  async markOrderReady(provider: string, order: Order) {
     return this.getIntegration(provider).markOrderReady(provider, order);
   }
 
-  async dispatchOrder(provider: string, order: Order): Promise<void> {
+  async dispatchOrder(provider: string, order: Order) {
     return this.getIntegration(provider).dispatchOrder(provider, order);
   }
 
-  async listCancellationReasons(
-    provider: string,
-    order: Order,
-  ): Promise<Array<CancelationReason>> {
+  async listCancellationReasons(provider: string, order: Order) {
     return this.getIntegration(provider).listCancellationReasons(
       provider,
       order,
@@ -73,7 +69,7 @@ export class IntegrationsService extends OrderChannelIntegration {
     provider: string,
     order: Order,
     reason: Reason,
-  ): Promise<void> {
+  ) {
     return this.getIntegration(provider).requestOrderCancellation(
       provider,
       order,
@@ -81,11 +77,11 @@ export class IntegrationsService extends OrderChannelIntegration {
     );
   }
 
-  async acceptDispute(provider: string, disputeId: string): Promise<void> {
+  async acceptDispute(provider: string, disputeId: string) {
     return this.getIntegration(provider).acceptDispute(provider, disputeId);
   }
 
-  async rejectDispute(provider: string, disputeId: string): Promise<void> {
+  async rejectDispute(provider: string, disputeId: string) {
     return this.getIntegration(provider).rejectDispute(provider, disputeId);
   }
 
@@ -94,11 +90,20 @@ export class IntegrationsService extends OrderChannelIntegration {
     disputeId: string,
     alternativeId: string,
     data: any,
-  ): Promise<void> {
+  ) {
     return this.getIntegration(provider).provideAlternativeDispute(
       provider,
       disputeId,
       alternativeId,
+      data,
+    );
+  }
+
+  async editItem(provider: string, order: Order, itemId: string, data: any) {
+    return this.getIntegration(provider).editItem(
+      provider,
+      order,
+      itemId,
       data,
     );
   }
@@ -109,7 +114,7 @@ export class IntegrationsService extends OrderChannelIntegration {
     queryParams: Record<string, string>,
     body: any,
     rawBody: Buffer | undefined,
-  ): Promise<{ data: any; code: number; redirect?: string }> {
+  ) {
     return this.getIntegration(provider).webhook(
       provider,
       headers,

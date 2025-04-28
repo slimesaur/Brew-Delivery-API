@@ -62,11 +62,15 @@ export class RejectOrderUseCase {
       );
     }
 
-    await this.orderChannel.requestOrderCancellation(
+    const result = await this.orderChannel.requestOrderCancellation(
       order.get('provider'),
       order,
       reason,
     );
+
+    if (result.isLeft()) {
+      return left(result.value);
+    }
 
     order.reject(user.id, reason.reason);
 

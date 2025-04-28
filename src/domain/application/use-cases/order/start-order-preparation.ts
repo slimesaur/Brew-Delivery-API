@@ -51,7 +51,14 @@ export class StartOrderPreparationUseCase {
       return right(undefined);
     }
 
-    await this.orderChannel.startOrderPreparation(order.get('provider'), order);
+    const result = await this.orderChannel.startOrderPreparation(
+      order.get('provider'),
+      order,
+    );
+
+    if (result.isLeft()) {
+      return left(result.value);
+    }
 
     order.startPreparation();
 

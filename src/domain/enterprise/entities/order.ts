@@ -222,6 +222,7 @@ export class Order extends AggregateRoot<OrderProps> {
     const metadata = this.props.metadata || {};
     this.update({
       updatedAt: new Date(),
+      status: 'APPROVED',
       metadata: {
         ...metadata,
         start_preparation: true,
@@ -233,6 +234,7 @@ export class Order extends AggregateRoot<OrderProps> {
     const metadata = this.props.metadata || {};
     this.update({
       updatedAt: new Date(),
+      status: 'APPROVED',
       metadata: {
         ...metadata,
         mark_as_ready: true,

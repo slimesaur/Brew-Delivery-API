@@ -50,6 +50,16 @@ export class AcceptDisputeUseCase {
       return left(new UserWithoutPermissionError());
     }
 
+    const result = await this.orderChannel.acceptDispute(
+      order.get('provider'),
+      disputeId,
+      data,
+    );
+
+    if (result.isLeft()) {
+      return left(result.value);
+    }
+
     const events = order
       .get('events')
       .getItems()
@@ -59,12 +69,6 @@ export class AcceptDisputeUseCase {
       });
 
     order.get('events').update(events);
-
-    await this.orderChannel.acceptDispute(
-      order.get('provider'),
-      disputeId,
-      data,
-    );
 
     await this.ordersRepository.save(order);
 

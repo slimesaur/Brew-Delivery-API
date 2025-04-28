@@ -4,6 +4,7 @@ class Presenter {
   static serialize(orderLine: OrderLine) {
     return {
       id: orderLine.id.toString(),
+      external_id: orderLine.get('externalId'),
       company_id: orderLine.get('companyId')?.toString(),
       order_id: orderLine.get('orderId')?.toString(),
       product_id: orderLine.get('productId')?.toString(),

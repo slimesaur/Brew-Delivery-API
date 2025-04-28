@@ -1,9 +1,10 @@
 import { Amount } from '@/core/entities/amount';
+import { Optional } from '@/core/types/optional';
 import {
   OrdersRepository,
   ProductTemplatesRepository,
 } from '@/domain/application/repositories';
-import { Company, Order } from '@/domain/enterprise/entities';
+import { Company, Order, OrderProps } from '@/domain/enterprise/entities';
 import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 import axios from 'axios';
 
@@ -25,6 +26,7 @@ export class IfoodGroceries {
     event: IEventIFood<'PLACED'>,
     orderDetails: IOrderDetails,
     company: Company,
+    existingOrder?: Order,
   ): Promise<{
     status: number;
     error?: string;
@@ -110,16 +112,29 @@ export class IfoodGroceries {
     });
 
     const fees = new Amount();
-    orderBag.fees?.forEach((fee) => {
-      fee.values?.forEach((value) => {
-        fees.add(
-          new Amount({
+    const feesParsed =
+      orderBag.fees?.map((fee) => {
+        const values = fee.values?.map((value) => {
+          const parsed = new Amount({
             amount: value.amount?.value || 0,
             isInteger: true,
-          }),
-        );
-      });
-    });
+          });
+
+          fees.add(parsed);
+
+          return {
+            ...value,
+            amount: value?.amount
+              ? { ...value.amount, value: parsed.float }
+              : undefined,
+          };
+        });
+
+        return {
+          ...fee,
+          values: values,
+        };
+      }) || [];
 
     const subtotal = new Amount({
       amount: orderBag.bag.prices.grossValue.value,
@@ -132,7 +147,10 @@ export class IfoodGroceries {
       .add(subtotal)
       .sub(discount);
 
-    const order = Order.create({
+    const payload: Optional<
+      OrderProps,
+      'createdAt' | 'lines' | 'coupons' | 'events' | 'payments' | 'provider'
+    > = {
       externalId: event.orderId,
       displayId: 'IF' + orderBag.shortCode,
       status: 'PENDING',
@@ -161,7 +179,7 @@ export class IfoodGroceries {
       clientName: customer.name,
       contactPhone: customer.phones?.length
         ? customer.phones[0]?.phone || ''
-        : '',
+        : customer?.localizer?.phone || '',
       recipientName: customer.name,
       recipientPhone: customer.phones?.length ? customer.phones[0].phone : '',
       recipientDocument: orderBag.taxPayer.identification.value || '',
@@ -177,17 +195,41 @@ export class IfoodGroceries {
         isScheduled: !!orderDetails.schedule,
         clientId: customer.id,
         additionalFees: fees.float,
-        fees: orderBag.fees || [],
+        fees: feesParsed || [],
         displayId: orderBag.shortCode,
-        localizer: customer.localizer,
+        localizer: customer.localizer?.code,
         orderTiming: orderBag.operationMode.schedulingType,
         startDate: orderBag.operationMode.preparation.start,
         benefits: benefits,
         pickupCode: orderBag.verificationCodes?.find(
           (code) => code.name === 'PICKUP_CODE',
         )?.value,
+        allowEdit: existingOrder ? false : true,
       },
-    });
+    };
+
+    let order: Order;
+
+    if (existingOrder) {
+      order = existingOrder;
+
+      order.update({
+        ...payload,
+        metadata: {
+          ...order.get('metadata'),
+          ...payload.metadata,
+        },
+        deliveryId: existingOrder.get('deliveryId') || null,
+        status: existingOrder.get('status'),
+      });
+      order.get('lines').update([]);
+      order.get('payments').update([]);
+
+      order.startPreparation();
+      order.markAsReady();
+    } else {
+      order = Order.create(payload);
+    }
 
     order.addEvent({
       externalId: event.id,
@@ -205,9 +247,11 @@ export class IfoodGroceries {
 
       order.addLine({
         productId: product?.id,
-        sku: product?.get('sku') || item.ean || item.uniqueId,
+        externalId: item.uniqueId,
+        ean: product?.get('ean') || item.ean || '',
+        sku: product?.get('sku') || item.ean || '',
         name: item.name,
-        quantity: item.quantity,
+        quantity: item.unavailable ? 0 : item.quantity,
         percentageDiscount: 0,
         fixedDiscount: new Amount({ amount: 0 }),
         discount: new Amount({ amount: 0 }),
@@ -224,6 +268,7 @@ export class IfoodGroceries {
           isInteger: true,
         }),
         metadata: {
+          allowEdit: existingOrder ? false : true,
           unavailable: item.unavailable,
           options: [],
           observations: item.note,
@@ -249,7 +294,11 @@ export class IfoodGroceries {
       });
     });
 
-    await this.orderRepository.create(order);
+    if (existingOrder) {
+      await this.orderRepository.save(order);
+    } else {
+      await this.orderRepository.create(order);
+    }
 
     return { status: HttpStatus.ACCEPTED };
   }
