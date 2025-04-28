@@ -11,3 +11,4 @@ export * from './freight';
 export * from './freight';
 export * from './product-product';
 export * from './order';
+export * from './order-event';

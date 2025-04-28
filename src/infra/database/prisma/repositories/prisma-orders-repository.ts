@@ -86,12 +86,20 @@ export class PrismaOrdersRepository implements OrdersRepository {
         display_id: filter?.displayId,
         company: company,
         client_name: filter?.clientName,
+        id: filter?.id,
       },
       availableFilters: {
         company: async (company) => ({
           AND: [
             {
               company_id: company.filter as string,
+            },
+          ],
+        }),
+        id: async (id) => ({
+          AND: [
+            {
+              id: id.filter as string,
             },
           ],
         }),

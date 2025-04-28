@@ -10,5 +10,6 @@ export * from './product-products';
 export * from './product-templates';
 export * from './sessions';
 export * from './orders';
+export * from './order-events';
 export * from './integrations';
 export * from './delivery';

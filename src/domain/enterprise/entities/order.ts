@@ -4,7 +4,7 @@ import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
 import { resolveValue } from '@/utils/resolve-value';
 
-import { OrderChangeEvent } from '../events';
+import { OrderChangeEvent, OrderEventPendingEvent } from '../events';
 import { OrderCouponList } from './order-coupon-list';
 import { OrderEvent, OrderEventProps } from './order-event';
 import { OrderEventList } from './order-event-list';
@@ -175,10 +175,13 @@ export class Order extends AggregateRoot<OrderProps> {
   }
 
   addEvent(
-    event: Optional<OrderEventProps, 'createdAt' | 'processed' | 'orderId'>,
+    props: Optional<OrderEventProps, 'createdAt' | 'processed' | 'orderId'>,
   ) {
-    this.props.events.add(OrderEvent.create({ ...event, orderId: this.id }));
-    if (!event.processed) this.dispatchChangeEvent();
+    const event = OrderEvent.create({ ...props, orderId: this.id });
+    this.props.events.add(event);
+    if (!props.processed) {
+      this.addDomainEvent(new OrderEventPendingEvent(this, event));
+    }
   }
 
   addLine(

@@ -10,6 +10,10 @@ const providers: ClassProvider[] = [
     provide: Notifications.OrderNotification,
     useClass: WebSockets.WebSocketOrderNotification,
   },
+  {
+    provide: Notifications.OrderEventNotification,
+    useClass: WebSockets.WebSocketOrderEventNotification,
+  },
 ];
 
 @Module({

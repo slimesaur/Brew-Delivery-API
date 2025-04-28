@@ -3,10 +3,24 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
 import { OrderEvent } from '../../enterprise/entities';
 
-export type PaginationOrderEventParams = PaginationParamsOptions<'', ''>;
+export enum OrderEventFilters {
+  pending_events = 'pendingEvents',
+}
+
+export enum OrderEventSort {
+  created_at = 'createdAt',
+}
+
+export type PaginationOrderEventParams = PaginationParamsOptions<
+  OrderEventFilters,
+  OrderEventSort
+>;
 export type PaginatedOrderEventResult = PaginatedResult<OrderEvent>;
 
 export abstract class OrderEventsRepository {
+  abstract findMany(
+    params: PaginationOrderEventParams,
+  ): Promise<PaginatedOrderEventResult>;
   abstract findById(id: string): Promise<OrderEvent | null>;
   abstract findByExternalId(externalId: string): Promise<OrderEvent | null>;
   abstract create(orderEvent: OrderEvent): Promise<void>;

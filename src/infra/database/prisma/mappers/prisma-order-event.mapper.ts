@@ -12,6 +12,7 @@ export class PrismaOrderEventMapper {
         description: raw.description,
         externalId: raw.external_id || undefined,
         metadata: raw.meta as Record<string, any>,
+        processed: raw.processed,
         createdAt: raw.created_at,
       },
       new UniqueEntityID(raw.id),
@@ -27,6 +28,7 @@ export class PrismaOrderEventMapper {
       description: event.get('description'),
       external_id: event.get('externalId'),
       meta: event.get('metadata') || {},
+      processed: event.get('processed'),
       created_at: event.get('createdAt'),
     };
   }

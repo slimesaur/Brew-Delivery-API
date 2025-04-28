@@ -121,6 +121,7 @@ export class FoodyDeliveryService implements DeliveryService {
         description: 'Company has no foodyToken',
         name: 'Foody Delivery Token Missing',
         externalId: company.id.toString(),
+        processed: true,
       });
 
       this.logger.warn(
@@ -203,6 +204,7 @@ export class FoodyDeliveryService implements DeliveryService {
         name: 'Error on create delivery in Foody Delivery',
         description: 'Error on create delivery in Foody Delivery',
         externalId: company.id.toString(),
+        processed: true,
         metadata,
       });
     }

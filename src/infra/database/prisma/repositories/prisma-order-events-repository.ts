@@ -1,13 +1,66 @@
-import { OrderEventsRepository } from '@/domain/application/repositories/order-events-repository';
+import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
+import {
+  OrderEventsRepository,
+  PaginationOrderEventParams,
+} from '@/domain/application/repositories/order-events-repository';
 import { OrderEvent } from '@/domain/enterprise/entities/order-event';
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 
 import { PrismaOrderEventMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
+import { applyFilters } from '../utils/apply-filters';
 
 @Injectable()
 export class PrismaOrderEventsRepository implements OrderEventsRepository {
   constructor(private prisma: PrismaService) {}
+
+  async findMany(params: PaginationOrderEventParams) {
+    const { limit, page, filter, company } = new PaginationParams(params);
+
+    const where = await applyFilters<Prisma.OrderEventWhereInput>({
+      appliedFiltersInput: {
+        processed: !filter?.pendingEvents,
+        order: company ? { order: { company_id: company } } : undefined,
+      },
+      availableFilters: {
+        order: async (order) => ({
+          AND: [
+            {
+              order: order.filter as Prisma.OrderWhereInput,
+            },
+          ],
+        }),
+        processed: async (processed) => ({
+          AND: [
+            {
+              processed: processed.filter as boolean,
+            },
+          ],
+        }),
+      },
+    });
+
+    const events = await this.prisma.orderEvent.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: { created_at: 'desc' },
+      include: {
+        order: true,
+      },
+    });
+
+    const total = await this.prisma.orderEvent.count();
+
+    return new PaginatedResult({
+      total,
+      data: events.map(PrismaOrderEventMapper.toDomain),
+      limit: limit,
+      page: page,
+    });
+  }
 
   async findById(id: string): Promise<OrderEvent | null> {
     const orderEvent = await this.prisma.orderEvent.findUnique({
