@@ -48,7 +48,19 @@ export class RejectDisputeUseCase {
       return left(new UserWithoutPermissionError());
     }
 
+    const events = order
+      .get('events')
+      .getItems()
+      .map((event) => {
+        if (!event.get('processed')) event.update({ processed: true });
+        return event;
+      });
+
+    order.get('events').update(events);
+
     await this.orderChannel.rejectDispute(order.get('provider'), disputeId);
+
+    await this.ordersRepository.save(order);
 
     return right(undefined);
   }

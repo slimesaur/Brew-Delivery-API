@@ -52,12 +52,24 @@ export class AlternativeDisputeUseCase {
       return left(new UserWithoutPermissionError());
     }
 
+    const events = order
+      .get('events')
+      .getItems()
+      .map((event) => {
+        if (!event.get('processed')) event.update({ processed: true });
+        return event;
+      });
+
+    order.get('events').update(events);
+
     await this.orderChannel.provideAlternativeDispute(
       order.get('provider'),
       disputeId,
       alternativeId,
       data,
     );
+
+    await this.ordersRepository.save(order);
 
     return right(undefined);
   }

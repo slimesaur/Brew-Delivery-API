@@ -38,7 +38,11 @@ export abstract class OrderChannelIntegration {
     reason: Reason,
   ): Promise<void>;
 
-  abstract acceptDispute(provider: string, disputeId: string): Promise<void>;
+  abstract acceptDispute(
+    provider: string,
+    disputeId: string,
+    data?: any,
+  ): Promise<void>;
 
   abstract rejectDispute(provider: string, disputeId: string): Promise<void>;
 

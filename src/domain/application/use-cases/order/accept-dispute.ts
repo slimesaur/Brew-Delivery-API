@@ -12,6 +12,7 @@ interface AcceptDisputeUseCaseRequest {
   userId: string;
   orderId: string;
   disputeId: string;
+  data: any;
 }
 
 type AcceptDisputeUseCaseResponse = Either<
@@ -31,6 +32,7 @@ export class AcceptDisputeUseCase {
     orderId,
     disputeId,
     userId,
+    data,
   }: AcceptDisputeUseCaseRequest): Promise<AcceptDisputeUseCaseResponse> {
     const user = await this.usersRepository.findById(userId);
 
@@ -48,7 +50,23 @@ export class AcceptDisputeUseCase {
       return left(new UserWithoutPermissionError());
     }
 
-    await this.orderChannel.acceptDispute(order.get('provider'), disputeId);
+    const events = order
+      .get('events')
+      .getItems()
+      .map((event) => {
+        if (!event.get('processed')) event.update({ processed: true });
+        return event;
+      });
+
+    order.get('events').update(events);
+
+    await this.orderChannel.acceptDispute(
+      order.get('provider'),
+      disputeId,
+      data,
+    );
+
+    await this.ordersRepository.save(order);
 
     return right(undefined);
   }

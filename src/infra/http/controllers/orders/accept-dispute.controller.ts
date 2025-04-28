@@ -1,7 +1,7 @@
 import { AcceptDisputeUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
 import { CurrentUser, UserPayload } from '@/infra/http/decorators';
-import { Controller, Param, Post } from '@nestjs/common';
+import { Body, Controller, Param, Post } from '@nestjs/common';
 
 @Controller('/orders/:id/disputes/:disputeId/accept')
 @Roles(['admin', 'employee'])
@@ -13,11 +13,13 @@ export class AcceptDisputeController {
     @CurrentUser() user: UserPayload,
     @Param('id') id: string,
     @Param('disputeId') disputeId: string,
+    @Body() data: any,
   ) {
     const result = await this.useCase.execute({
       orderId: id,
       disputeId,
       userId: user.sub,
+      data,
     });
 
     if (result.isLeft()) {

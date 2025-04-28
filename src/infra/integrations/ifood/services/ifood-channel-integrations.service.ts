@@ -260,13 +260,13 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     }
   }
 
-  async acceptDispute(_: string, disputeId: string): Promise<void> {
+  async acceptDispute(_: string, disputeId: string, data: any): Promise<void> {
     const uri = this.service.getPath('ACCEPT_DISPUTE', {
       disputeId,
     });
 
     try {
-      await this.service.api.post(uri);
+      await this.service.api.post(uri, data);
     } catch (error) {
       if (axios.isAxiosError(error)) {
         this.logger.error(`Error fetching ${uri}: ${error.message}`);
