@@ -6,7 +6,7 @@
       "type": "node",
       "request": "launch",
       "runtimeExecutable": "yarn",
-      "runtimeArgs": ["start:dev"],
+      "runtimeArgs": ["start:debug"],
       "port": 9229,
       "console": "integratedTerminal",
       "internalConsoleOptions": "neverOpen",
