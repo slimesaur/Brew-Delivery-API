@@ -1,6 +1,9 @@
 import { z } from 'zod';
 
 export const envSchema = z.object({
+  // node
+  NODE_ENV: z.string().optional().default('development'),
+
   // app
   PORT: z.coerce.number().optional().default(3333),
   APP_NAME: z.string().optional().default('brew'),
@@ -64,6 +67,10 @@ export const envSchema = z.object({
 
   // bling
   BLING_URL: z.string().url(),
+
+  // logger
+  LOGGER_URL: z.string().url(),
+  LOGGER_TOKEN: z.string(),
 });
 
 export type Env = z.infer<typeof envSchema>;
