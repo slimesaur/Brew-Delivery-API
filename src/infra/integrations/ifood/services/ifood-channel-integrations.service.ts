@@ -260,13 +260,19 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     }
   }
 
-  async rejectDispute(_: string, disputeId: string): Promise<Result> {
+  async rejectDispute(
+    _: string,
+    disputeId: string,
+    reason: string,
+  ): Promise<Result> {
     const uri = this.service.getPath('REJECT_DISPUTE', {
       disputeId,
     });
 
     try {
-      await this.service.api.post(uri);
+      await this.service.api.post(uri, {
+        reason,
+      });
 
       return right(null);
     } catch (error) {

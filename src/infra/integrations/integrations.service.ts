@@ -81,8 +81,12 @@ export class IntegrationsService extends OrderChannelIntegration {
     return this.getIntegration(provider).acceptDispute(provider, disputeId);
   }
 
-  async rejectDispute(provider: string, disputeId: string) {
-    return this.getIntegration(provider).rejectDispute(provider, disputeId);
+  async rejectDispute(provider: string, disputeId: string, reason: string) {
+    return this.getIntegration(provider).rejectDispute(
+      provider,
+      disputeId,
+      reason,
+    );
   }
 
   async provideAlternativeDispute(

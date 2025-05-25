@@ -1,10 +1,9 @@
 import { RejectOrderUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
 import { CurrentUser, UserPayload } from '@/infra/http/decorators';
+import { ZodValidationPipe } from '@/infra/http/pipes';
 import { Body, Controller, Param, Post } from '@nestjs/common';
 import { z } from 'zod';
-
-import { ZodValidationPipe } from '../../pipes';
 
 const bodySchema = z.object({
   reason: z.string(),

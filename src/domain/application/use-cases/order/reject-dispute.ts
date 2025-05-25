@@ -12,6 +12,7 @@ interface RejectDisputeUseCaseRequest {
   userId: string;
   orderId: string;
   disputeId: string;
+  reason: string;
 }
 
 type RejectDisputeUseCaseResponse = Either<
@@ -31,6 +32,7 @@ export class RejectDisputeUseCase {
     orderId,
     disputeId,
     userId,
+    reason,
   }: RejectDisputeUseCaseRequest): Promise<RejectDisputeUseCaseResponse> {
     const user = await this.usersRepository.findById(userId);
 
@@ -51,6 +53,7 @@ export class RejectDisputeUseCase {
     const result = await this.orderChannel.rejectDispute(
       order.get('provider'),
       disputeId,
+      reason,
     );
 
     if (result.isLeft()) {

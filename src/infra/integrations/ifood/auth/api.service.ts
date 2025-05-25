@@ -23,6 +23,8 @@ export class IFoodService {
     const url = this.envService.get('IFOOD_URL');
 
     IFoodService.API.defaults.baseURL = url;
+    IFoodService.API.defaults.headers['common']['Content-Type'] =
+      'application/json';
     IFoodService.API.interceptors.request.use(async (config) => {
       const { token, expiresAt, diff } = await this.auth.execute(
         IFoodService.TOKEN,
