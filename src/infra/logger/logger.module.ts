@@ -70,7 +70,7 @@ const level = (env: string) => {
   }
 
   if (env !== 'production') {
-    return 'info';
+    return 'debug';
   }
 
   return 'info';
