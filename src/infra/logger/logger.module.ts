@@ -2,6 +2,8 @@ import { Module } from '@nestjs/common';
 import { Request } from 'express';
 import { LoggerModule as PinoLoggerModule } from 'nestjs-pino';
 
+import { EnvModule } from '../env/env.module';
+import { EnvService } from '../env/env.service';
 import { LoggerService } from './logger.service';
 
 const statusText: Record<string, string> = {
@@ -62,13 +64,13 @@ const statusText: Record<string, string> = {
   '305': 'Use Proxy',
 };
 
-const level = () => {
-  if (process.env.NODE_ENV === 'test') {
+const level = (env: string) => {
+  if (env === 'test') {
     return 'error';
   }
 
-  if (process.env.NODE_ENV !== 'production') {
-    return 'error';
+  if (env !== 'production') {
+    return 'info';
   }
 
   return 'info';
@@ -76,59 +78,68 @@ const level = () => {
 
 @Module({
   imports: [
-    PinoLoggerModule.forRoot({
-      pinoHttp: {
-        name: `${process.env.APP_NAME || 'backend'}-logger`,
-        level: level(),
-        customLogLevel: (req, res, err) => {
-          if (res.statusCode >= 400 && res.statusCode < 500) {
-            return 'warn';
-          } else if (res.statusCode >= 500 || err) {
-            return 'error';
-          }
+    PinoLoggerModule.forRootAsync({
+      imports: [EnvModule],
+      inject: [EnvService],
+      useFactory(env: EnvService) {
+        return {
+          pinoHttp: {
+            name: `${env.get('APP_NAME')}-logger`,
+            level: level(env.get('NODE_ENV')),
+            customLogLevel: (req, res, err) => {
+              if (res.statusCode == 404) return 'debug';
 
-          return 'debug';
-        },
-        customSuccessMessage: (req, res) => {
-          return res.statusCode >= 400 && res.statusCode < 500
-            ? `${res.statusCode} ${statusText[res.statusCode]} `
-            : `${res.statusCode} ${statusText[res.statusCode]}`.trim();
-        },
-        customErrorMessage: (req, res, error) => {
-          return `${res.statusCode} ${statusText[res.statusCode]} ${
-            error.message ? `- ${error.message}` : ''
-          }`;
-        },
-        redact: [
-          'document',
-          'email',
-          'password',
-          'password_confirmation',
-          'accessToken',
-        ],
-        transport:
-          process.env.NODE_ENV !== 'production'
-            ? {
-                target: 'pino-pretty',
-                options: {
-                  colorize: true,
-                  levelFirst: true,
-                  translateTime: true,
-                },
+              if (res.statusCode >= 400 && res.statusCode < 500) {
+                return 'warn';
+              } else if (res.statusCode >= 500 || err) {
+                return 'error';
               }
-            : undefined,
-        serializers: {
-          req(req: Request) {
-            req.body = req.body;
 
-            return req;
+              return 'debug';
+            },
+            customSuccessMessage: (req, res) => {
+              return res.statusCode >= 400 && res.statusCode < 500
+                ? `${res.statusCode} ${statusText[res.statusCode]} `
+                : `${res.statusCode} ${statusText[res.statusCode]}`.trim();
+            },
+            customErrorMessage: (req, res, error) => {
+              return `${res.statusCode} ${statusText[res.statusCode]} ${
+                error.message ? `- ${error.message}` : ''
+              }`;
+            },
+            redact: [
+              'document',
+              'email',
+              'password',
+              'password_confirmation',
+              'accessToken',
+            ],
+            transport:
+              env.get('NODE_ENV') === 'production'
+                ? {
+                    target: '@logtail/pino',
+                    options: {
+                      sourceToken: env.get('LOGGER_TOKEN'),
+                      options: { endpoint: env.get('LOGGER_URL') },
+                    },
+                  }
+                : {
+                    target: 'pino-pretty',
+                    options: {
+                      colorize: true,
+                      levelFirst: true,
+                      translateTime: true,
+                    },
+                  },
+            serializers: {
+              req(req: Request) {
+                req.body = req.body;
+
+                return req;
+              },
+            },
           },
-        },
-        formatters: {
-          level(level: string) {
-            return { level };
-          },
-        },
+        };
       },
     }),
   ],

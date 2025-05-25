@@ -1593,10 +1593,71 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@logtail/core@npm:^0.5.4":
+  version: 0.5.4
+  resolution: "@logtail/core@npm:0.5.4"
+  dependencies:
+    "@logtail/tools": ^0.5.4
+    "@logtail/types": ^0.5.3
+    serialize-error: 8.1.0
+  checksum: ce0e52cf632a587777cdc72f192646a53cfd07fcb3ce384599dada4e1bc3c143e06b64bb6512ed4be53ff7a797b0ddfb4e41e489478fd617cee1bcc528c95c97
+  languageName: node
+  linkType: hard
+
+"@logtail/node@npm:^0.5.5":
+  version: 0.5.5
+  resolution: "@logtail/node@npm:0.5.5"
+  dependencies:
+    "@logtail/core": ^0.5.4
+    "@logtail/types": ^0.5.3
+    "@msgpack/msgpack": ^2.5.1
+    "@types/stack-trace": ^0.0.33
+    minimatch: ^9.0.5
+    stack-trace: 0.0.10
+  checksum: 5c357673c6bd3599a5b8f666a5f878d0b24bb4cfcea48e0b19966c754a24a8f0e459a797ee2ce09461435e1ec8c37249f0a086dd49d670cb280a01f3f038d3e9
+  languageName: node
+  linkType: hard
+
+"@logtail/pino@npm:^0.5.5":
+  version: 0.5.5
+  resolution: "@logtail/pino@npm:0.5.5"
+  dependencies:
+    "@logtail/node": ^0.5.5
+    "@logtail/types": ^0.5.3
+    pino-abstract-transport: ^1.0.0
+  peerDependencies:
+    pino: ^7.0.0 || ^8.0.0 || ^9.0.0
+  checksum: b6a71d20f906946fb3c6bc188f0c28827e8ebd7be92eeba8cc054b01eea7d8f0ad7e8e937deb05bc2403424ba7f73803320f922ab587a3df60b0d4184b42782e
+  languageName: node
+  linkType: hard
+
+"@logtail/tools@npm:^0.5.4":
+  version: 0.5.4
+  resolution: "@logtail/tools@npm:0.5.4"
+  dependencies:
+    "@logtail/types": ^0.5.3
+  checksum: 46ca9cf163bf3aa8cec37027f76210c63fc732b7dfd6236ffb86c8120a3364bad1c8379431a1ea9cc642e3c7e2226c210c881ce4068340882aa017dba7346a4a
+  languageName: node
+  linkType: hard
+
+"@logtail/types@npm:^0.5.3":
+  version: 0.5.3
+  resolution: "@logtail/types@npm:0.5.3"
+  checksum: 22b118c801f3a226230d2d5f2a00b0b2db1b8d5f23b20ee51139987b1bd42517ee1fe5066b3e3bdb7eaee014114bcf5cc3b69361b76ab62c29b76d85c00f0ef7
+  languageName: node
+  linkType: hard
+
 "@lukeed/csprng@npm:^1.0.0":
   version: 1.1.0
   resolution: "@lukeed/csprng@npm:1.1.0"
   checksum: 926f5f7fc629470ca9a8af355bfcd0271d34535f7be3890f69902432bddc3262029bb5dbe9025542cf6c9883d878692eef2815fc2f3ba5b92e9da1f9eba2e51b
+  languageName: node
+  linkType: hard
+
+"@msgpack/msgpack@npm:^2.5.1":
+  version: 2.8.0
+  resolution: "@msgpack/msgpack@npm:2.8.0"
+  checksum: bead9393f57239007a2fe455df5277cbc03b125f14f310162a652b81471dcf3ab6780eaa24b36e20aa742998910a6840147d08b7267063b8e2de5d40c624360e
   languageName: node
   linkType: hard
 
@@ -3391,6 +3452,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/stack-trace@npm:^0.0.33":
+  version: 0.0.33
+  resolution: "@types/stack-trace@npm:0.0.33"
+  checksum: cec5fbbe3bdcdef82763f917e99ca35a1b92ac96aa7982d09548072c5eff219d8216cf75f1ccfeec9686c91a035cc0d55dda6a76a222022616de275dc5d3a8c1
+  languageName: node
+  linkType: hard
+
 "@types/superagent@npm:*":
   version: 8.1.8
   resolution: "@types/superagent@npm:8.1.8"
@@ -4615,6 +4683,7 @@ __metadata:
     "@aws-sdk/client-s3": ^3.417.0
     "@commitlint/cli": ^19.5.0
     "@faker-js/faker": ^8.0.2
+    "@logtail/pino": ^0.5.5
     "@nestjs-modules/mailer": ^2.0.2
     "@nestjs/cli": ^10.0.0
     "@nestjs/common": ^10.2.5
@@ -9529,7 +9598,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^9.0.1, minimatch@npm:^9.0.3, minimatch@npm:^9.0.4":
+"minimatch@npm:^9.0.1, minimatch@npm:^9.0.3, minimatch@npm:^9.0.4, minimatch@npm:^9.0.5":
   version: 9.0.5
   resolution: "minimatch@npm:9.0.5"
   dependencies:
@@ -11907,6 +11976,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"serialize-error@npm:8.1.0":
+  version: 8.1.0
+  resolution: "serialize-error@npm:8.1.0"
+  dependencies:
+    type-fest: ^0.20.2
+  checksum: 2eef236d50edd2d7926e602c14fb500dc3a125ee52e9f08f67033181b8e0be5d1122498bdf7c23c80683cddcad083a27974e9e7111ce23165f4d3bcdd6d65102
+  languageName: node
+  linkType: hard
+
 "serialize-javascript@npm:^6.0.1":
   version: 6.0.2
   resolution: "serialize-javascript@npm:6.0.2"
@@ -12191,6 +12269,13 @@ __metadata:
   dependencies:
     minipass: ^7.0.3
   checksum: 4603d53a05bcd44188747d38f1cc43833b9951b5a1ee43ba50535bdfc5fe4a0897472dbe69837570a5417c3c073377ef4f8c1a272683b401857f72738ee57299
+  languageName: node
+  linkType: hard
+
+"stack-trace@npm:0.0.10":
+  version: 0.0.10
+  resolution: "stack-trace@npm:0.0.10"
+  checksum: 473036ad32f8c00e889613153d6454f9be0536d430eb2358ca51cad6b95cea08a3cc33cc0e34de66b0dad221582b08ed2e61ef8e13f4087ab690f388362d6610
   languageName: node
   linkType: hard
 
