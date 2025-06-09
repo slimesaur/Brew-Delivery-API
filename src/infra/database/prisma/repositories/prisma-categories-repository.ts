@@ -30,6 +30,20 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
     return PrismaCategoryMapper.toDomain(category);
   }
 
+  async findByName(name: string): Promise<Category | null> {
+    const category = await this.prisma.category.findFirst({
+      where: {
+        name,
+      },
+    });
+
+    if (!category) {
+      return null;
+    }
+
+    return PrismaCategoryMapper.toDomain(category);
+  }
+
   async findManyByIds(ids: string[]): Promise<Category[]> {
     const categories = await this.prisma.category.findMany({
       where: {

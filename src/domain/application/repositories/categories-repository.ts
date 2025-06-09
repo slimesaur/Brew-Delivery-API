@@ -22,6 +22,7 @@ export type PaginatedCategoryResult = PaginatedResult<CategoryDetails>;
 
 export abstract class CategoriesRepository {
   abstract findById(id: string): Promise<Category | null>;
+  abstract findByName(name: string): Promise<Category | null>;
   abstract findManyByIds(ids: string[]): Promise<Category[]>;
   abstract findMany(
     params: PaginationCategoryParams,

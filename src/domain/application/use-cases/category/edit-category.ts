@@ -17,6 +17,7 @@ interface EditCategoryUseCaseRequest {
   description?: string | null;
   sequence?: number;
   parentId?: string | null;
+  parentName?: string;
   imageId?: null | string;
   image?: {
     fileName: string;
@@ -55,12 +56,29 @@ export class EditCategoryUseCase {
     selectedImage,
     description,
     parentId,
+    parentName,
     sequence,
   }: EditCategoryUseCaseRequest): Promise<EditCategoryUseCaseResponse> {
     const category = await this.categoriesRepository.findById(categoryId);
 
     if (!category) {
       return left(new ResourceNotFoundError('id', categoryId));
+    }
+
+    if (parentId) {
+      const exist = await this.categoriesRepository.findById(parentId);
+
+      if (!exist) {
+        return left(new ResourceNotFoundError('parentId', parentId));
+      }
+    } else if (parentName) {
+      const exist = await this.categoriesRepository.findByName(parentName);
+
+      if (!exist) {
+        return left(new ResourceNotFoundError('parentId', parentName));
+      }
+
+      parentId = exist.id.toString();
     }
 
     if (image) {

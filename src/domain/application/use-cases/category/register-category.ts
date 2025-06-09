@@ -13,6 +13,7 @@ interface RegisterCategoryUseCaseRequest {
   description?: string;
   sequence?: number;
   parentId?: string;
+  parentName?: string;
   imageId?: string;
   image?: {
     fileName: string;
@@ -46,9 +47,26 @@ export class RegisterCategoryUseCase {
     imageId,
     selectedImageId,
     parentId,
+    parentName,
     image,
     selectedImage,
   }: RegisterCategoryUseCaseRequest): Promise<RegisterCategoryUseCaseResponse> {
+    if (parentId) {
+      const exist = await this.categoriesRepository.findById(parentId);
+
+      if (!exist) {
+        return left(new ResourceNotFoundError('parentId', parentId));
+      }
+    } else if (parentName) {
+      const exist = await this.categoriesRepository.findByName(parentName);
+
+      if (!exist) {
+        return left(new ResourceNotFoundError('parentId', parentName));
+      }
+
+      parentId = exist.id.toString();
+    }
+
     const category = Category.create({
       name,
       imageId: resolveValue(
