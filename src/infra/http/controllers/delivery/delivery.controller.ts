@@ -16,7 +16,7 @@ import {
 } from '@nestjs/common';
 import { Response } from 'express';
 
-@Controller('/delivery/webhook')
+@Controller('/delivery/webhook/:company')
 @Public()
 export class DeliveryController {
   private readonly logger = new Logger(DeliveryController.name);
@@ -25,7 +25,7 @@ export class DeliveryController {
 
   @Post()
   async handle(
-    @Param('provider') provider: string,
+    @Param('company') company: string,
     @Headers() headers: Record<string, string>,
     @Query() queryParams: Record<string, string>,
     @Body() body: any,
@@ -33,9 +33,13 @@ export class DeliveryController {
     @Res() res: Response,
   ) {
     try {
-      this.logger.debug(`Received webhook from ${provider}`);
+      this.logger.debug(`Received webhook from delivery`);
       this.logger.debug(`Webhook headers: ${JSON.stringify(headers)}`);
       this.logger.debug(`Webhook query: ${JSON.stringify(queryParams)}`);
+
+      if (!body) body = {};
+
+      body['company'] = company;
 
       const result = await this.deliveryService.webhook(
         headers,
@@ -48,9 +52,7 @@ export class DeliveryController {
 
       return null;
     } catch (error) {
-      this.logger.error(
-        `Error processing webhook ${provider}: ${String(error)}`,
-      );
+      this.logger.error(`Error processing webhook delivery: ${String(error)}`);
       this.logger.error(error);
 
       if (error instanceof AppError) {

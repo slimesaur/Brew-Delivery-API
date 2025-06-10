@@ -35,9 +35,10 @@ interface WebHook {
   event: string;
   token: string;
   status: WebHookStatus;
+  company: string; // injected
 }
 
-const WEBHOOK_SAMPLE: WebHook = {
+const WEBHOOK_SAMPLE: Omit<WebHook, 'company'> = {
   uid: '4228df3a-a54a-40d7-b30f-1385eca4c3dd',
   updateDate: '2020-06-19T17:42:12Z',
   event: 'order_status_updated',
@@ -217,7 +218,13 @@ export class FoodyDeliveryService implements DeliveryService {
     _queryParams: Record<string, string>,
     payload: any,
   ): WebHookResponse {
-    const { uid, event, token, status } = payload as WebHook;
+    const {
+      uid,
+      event,
+      token,
+      status,
+      company: companyId,
+    } = payload as WebHook;
 
     this.logger.log(`Webhook received: ${JSON.stringify(payload)}`);
 
@@ -228,42 +235,64 @@ export class FoodyDeliveryService implements DeliveryService {
       return left(new BadFormattedError(payload, WEBHOOK_SAMPLE));
     }
 
-    const order = await this.ordersRepository.findByDeliveryId(uid);
+    if (companyId && event === 'hook_test') {
+      const company = await this.companiesRepository.findById(companyId);
 
-    if (!order) {
-      this.logger.log(`Order not found with deliveryId: ${uid}`);
-      return left(new ResourceNotFoundError('deliveryId', uid));
+      if (!company) {
+        this.logger.log(`Company not found with deliveryId: ${uid}`);
+        return left(new ResourceNotFoundError('deliveryId', uid));
+      }
+
+      const isValid = await this.authIntegrations.callback({
+        provider: 'foody_delivery',
+        company,
+        queryParams: { token },
+      });
+
+      if (!isValid) {
+        this.logger.log(`Company not found with token: ${token}`);
+        return left(new ResourceNotFoundError('token', token));
+      }
+
+      return right({} as Order);
+    } else {
+      const order = await this.ordersRepository.findByDeliveryId(uid);
+
+      if (!order) {
+        this.logger.log(`Order not found with deliveryId: ${uid}`);
+        return left(new ResourceNotFoundError('deliveryId', uid));
+      }
+
+      const company = await this.companiesRepository.findById(
+        order.get('companyId').toString(),
+      );
+
+      if (!company) {
+        this.logger.log(`Company not found with deliveryId: ${uid}`);
+        return left(new ResourceNotFoundError('deliveryId', uid));
+      }
+
+      const isValid = await this.authIntegrations.callback({
+        provider: 'foody_delivery',
+        company,
+        queryParams: { token },
+      });
+
+      if (!isValid) {
+        this.logger.log(`Company not found with token: ${token}`);
+        return left(new ResourceNotFoundError('token', token));
+      }
+
+      const statusParsed = this.parseStatus(status);
+
+      this.logger.log(
+        `Order ${order.id.toString()} delivery status updated to ${status}`,
+      );
+
+      order.update({ deliveryStatus: statusParsed });
+
+      return right(order);
     }
-
-    const company = await this.companiesRepository.findById(
-      order.get('companyId').toString(),
-    );
-
-    if (!company) {
-      this.logger.log(`Company not found with deliveryId: ${uid}`);
-      return left(new ResourceNotFoundError('deliveryId', uid));
-    }
-
-    const isValid = await this.authIntegrations.callback({
-      provider: 'foody_delivery',
-      company,
-      queryParams: { token },
-    });
-
-    if (!isValid) {
-      this.logger.log(`Company not found with token: ${token}`);
-      return left(new ResourceNotFoundError('token', token));
-    }
-
-    const statusParsed = this.parseStatus(status);
-
-    this.logger.log(
-      `Order ${order.id.toString()} delivery status updated to ${status}`,
-    );
-
-    order.update({ deliveryStatus: statusParsed });
-
-    return right(order);
   }
 
   private parseStatus(status: WebHookStatus): OrderDeliveryStatus {
