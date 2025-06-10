@@ -243,17 +243,6 @@ export class FoodyDeliveryService implements DeliveryService {
         return left(new ResourceNotFoundError('deliveryId', uid));
       }
 
-      const isValid = await this.authIntegrations.callback({
-        provider: 'foody_delivery',
-        company,
-        queryParams: { token },
-      });
-
-      if (!isValid) {
-        this.logger.log(`Company not found with token: ${token}`);
-        return left(new ResourceNotFoundError('token', token));
-      }
-
       return right({} as Order);
     } else {
       const order = await this.ordersRepository.findByDeliveryId(uid);
