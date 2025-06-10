@@ -32,9 +32,7 @@ export class AuthIntegrationService extends AuthIntegration {
       case 'foody-delivery':
         return this.foodyDelivery;
       default:
-        throw new BadFormattedError(`Invalid integration name: ${name}`, {
-          name,
-        });
+        throw new BadFormattedError(name, ['ifood', 'bling', 'foody-delivery']);
     }
   }
 

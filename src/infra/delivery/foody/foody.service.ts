@@ -239,8 +239,8 @@ export class FoodyDeliveryService implements DeliveryService {
       const company = await this.companiesRepository.findById(companyId);
 
       if (!company) {
-        this.logger.log(`Company not found with deliveryId: ${uid}`);
-        return left(new ResourceNotFoundError('deliveryId', uid));
+        this.logger.log(`Company not found with companyId: ${companyId}`);
+        return left(new ResourceNotFoundError('companyId', companyId));
       }
 
       return right({} as Order);

@@ -95,7 +95,7 @@ const level = (env: string) => {
                 return 'error';
               }
 
-              return 'debug';
+              return 'info';
             },
             customSuccessMessage: (req, res) => {
               return res.statusCode >= 400 && res.statusCode < 500

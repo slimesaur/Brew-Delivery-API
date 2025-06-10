@@ -20,9 +20,7 @@ export class IntegrationsService extends OrderChannelIntegration {
         return this.ifood;
 
       default:
-        throw new BadFormattedError(`Invalid integration name: ${name}`, {
-          name,
-        });
+        throw new BadFormattedError(name, ['IFOOD']);
     }
   }
 
