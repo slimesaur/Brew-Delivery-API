@@ -50,7 +50,7 @@ export class DeliveryController {
 
       if (result.isLeft()) throw result.value;
 
-      return null;
+      return res.status(HttpStatus.OK).json(null);
     } catch (error) {
       this.logger.error(`Error processing webhook delivery: ${String(error)}`);
       this.logger.error(error);
