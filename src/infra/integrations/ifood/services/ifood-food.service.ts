@@ -57,9 +57,19 @@ export class IfoodFood {
       orderDetails.takeout || orderDetails.dineIn,
     );
 
+    const displayId: string[] = [];
+
+    if (company.get('shortName')) {
+      displayId.push(company.get('shortName') || '');
+      displayId.push('#');
+    }
+
+    displayId.push('IF');
+    displayId.push(orderDetails.displayId);
+
     const order = Order.create({
       externalId: event.orderId,
-      displayId: 'IF' + orderDetails.displayId,
+      displayId: displayId.join(''),
       status: 'PENDING',
       provider: 'IFOOD',
       createdAt: new Date(orderDetails.createdAt || event.createdAt),

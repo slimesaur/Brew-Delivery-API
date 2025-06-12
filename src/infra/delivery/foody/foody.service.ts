@@ -138,7 +138,7 @@ export class FoodyDeliveryService implements DeliveryService {
     address += `, ${order.get('deliveryNeighborhood')}`;
 
     const payload: Payload = {
-      id: order.id.toString(),
+      id: order.get('displayId') || order.id.toString(),
       status: 'open',
       deliveryFee: order.get('deliveryFee').float,
       // paymentMethod: 'money',

@@ -14,6 +14,7 @@ import { DocumentValidator } from '../../validator';
 
 interface RegisterCompanyUseCaseRequest {
   name: string;
+  shortName?: string;
   cnpj: string;
   phone: string;
   email: string;
@@ -50,6 +51,7 @@ export class RegisterCompanyUseCase {
 
   async execute({
     name,
+    shortName,
     cnpj,
     phone,
     email,
@@ -94,6 +96,7 @@ export class RegisterCompanyUseCase {
 
     const company = Company.create({
       name,
+      shortName,
       cnpj,
       email: emailParsed.value.value,
       phone: phoneParsed.value.value,

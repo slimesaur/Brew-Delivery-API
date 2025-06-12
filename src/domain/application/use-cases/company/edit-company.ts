@@ -15,6 +15,7 @@ import { DocumentValidator } from '../../validator';
 interface EditCompanyUseCaseRequest {
   companyId: string;
   name?: string;
+  shortName?: string;
   cnpj?: string;
   phone?: string;
   email?: string;
@@ -54,6 +55,7 @@ export class EditCompanyUseCase {
   async execute({
     companyId,
     name,
+    shortName,
     cnpj,
     phone,
     email,
@@ -111,6 +113,7 @@ export class EditCompanyUseCase {
 
     company.update({
       name: name,
+      shortName: shortName,
       cnpj: cnpj,
       email: emailParsed.value.value,
       phone: phoneParsed.value.value,

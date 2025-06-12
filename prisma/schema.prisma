@@ -49,6 +49,7 @@ model User {
 
 model Company {
   id           String  @id @default(uuid())
+  short_name   String?
   name         String
   cnpj         String  @unique
   phone        String

@@ -147,12 +147,22 @@ export class IfoodGroceries {
       .add(subtotal)
       .sub(discount);
 
+    const displayId: string[] = [];
+
+    if (company.get('shortName')) {
+      displayId.push(company.get('shortName') || '');
+      displayId.push('#');
+    }
+
+    displayId.push('IF');
+    displayId.push(orderBag.shortCode);
+
     const payload: Optional<
       OrderProps,
       'createdAt' | 'lines' | 'coupons' | 'events' | 'payments' | 'provider'
     > = {
       externalId: event.orderId,
-      displayId: 'IF' + orderBag.shortCode,
+      displayId: displayId.join(''),
       status: 'PENDING',
       provider: 'IFOOD',
       createdAt: new Date(orderBag.createdAt || event.createdAt),

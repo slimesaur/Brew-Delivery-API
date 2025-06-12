@@ -8,6 +8,7 @@ export class PrismaCompanyMapper {
     return Company.create(
       {
         name: raw.name,
+        shortName: raw.short_name || undefined,
         phone: raw.phone,
         email: raw.email,
         cnpj: raw.cnpj,
@@ -36,6 +37,7 @@ export class PrismaCompanyMapper {
     return {
       id: company.id.toString(),
       name: company.get('name'),
+      short_name: company.get('shortName'),
       phone: company.get('phone'),
       email: company.get('email'),
       cnpj: company.get('cnpj')?.replace(/\D/g, ''),

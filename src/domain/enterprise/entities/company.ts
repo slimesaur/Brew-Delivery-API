@@ -5,6 +5,7 @@ import { Optional } from '@/core/types/optional';
 
 export interface CompanyProps {
   name: string;
+  shortName?: string;
   cnpj: string;
   phone: string;
   email: string;
