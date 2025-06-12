@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 const bodySchema = z.object({
   name: z.string().optional(),
+  short_name: z.string().optional(),
   cnpj: z.string().optional(),
   phone: z.string().optional(),
   email: z.string().optional(),
@@ -39,6 +40,7 @@ export class EditCompanyController {
     @Param('id') id: string,
   ) {
     const {
+      short_name,
       address,
       address_number,
       neighborhood,
@@ -59,6 +61,7 @@ export class EditCompanyController {
 
     const response = await this.useCase.execute({
       companyId: id,
+      shortName: short_name,
       address,
       addressNumber: address_number,
       neighborhood,

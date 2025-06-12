@@ -6,6 +6,7 @@ import { z } from 'zod';
 
 const bodySchema = z.object({
   name: z.string(),
+  short_name: z.string().optional(),
   cnpj: z.string(),
   phone: z.string(),
   email: z.string(),
@@ -36,6 +37,7 @@ export class CreateCompanyController {
   @HttpCode(201)
   async handle(@Body(bodyValidationPipe) body: BodySchema) {
     const {
+      short_name,
       address,
       address_number,
       neighborhood,
@@ -55,6 +57,7 @@ export class CreateCompanyController {
     } = body;
 
     const result = await this.registerCompany.execute({
+      shortName: short_name,
       address,
       addressNumber: address_number,
       neighborhood,
