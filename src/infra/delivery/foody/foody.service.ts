@@ -105,7 +105,7 @@ export class FoodyDeliveryService implements DeliveryService {
     const hasId = Boolean(order.get('deliveryId'));
 
     if (hasId) {
-      this.logger.debug(`Order ${order.id.toString()} already has deliveryId`);
+      this.logger.log(`Order ${order.id.toString()} already has deliveryId`);
       return order;
     }
 

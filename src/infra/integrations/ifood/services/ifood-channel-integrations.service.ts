@@ -388,7 +388,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
       return right({ code: status, data: { error } });
     }
 
-    this.logger.debug(event);
+    this.logger.log(event);
 
     const data = await this.processEvent.execute(event);
 

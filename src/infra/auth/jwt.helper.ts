@@ -30,7 +30,7 @@ export class JwtHelper {
     const response = await this.encrypter.decrypt<T>(token, 'access');
 
     if (response.isLeft()) {
-      this.logger.debug('Error decrypting token');
+      this.logger.log('Error decrypting token');
       return left(response.value);
     }
 

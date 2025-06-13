@@ -66,7 +66,7 @@ export class ClickSendService {
       message.source = this.source;
 
       if (this.isTest) {
-        this.logger.debug('Mode test enabled, not sending sms');
+        this.logger.log('Mode test enabled, not sending sms');
         return true;
       }
 
@@ -76,8 +76,8 @@ export class ClickSendService {
 
       const res = await this.api.smsSendPost(collection);
 
-      this.logger.debug('SMS Sent');
-      this.logger.debug(res);
+      this.logger.log('SMS Sent');
+      this.logger.log(res);
 
       if (res?.body?.response_code !== 'SUCCESS') {
         return false;

@@ -28,7 +28,7 @@ export class AuthService extends Authenticator {
 
     await this.cache.set(key, code, 60 * 3);
 
-    this.logger.debug(`Generated code ${code} for user ${user.id}`);
+    this.logger.log(`Generated code ${code} for user ${user.id}`);
 
     return await this.sendCode(user, code, mode);
   }

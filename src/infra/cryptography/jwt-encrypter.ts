@@ -31,7 +31,7 @@ export class JwtEncrypter implements Encrypter {
     });
 
     if (mode === 'refresh') {
-      this.logger.debug(
+      this.logger.log(
         `Setting refresh token in cache, ${JSON.stringify(payload)}`,
       );
       await this.cache.set(token, '1', expiresIn * 60 * 60);
@@ -56,7 +56,7 @@ export class JwtEncrypter implements Encrypter {
       if (mode === 'refresh') {
         const exists = await this.cache.get(token);
 
-        this.logger.debug(
+        this.logger.log(
           `Checking if refresh token exists in cache: ${Boolean(exists)}`,
         );
 

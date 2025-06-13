@@ -33,9 +33,9 @@ export class DeliveryController {
     @Res() res: Response,
   ) {
     try {
-      this.logger.debug(`Received webhook from delivery`);
-      this.logger.debug(`Webhook headers: ${JSON.stringify(headers)}`);
-      this.logger.debug(`Webhook query: ${JSON.stringify(queryParams)}`);
+      this.logger.log(`Received webhook from delivery`);
+      this.logger.log(`Webhook headers: ${JSON.stringify(headers)}`);
+      this.logger.log(`Webhook query: ${JSON.stringify(queryParams)}`);
 
       if (!body) body = {};
 

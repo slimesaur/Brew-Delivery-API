@@ -34,7 +34,7 @@ export class IFoodProccessEvent {
     error?: string;
   }> {
     if (event.code === Events.KEEPALIVE) {
-      this.logger.debug('Keepalive event received');
+      this.logger.log('Keepalive event received');
       return { status: HttpStatus.ACCEPTED };
     }
 

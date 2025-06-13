@@ -26,8 +26,8 @@ export class AuthIntegrationsController {
     @Res() res: Response,
   ) {
     try {
-      this.logger.debug(`OAuth callback received | Provider: ${provider}`);
-      this.logger.debug(`Query: ${JSON.stringify(queryParams)}`);
+      this.logger.log(`OAuth callback received | Provider: ${provider}`);
+      this.logger.log(`Query: ${JSON.stringify(queryParams)}`);
 
       const { redirect } = await this.integrationsService.callback({
         provider,
