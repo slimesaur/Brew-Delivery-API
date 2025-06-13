@@ -154,7 +154,6 @@ export class IfoodGroceries {
       displayId.push('#');
     }
 
-    displayId.push('IF');
     displayId.push(orderBag.shortCode);
 
     const payload: Optional<

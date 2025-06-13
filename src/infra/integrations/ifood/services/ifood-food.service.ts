@@ -64,7 +64,6 @@ export class IfoodFood {
       displayId.push('#');
     }
 
-    displayId.push('IF');
     displayId.push(orderDetails.displayId);
 
     const order = Order.create({
