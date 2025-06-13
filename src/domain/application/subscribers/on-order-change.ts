@@ -6,7 +6,7 @@ import { Injectable } from '@nestjs/common';
 import { OrderNotification } from '../notifications';
 
 @Injectable()
-export class OnOrderCreated implements EventHandler {
+export class OnOrderChange implements EventHandler {
   constructor(private orderNotification: OrderNotification) {
     this.setupSubscriptions();
   }

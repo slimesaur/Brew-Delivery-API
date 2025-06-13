@@ -4,7 +4,11 @@ import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
 import { resolveValue } from '@/utils/resolve-value';
 
-import { OrderChangeEvent, OrderEventPendingEvent } from '../events';
+import {
+  OrderChangeEvent,
+  OrderEventPendingEvent,
+  OrderStatusChangeEvent,
+} from '../events';
 import { OrderCouponList } from './order-coupon-list';
 import { OrderEvent, OrderEventProps } from './order-event';
 import { OrderEventList } from './order-event-list';
@@ -216,6 +220,7 @@ export class Order extends AggregateRoot<OrderProps> {
       approvedBy: userId,
       status: 'APPROVED',
     });
+    this.addDomainEvent(new OrderStatusChangeEvent(this));
   }
 
   public startPreparation() {
@@ -228,6 +233,7 @@ export class Order extends AggregateRoot<OrderProps> {
         start_preparation: true,
       },
     });
+    this.addDomainEvent(new OrderStatusChangeEvent(this));
   }
 
   public markAsReady() {
@@ -240,6 +246,7 @@ export class Order extends AggregateRoot<OrderProps> {
         mark_as_ready: true,
       },
     });
+    this.addDomainEvent(new OrderStatusChangeEvent(this));
   }
 
   public dispatch() {
@@ -247,6 +254,7 @@ export class Order extends AggregateRoot<OrderProps> {
       updatedAt: new Date(),
       status: 'DELIVERING',
     });
+    this.addDomainEvent(new OrderStatusChangeEvent(this));
   }
 
   public cancel(userId: UniqueEntityID | null, reason: string, date?: Date) {
@@ -256,6 +264,7 @@ export class Order extends AggregateRoot<OrderProps> {
       cancelledAt: date || new Date(),
       status: 'CANCELLED',
     });
+    this.addDomainEvent(new OrderStatusChangeEvent(this));
   }
 
   public finish(date?: Date) {
@@ -264,6 +273,7 @@ export class Order extends AggregateRoot<OrderProps> {
       status: 'FINISHED',
       finishedAt: date || new Date(),
     });
+    this.addDomainEvent(new OrderStatusChangeEvent(this));
   }
 
   public reject(userId: UniqueEntityID, reason: string) {
@@ -273,6 +283,7 @@ export class Order extends AggregateRoot<OrderProps> {
       rejectedAt: new Date(),
       status: 'REJECTED',
     });
+    this.addDomainEvent(new OrderStatusChangeEvent(this));
   }
 
   public update(props: Partial<Pick<OrderProps, keyof OrderProps>>) {

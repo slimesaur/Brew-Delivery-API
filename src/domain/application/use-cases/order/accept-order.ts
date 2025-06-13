@@ -34,7 +34,6 @@ export class AcceptOrderUseCase {
     private ordersRepository: OrdersRepository,
     private usersRepository: UsersRepository,
     private orderChannel: OrderChannelIntegration,
-    private delivery: DeliveryService,
   ) {}
 
   async execute({
@@ -90,8 +89,6 @@ export class AcceptOrderUseCase {
     if (result.isLeft()) {
       return left(result.value);
     }
-
-    await this.delivery.request(order, company);
 
     order.approve(user.id);
 
