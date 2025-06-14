@@ -27,7 +27,7 @@ export const envSchema = z.object({
   JWT_REFRESH_EXPIRES_IN_HOURS: z.coerce.number().optional().default(336),
 
   // storage
-  STORAGE_PROVIDER: z.string().optional().default('local'),
+  STORAGE_PROVIDER: z.enum(['local', 'r2']).optional().default('local'),
   STORAGE_LOCAL_PATH: z.string().optional(),
   CLOUDFLARE_ACCOUNT_ID: z.string().optional(),
   AWS_BUCKET_NAME: z.string().optional(),
