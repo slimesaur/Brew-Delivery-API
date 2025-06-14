@@ -21,6 +21,10 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
       where: {
         id,
       },
+      include: {
+        image: true,
+        selected_image: true,
+      },
     });
 
     if (!category) {
@@ -34,6 +38,10 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
     const category = await this.prisma.category.findFirst({
       where: {
         name,
+      },
+      include: {
+        image: true,
+        selected_image: true,
       },
     });
 
@@ -50,6 +58,10 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
         id: {
           in: ids,
         },
+      },
+      include: {
+        image: true,
+        selected_image: true,
       },
     });
 

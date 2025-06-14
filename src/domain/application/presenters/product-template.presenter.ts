@@ -1,23 +1,23 @@
 import { ProductTemplate } from '@/domain/enterprise/entities';
 
 class Presenter {
-  static serialize(producttemplate: ProductTemplate) {
+  static serialize(productTemplate: ProductTemplate) {
     return {
-      id: producttemplate.id.toString(),
-      name: producttemplate.get('name'),
-      sku: producttemplate.get('sku'),
-      ean: producttemplate.get('ean'),
-      description: producttemplate.get('description'),
-      sequence: producttemplate.get('sequence'),
-      attachment_id: producttemplate.get('attachmentId')?.toString(),
-      attachment_url: producttemplate.get('attachmentUrl')?.toString(),
-      category_id: producttemplate.get('categoryId')?.toString(),
-      subcategory_id: producttemplate.get('subCategoryId')?.toString(),
-      standard_price: producttemplate.get('standardPrice').float,
-      metadata: producttemplate.get('metadata'),
-      deleted_at: producttemplate.get('deletedAt'),
-      created_at: producttemplate.get('createdAt'),
-      updated_at: producttemplate.get('updatedAt'),
+      id: productTemplate.id.toString(),
+      name: productTemplate.get('name'),
+      sku: productTemplate.get('sku'),
+      ean: productTemplate.get('ean'),
+      description: productTemplate.get('description'),
+      sequence: productTemplate.get('sequence'),
+      attachment_id: productTemplate.get('attachmentId')?.toString(),
+      attachment_url: productTemplate.get('attachmentUrl')?.toString(),
+      category_id: productTemplate.get('categoryId')?.toString(),
+      subcategory_id: productTemplate.get('subCategoryId')?.toString(),
+      standard_price: productTemplate.get('standardPrice').float,
+      metadata: productTemplate.get('metadata'),
+      deleted_at: productTemplate.get('deletedAt'),
+      created_at: productTemplate.get('createdAt'),
+      updated_at: productTemplate.get('updatedAt'),
     };
   }
 }

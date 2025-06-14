@@ -76,8 +76,6 @@ export class RegisterProductTemplateUseCase {
       ),
     });
 
-    await this.productTemplatesRepository.create(productTemplate);
-
     if (attachment) {
       const result = await this.uploadAttachment.execute({
         attachmentId: productTemplate.get('attachmentId')?.toString(),
@@ -94,6 +92,8 @@ export class RegisterProductTemplateUseCase {
         attachmentId: result.value.attachment.id,
       });
     }
+
+    await this.productTemplatesRepository.create(productTemplate);
 
     return right({
       productTemplate,

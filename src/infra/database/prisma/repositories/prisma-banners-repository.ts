@@ -19,6 +19,9 @@ export class PrismaBannersRepository implements BannersRepository {
       where: {
         id,
       },
+      include: {
+        attachment: true,
+      },
     });
 
     if (!banner) {
@@ -31,7 +34,11 @@ export class PrismaBannersRepository implements BannersRepository {
   async findMany(params: PaginationBannerParams) {
     const { limit, page } = new PaginationParams(params);
 
-    const banners = await this.prisma.banner.findMany();
+    const banners = await this.prisma.banner.findMany({
+      include: {
+        attachment: true,
+      },
+    });
 
     const total = await this.prisma.banner.count();
 

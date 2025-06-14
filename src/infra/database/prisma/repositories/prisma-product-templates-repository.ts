@@ -23,6 +23,9 @@ export class PrismaProductTemplatesRepository
       where: {
         id,
       },
+      include: {
+        attachment: true,
+      },
     });
 
     if (!productTemplate) {
