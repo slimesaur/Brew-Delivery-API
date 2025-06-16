@@ -31,7 +31,7 @@ export class AttachmentFactory {
     const attachment = makeAttachment(data);
 
     await this.prisma.attachment.create({
-      data: PrismaAttachmentMapper.toPrisma(attachment),
+      data: new PrismaAttachmentMapper().toPrisma(attachment),
     });
 
     return attachment;

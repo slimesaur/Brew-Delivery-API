@@ -1,4 +1,5 @@
 import { DomainEvents } from '@/core/events/domain-events';
+import { InMemoryEventDispatcherRepository } from 'test/events/event-dispatcher-repository';
 
 import { Entity } from '../entities/entity';
 import { UniqueEntityID } from '../entities/unique-entity-id';
@@ -62,6 +63,11 @@ class CustomSubscriber extends EventHandler {
 }
 
 describe('domain events', () => {
+  beforeEach(() => {
+    DomainEvents.configureRepository(new InMemoryEventDispatcherRepository());
+    DomainEvents.clearHandlers();
+  });
+
   it('should be able to dispatch and listen to events', async () => {
     // Subscriber cadastrado (ouvindo o evento de "resposta criada")
     const subscriber = new CustomSubscriber();
@@ -73,12 +79,17 @@ describe('domain events', () => {
     expect(aggregate.domainEvents).toHaveLength(1);
 
     // Estou salvando a resposta no banco de dados e assim disparando o evento
-    DomainEvents.dispatchEventsForEntity(aggregate.id);
+    await DomainEvents.dispatchEventsForEntity(aggregate.id);
 
     // O subscriber ouve o evento e faz o que precisa ser feito com o dado
     expect(subscriber.called).toBe(1);
 
-    expect(aggregate.domainEvents).toHaveLength(0);
+    // O evento deve ser limpo da listagem de eventos pendentes
+    const domainEvents = await DomainEvents[
+      'eventRepo'
+    ].fetchReadyEventsForEntity(aggregate.id);
+
+    expect(domainEvents).toHaveLength(0);
   });
 
   it('should be able to dispatch and listen to events from JSON', async () => {

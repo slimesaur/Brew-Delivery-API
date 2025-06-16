@@ -31,7 +31,7 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
       return null;
     }
 
-    return PrismaCategoryMapper.toDomain(category);
+    return new PrismaCategoryMapper().toDomain(category);
   }
 
   async findByName(name: string): Promise<Category | null> {
@@ -49,7 +49,7 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
       return null;
     }
 
-    return PrismaCategoryMapper.toDomain(category);
+    return new PrismaCategoryMapper().toDomain(category);
   }
 
   async findManyByIds(ids: string[]): Promise<Category[]> {
@@ -65,7 +65,9 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
       },
     });
 
-    return categories.map(PrismaCategoryMapper.toDomain);
+    const mapper = new PrismaCategoryMapper();
+
+    return categories.map((el) => mapper.toDomain(el));
   }
 
   async findMany(params: PaginationCategoryParams) {
@@ -103,9 +105,11 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
 
     const total = await this.prisma.category.count({ where });
 
+    const mapper = new PrismaCategoryDetailMapper();
+
     return new PaginatedResult({
       total,
-      data: categories.map(PrismaCategoryDetailMapper.toDomain),
+      data: categories.map((el) => mapper.toDomain(el)),
       limit: limit,
       page: page,
     });
@@ -113,7 +117,7 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
 
   async bulkUpdate(categories: Category[]): Promise<void> {
     const updates = categories.map((category) => {
-      const data = PrismaCategoryMapper.toPrisma(category);
+      const data = new PrismaCategoryMapper().toPrisma(category, true);
 
       return this.prisma.category.update({
         where: { id: category.id.toString() },
@@ -125,7 +129,7 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
   }
 
   async save(category: Category): Promise<void> {
-    const data = PrismaCategoryMapper.toPrisma(category);
+    const data = new PrismaCategoryMapper().toPrisma(category, true);
 
     await this.prisma.category.update({
       where: {
@@ -144,7 +148,7 @@ export class PrismaCategoriesRepository implements CategoriesRepository {
   }
 
   async create(category: Category): Promise<void> {
-    const data = PrismaCategoryMapper.toPrisma(category);
+    const data = new PrismaCategoryMapper().toPrisma(category);
 
     await this.prisma.category.create({
       data,

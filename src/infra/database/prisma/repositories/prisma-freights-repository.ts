@@ -28,7 +28,7 @@ export class PrismaFreightsRepository implements FreightsRepository {
       return null;
     }
 
-    return PrismaFreightMapper.toDomain(freight);
+    return new PrismaFreightMapper().toDomain(freight);
   }
 
   async findByCompanyId(companyId?: string): Promise<Freight | null> {
@@ -43,7 +43,7 @@ export class PrismaFreightsRepository implements FreightsRepository {
       return null;
     }
 
-    return PrismaFreightMapper.toDomain(freight);
+    return new PrismaFreightMapper().toDomain(freight);
   }
 
   async findMany(params: PaginationFreightParams) {
@@ -105,16 +105,18 @@ export class PrismaFreightsRepository implements FreightsRepository {
 
     const total = await this.prisma.freight.count({ where: where });
 
+    const mapper = new PrismaFreightMapper();
+
     return new PaginatedResult({
       total,
-      data: freights.map(PrismaFreightMapper.toDomain),
+      data: freights.map((el) => mapper.toDomain(el)),
       limit: limit,
       page: page,
     });
   }
 
   async save(freight: Freight): Promise<void> {
-    const data = PrismaFreightMapper.toPrisma(freight);
+    const data = new PrismaFreightMapper().toPrisma(freight, true);
 
     await this.prisma.freight.update({
       where: {
@@ -133,7 +135,7 @@ export class PrismaFreightsRepository implements FreightsRepository {
   }
 
   async create(freight: Freight): Promise<void> {
-    const data = PrismaFreightMapper.toPrisma(freight);
+    const data = new PrismaFreightMapper().toPrisma(freight);
 
     await this.prisma.freight.create({
       data,

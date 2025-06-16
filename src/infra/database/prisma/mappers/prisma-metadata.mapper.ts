@@ -1,36 +1,40 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { Metadata } from '@/domain/enterprise/entities';
+import { Metadata, MetadataProps } from '@/domain/enterprise/entities';
 import { resolveValue } from '@/utils/resolve-value';
 import { Metadata as PrismaMetadata, Prisma } from '@prisma/client';
 
-export class PrismaMetadataMapper {
-  static toDomain(raw: PrismaMetadata): Metadata {
-    return Metadata.create(
-      {
-        code: raw.code,
-        meta: (raw.meta || {}) as Record<string, any>,
-        provider: raw.provider,
-        createdAt: raw.created_at,
-        expiresAt: raw.expires_at || undefined,
-        companyId: resolveValue(
-          raw.company_id,
-          null,
-          (id) => new UniqueEntityID(id),
-        ),
-      },
-      new UniqueEntityID(raw.id),
-    );
-  }
+import { FieldMapping, Mapper } from './mapper';
 
-  static toPrisma(metadata: Metadata): Prisma.MetadataUncheckedCreateInput {
-    return {
-      id: metadata.id.toString(),
-      code: metadata.get('code'),
-      meta: metadata.get('meta'),
-      provider: metadata.get('provider'),
-      company_id: metadata.get('companyId')?.toString() || null,
-      created_at: metadata.get('createdAt'),
-      expires_at: metadata.get('expiresAt'),
-    };
+export class PrismaMetadataMapper extends Mapper<
+  Metadata,
+  PrismaMetadata,
+  Prisma.MetadataUncheckedCreateInput
+> {
+  protected fieldMappings: FieldMapping[] = [
+    { domainKey: 'code', prismaKey: 'code' },
+    { domainKey: 'meta', prismaKey: 'meta', defaultDomain: {} },
+    { domainKey: 'provider', prismaKey: 'provider' },
+    { domainKey: 'createdAt', prismaKey: 'created_at' },
+    {
+      domainKey: 'expiresAt',
+      prismaKey: 'expires_at',
+    },
+    {
+      domainKey: 'companyId',
+      prismaKey: 'company_id',
+      defaultDomain: null,
+      parserDomain: (value) =>
+        resolveValue(value, null, (id) => new UniqueEntityID(id)),
+    },
+  ];
+
+  toDomain(raw: PrismaMetadata): Metadata {
+    const props = {} as MetadataProps;
+
+    for (const field of this.fieldMappings) {
+      props[field.domainKey] = this.parseField(raw, field);
+    }
+
+    return Metadata.create(props, new UniqueEntityID(raw.id));
   }
 }

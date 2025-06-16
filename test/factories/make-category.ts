@@ -33,7 +33,7 @@ export class CategoryFactory {
     const category = makeCategory(data);
 
     await this.prisma.category.create({
-      data: PrismaCategoryMapper.toPrisma(category),
+      data: new PrismaCategoryMapper().toPrisma(category),
     });
 
     return category;

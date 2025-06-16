@@ -28,7 +28,7 @@ export class PrismaUsersRepository implements UsersRepository {
       return null;
     }
 
-    return PrismaUserMapper.toDomain(user);
+    return new PrismaUserMapper().toDomain(user);
   }
 
   async findById(id: string): Promise<User | null> {
@@ -42,7 +42,7 @@ export class PrismaUsersRepository implements UsersRepository {
       return null;
     }
 
-    return PrismaUserMapper.toDomain(user);
+    return new PrismaUserMapper().toDomain(user);
   }
 
   async findMany(params: PaginationUserParams): Promise<PaginatedUserResult> {
@@ -148,16 +148,18 @@ export class PrismaUsersRepository implements UsersRepository {
 
     const total = await this.prisma.user.count({ where: where });
 
+    const mapper = new PrismaUserMapper();
+
     return new PaginatedResult({
       total,
-      data: users.map(PrismaUserMapper.toDomain),
+      data: users.map((el) => mapper.toDomain(el)),
       limit: limit,
       page: page,
     });
   }
 
   async create(user: User): Promise<void> {
-    const data = PrismaUserMapper.toPrisma(user);
+    const data = new PrismaUserMapper().toPrisma(user);
 
     await this.prisma.user.create({
       data,
@@ -165,7 +167,7 @@ export class PrismaUsersRepository implements UsersRepository {
   }
 
   async save(user: User): Promise<void> {
-    const data = PrismaUserMapper.toPrisma(user);
+    const data = new PrismaUserMapper().toPrisma(user, true);
 
     await this.prisma.user.update({
       where: {

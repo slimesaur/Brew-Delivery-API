@@ -33,7 +33,7 @@ export class UserFactory {
     const user = makeUser(data);
 
     await this.prisma.user.create({
-      data: PrismaUserMapper.toPrisma(user),
+      data: new PrismaUserMapper().toPrisma(user),
     });
 
     return user;

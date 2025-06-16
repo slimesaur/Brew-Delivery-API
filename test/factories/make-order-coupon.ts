@@ -36,7 +36,7 @@ export class OrderFactory {
     const coupon = makeOrderCoupon(data);
 
     await this.prisma.orderCoupon.create({
-      data: PrismaOrderCouponMapper.toPrisma(coupon),
+      data: new PrismaOrderCouponMapper().toPrisma(coupon),
     });
 
     return coupon;

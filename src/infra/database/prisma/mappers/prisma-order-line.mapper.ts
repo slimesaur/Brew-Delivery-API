@@ -4,63 +4,84 @@ import { OrderLine, OrderLineProps } from '@/domain/enterprise/entities';
 import { resolveValue } from '@/utils/resolve-value';
 import { OrderLine as PrismaOrderLine, Prisma } from '@prisma/client';
 
-export class PrismaOrderLineMapper {
-  static toDomain(raw: PrismaOrderLine): OrderLine {
-    return OrderLine.create(
-      {
-        companyId: new UniqueEntityID(raw.company_id),
-        orderId: new UniqueEntityID(raw.order_id),
-        externalId: raw.external_id || undefined,
-        productId: resolveValue(
-          raw.product_id,
-          null,
-          (value) => new UniqueEntityID(value),
-        ),
-        couponId: resolveValue(
-          raw.coupon_id,
-          null,
-          (value) => new UniqueEntityID(value),
-        ),
-        sku: raw.sku || undefined,
-        ean: raw.ean || undefined,
-        name: raw.name,
-        quantity: raw.quantity,
-        unitPrice: new Amount({ amount: raw.unit_price, isInteger: true }),
-        subtotal: new Amount({ amount: raw.subtotal, isInteger: true }),
-        fixedDiscount: new Amount({
-          amount: raw.fixed_discount,
-          isInteger: true,
-        }),
-        percentageDiscount: raw.percentage_discount,
-        discount: new Amount({ amount: raw.discount, isInteger: true }),
-        total: new Amount({ amount: raw.total, isInteger: true }),
-        createdAt: raw.created_at,
-        metadata: raw.meta as OrderLineProps['metadata'],
-      },
-      new UniqueEntityID(raw.id),
-    );
-  }
+import { FieldMapping, Mapper } from './mapper';
 
-  static toPrisma(orderline: OrderLine): Prisma.OrderLineUncheckedCreateInput {
-    return {
-      id: orderline.id.toString(),
-      external_id: orderline.get('externalId'),
-      company_id: orderline.get('companyId')?.toString(),
-      order_id: orderline.get('orderId')?.toString(),
-      product_id: orderline.get('productId')?.toString() || null,
-      coupon_id: orderline.get('couponId')?.toString() || null,
-      sku: orderline.get('sku'),
-      ean: orderline.get('ean'),
-      name: orderline.get('name'),
-      quantity: orderline.get('quantity'),
-      unit_price: orderline.get('unitPrice').integer,
-      subtotal: orderline.get('subtotal').integer,
-      fixed_discount: orderline.get('fixedDiscount').integer,
-      percentage_discount: orderline.get('percentageDiscount'),
-      discount: orderline.get('discount').integer,
-      total: orderline.get('total').integer,
-      created_at: orderline.get('createdAt'),
-      meta: orderline.get('metadata'),
-    };
+export class PrismaOrderLineMapper extends Mapper<
+  OrderLine,
+  PrismaOrderLine,
+  Prisma.OrderLineUncheckedCreateInput
+> {
+  protected fieldMappings: FieldMapping[] = [
+    {
+      domainKey: 'companyId',
+      prismaKey: 'company_id',
+      parserDomain: (value) => new UniqueEntityID(value),
+    },
+    {
+      domainKey: 'orderId',
+      prismaKey: 'order_id',
+      parserDomain: (value) => new UniqueEntityID(value),
+    },
+    {
+      domainKey: 'externalId',
+      prismaKey: 'external_id',
+      defaultDomain: undefined,
+    },
+    {
+      domainKey: 'productId',
+      prismaKey: 'product_id',
+      defaultPrisma: null,
+      parserDomain: (value) =>
+        resolveValue(value, null, (v) => new UniqueEntityID(v)),
+    },
+    {
+      domainKey: 'couponId',
+      prismaKey: 'coupon_id',
+      defaultPrisma: null,
+      parserDomain: (value) =>
+        resolveValue(value, null, (v) => new UniqueEntityID(v)),
+    },
+    { domainKey: 'sku', prismaKey: 'sku', defaultDomain: undefined },
+    { domainKey: 'ean', prismaKey: 'ean', defaultDomain: undefined },
+    { domainKey: 'name', prismaKey: 'name' },
+    { domainKey: 'quantity', prismaKey: 'quantity' },
+    {
+      domainKey: 'unitPrice',
+      prismaKey: 'unit_price',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    {
+      domainKey: 'subtotal',
+      prismaKey: 'subtotal',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    {
+      domainKey: 'fixedDiscount',
+      prismaKey: 'fixed_discount',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    { domainKey: 'percentageDiscount', prismaKey: 'percentage_discount' },
+    {
+      domainKey: 'discount',
+      prismaKey: 'discount',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    {
+      domainKey: 'total',
+      prismaKey: 'total',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    { domainKey: 'createdAt', prismaKey: 'created_at' },
+    { domainKey: 'metadata', prismaKey: 'meta' },
+  ];
+
+  toDomain(raw: PrismaOrderLine): OrderLine {
+    const props = {} as OrderLineProps;
+
+    for (const field of this.fieldMappings) {
+      props[field.domainKey] = this.parseField(raw, field);
+    }
+
+    return OrderLine.create(props, new UniqueEntityID(raw.id));
   }
 }

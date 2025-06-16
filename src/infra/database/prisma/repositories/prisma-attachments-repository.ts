@@ -10,7 +10,7 @@ export class PrismaAttachmentsRepository implements AttachmentsRepository {
   constructor(private prisma: PrismaService) {}
 
   async create(attachment: Attachment): Promise<void> {
-    const data = PrismaAttachmentMapper.toPrisma(attachment);
+    const data = new PrismaAttachmentMapper().toPrisma(attachment);
 
     await this.prisma.attachment.create({
       data,
@@ -28,7 +28,7 @@ export class PrismaAttachmentsRepository implements AttachmentsRepository {
       return null;
     }
 
-    return PrismaAttachmentMapper.toDomain(attachment);
+    return new PrismaAttachmentMapper().toDomain(attachment);
   }
 
   async delete(id: string): Promise<void> {
@@ -40,7 +40,7 @@ export class PrismaAttachmentsRepository implements AttachmentsRepository {
   }
 
   async save(attachment: Attachment): Promise<void> {
-    const data = PrismaAttachmentMapper.toPrisma(attachment);
+    const data = new PrismaAttachmentMapper().toPrisma(attachment, true);
 
     await this.prisma.attachment.update({
       where: {

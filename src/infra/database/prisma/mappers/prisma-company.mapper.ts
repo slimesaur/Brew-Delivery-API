@@ -1,62 +1,78 @@
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { Company } from '@/domain/enterprise/entities/company';
+import { Company, CompanyProps } from '@/domain/enterprise/entities/company';
 import { Company as PrismaCompany, Prisma } from '@prisma/client';
 
-export class PrismaCompanyMapper {
-  static toDomain(raw: PrismaCompany): Company {
-    return Company.create(
-      {
-        name: raw.name,
-        shortName: raw.short_name || undefined,
-        phone: raw.phone,
-        email: raw.email,
-        cnpj: raw.cnpj,
-        address: raw.address,
-        addressNumber: raw.address_num,
-        neighborhood: raw.neighborhood,
-        city: raw.city,
-        country: raw.country,
-        latitude: Number(raw.latitude),
-        longitude: Number(raw.longitude),
-        tax: new Amount({ amount: raw.tax, isInteger: true }),
-        postalCode: raw.postal_code,
-        state: raw.state,
-        createdAt: raw.created_at,
-        updatedAt: raw.updated_at || undefined,
-        deletedAt: raw.deleted_at || undefined,
-        isOpen: raw.is_open,
-        ifoodId: raw.ifood_id || undefined,
-        ifoodUseDelivery: raw.ifood_use_delivery || false,
-      },
-      new UniqueEntityID(raw.id),
-    );
-  }
+import { FieldMapping, Mapper } from './mapper';
 
-  static toPrisma(company: Company): Prisma.CompanyUncheckedCreateInput {
-    return {
-      id: company.id.toString(),
-      name: company.get('name'),
-      short_name: company.get('shortName'),
-      phone: company.get('phone'),
-      email: company.get('email'),
-      cnpj: company.get('cnpj')?.replace(/\D/g, ''),
-      address: company.get('address'),
-      address_num: company.get('addressNumber'),
-      neighborhood: company.get('neighborhood'),
-      city: company.get('city'),
-      country: company.get('country'),
-      latitude: company.get('latitude'),
-      longitude: company.get('longitude'),
-      tax: company.get('tax').integer,
-      postal_code: company.get('postalCode'),
-      state: company.get('state'),
-      created_at: company.get('createdAt'),
-      updated_at: company.get('updatedAt') || undefined,
-      deleted_at: company.get('deletedAt'),
-      is_open: company.get('isOpen'),
-      ifood_id: company.get('ifoodId'),
-      ifood_use_delivery: company.get('ifoodUseDelivery'),
-    };
+export class PrismaCompanyMapper extends Mapper<
+  Company,
+  PrismaCompany,
+  Prisma.CompanyUncheckedCreateInput
+> {
+  protected fieldMappings: FieldMapping[] = [
+    { domainKey: 'name', prismaKey: 'name' },
+    {
+      domainKey: 'shortName',
+      prismaKey: 'short_name',
+      defaultDomain: undefined,
+    },
+    { domainKey: 'phone', prismaKey: 'phone' },
+    { domainKey: 'email', prismaKey: 'email' },
+    {
+      domainKey: 'cnpj',
+      prismaKey: 'cnpj',
+      parserPrisma: (value) => value?.replace(/\D/g, ''),
+    },
+    { domainKey: 'address', prismaKey: 'address' },
+    { domainKey: 'addressNumber', prismaKey: 'address_num' },
+    { domainKey: 'neighborhood', prismaKey: 'neighborhood' },
+    { domainKey: 'city', prismaKey: 'city' },
+    { domainKey: 'country', prismaKey: 'country' },
+    {
+      domainKey: 'latitude',
+      prismaKey: 'latitude',
+      parserDomain: (value) => Number(value),
+    },
+    {
+      domainKey: 'longitude',
+      prismaKey: 'longitude',
+      parserDomain: (value) => Number(value),
+    },
+    {
+      domainKey: 'tax',
+      prismaKey: 'tax',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    { domainKey: 'postalCode', prismaKey: 'postal_code' },
+    { domainKey: 'state', prismaKey: 'state' },
+    { domainKey: 'createdAt', prismaKey: 'created_at' },
+    {
+      domainKey: 'updatedAt',
+      prismaKey: 'updated_at',
+      defaultDomain: undefined,
+    },
+    {
+      domainKey: 'deletedAt',
+      prismaKey: 'deleted_at',
+      defaultDomain: undefined,
+    },
+    { domainKey: 'isOpen', prismaKey: 'is_open' },
+    { domainKey: 'ifoodId', prismaKey: 'ifood_id', defaultDomain: undefined },
+    {
+      domainKey: 'ifoodUseDelivery',
+      prismaKey: 'ifood_use_delivery',
+      defaultDomain: false,
+    },
+  ];
+
+  toDomain(raw: PrismaCompany): Company {
+    const props = {} as CompanyProps;
+
+    for (const field of this.fieldMappings) {
+      props[field.domainKey] = this.parseField(raw, field);
+    }
+
+    return Company.create(props, new UniqueEntityID(raw.id));
   }
 }

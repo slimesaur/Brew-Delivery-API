@@ -11,66 +11,65 @@ import {
   Attachment,
 } from '@prisma/client';
 
+import { FieldMapping, Mapper } from './mapper';
+
 interface RawProductTemplate extends PrismaProductTemplate {
   attachment?: Attachment | null;
 }
 
-export class PrismaProductTemplateMapper {
-  static toDomain(raw: RawProductTemplate): ProductTemplate {
-    return ProductTemplate.create(
-      {
-        name: raw.name,
-        sku: raw.sku,
-        ean: raw.ean,
-        description: raw.description,
-        sequence: raw.sequence,
-        attachmentId: resolveValue(
-          raw.attachment_id,
-          null,
-          (value) => new UniqueEntityID(value),
-        ),
-        attachmentUrl: raw.attachment?.url ?? undefined,
-        categoryId: resolveValue(
-          raw.category_id,
-          null,
-          (value) => new UniqueEntityID(value),
-        ),
-        subCategoryId: resolveValue(
-          raw.subcategory_id,
-          null,
-          (value) => new UniqueEntityID(value),
-        ),
-        standardPrice: new Amount({
-          amount: raw.standard_price,
-          isInteger: true,
-        }),
-        metadata: raw.meta as ProductTemplateProps['metadata'],
-        deletedAt: raw.deleted_at,
-        createdAt: raw.created_at,
-        updatedAt: raw.updated_at,
-      },
-      new UniqueEntityID(raw.id),
-    );
-  }
+export class PrismaProductTemplateMapper extends Mapper<
+  ProductTemplate,
+  RawProductTemplate,
+  Prisma.ProductTemplateUncheckedCreateInput
+> {
+  protected fieldMappings: FieldMapping[] = [
+    { domainKey: 'name', prismaKey: 'name' },
+    { domainKey: 'sku', prismaKey: 'sku' },
+    { domainKey: 'ean', prismaKey: 'ean' },
+    { domainKey: 'description', prismaKey: 'description' },
+    { domainKey: 'sequence', prismaKey: 'sequence' },
+    {
+      domainKey: 'attachmentId',
+      prismaKey: 'attachment_id',
+      defaultPrisma: null,
+      parserDomain: (value) =>
+        resolveValue(value, null, (v) => new UniqueEntityID(v)),
+    },
+    {
+      domainKey: 'categoryId',
+      prismaKey: 'category_id',
+      defaultPrisma: null,
+      parserDomain: (value) =>
+        resolveValue(value, null, (v) => new UniqueEntityID(v)),
+    },
+    {
+      domainKey: 'subCategoryId',
+      prismaKey: 'subcategory_id',
+      defaultPrisma: null,
+      parserDomain: (value) =>
+        resolveValue(value, null, (v) => new UniqueEntityID(v)),
+    },
+    {
+      domainKey: 'standardPrice',
+      prismaKey: 'standard_price',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    { domainKey: 'metadata', prismaKey: 'meta' },
+    { domainKey: 'deletedAt', prismaKey: 'deleted_at' },
+    { domainKey: 'createdAt', prismaKey: 'created_at' },
+    { domainKey: 'updatedAt', prismaKey: 'updated_at' },
+  ];
 
-  static toPrisma(
-    product: ProductTemplate,
-  ): Prisma.ProductTemplateUncheckedCreateInput {
-    return {
-      id: product.id.toString(),
-      name: product.get('name'),
-      sku: product.get('sku'),
-      ean: product.get('ean'),
-      description: product.get('description'),
-      sequence: product.get('sequence'),
-      attachment_id: product.get('attachmentId')?.toString() || null,
-      category_id: product.get('categoryId')?.toString() || null,
-      subcategory_id: product.get('subCategoryId')?.toString() || null,
-      standard_price: product.get('standardPrice').integer,
-      meta: product.get('metadata'),
-      deleted_at: product.get('deletedAt'),
-      created_at: product.get('createdAt'),
-      updated_at: product.get('updatedAt'),
-    };
+  toDomain(raw: RawProductTemplate): ProductTemplate {
+    const props = {} as ProductTemplateProps;
+
+    for (const field of this.fieldMappings) {
+      props[field.domainKey] = this.parseField(raw, field);
+    }
+
+    // Campo que depende de join (attachment.url)
+    props.attachmentUrl = raw.attachment?.url ?? undefined;
+
+    return ProductTemplate.create(props, new UniqueEntityID(raw.id));
   }
 }

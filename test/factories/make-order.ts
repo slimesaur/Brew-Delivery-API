@@ -62,7 +62,7 @@ export class OrderFactory {
     const order = makeOrder(data);
 
     await this.prisma.order.create({
-      data: PrismaOrderMapper.toPrisma(order),
+      data: new PrismaOrderMapper().toPrisma(order),
     });
 
     return order;

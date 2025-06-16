@@ -1,35 +1,44 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { OrderEvent } from '@/domain/enterprise/entities';
+import { OrderEvent, OrderEventProps } from '@/domain/enterprise/entities';
 import { OrderEvent as PrismaOrderEvent, Prisma } from '@prisma/client';
 
-export class PrismaOrderEventMapper {
-  static toDomain(raw: PrismaOrderEvent): OrderEvent {
-    return OrderEvent.create(
-      {
-        orderId: new UniqueEntityID(raw.order_id),
-        code: raw.code,
-        name: raw.name,
-        description: raw.description,
-        externalId: raw.external_id || undefined,
-        metadata: raw.meta as Record<string, any>,
-        processed: raw.processed,
-        createdAt: raw.created_at,
-      },
-      new UniqueEntityID(raw.id),
-    );
-  }
+import { FieldMapping, Mapper } from './mapper';
 
-  static toPrisma(event: OrderEvent): Prisma.OrderEventUncheckedCreateInput {
-    return {
-      id: event.id.toString(),
-      code: event.get('code'),
-      order_id: event.get('orderId').toString(),
-      name: event.get('name'),
-      description: event.get('description'),
-      external_id: event.get('externalId'),
-      meta: event.get('metadata') || {},
-      processed: event.get('processed'),
-      created_at: event.get('createdAt'),
-    };
+export class PrismaOrderEventMapper extends Mapper<
+  OrderEvent,
+  PrismaOrderEvent,
+  Prisma.OrderEventUncheckedCreateInput
+> {
+  protected fieldMappings: FieldMapping[] = [
+    {
+      domainKey: 'orderId',
+      prismaKey: 'order_id',
+      parserDomain: (value) => new UniqueEntityID(value),
+    },
+    { domainKey: 'code', prismaKey: 'code' },
+    { domainKey: 'name', prismaKey: 'name' },
+    { domainKey: 'description', prismaKey: 'description' },
+    {
+      domainKey: 'externalId',
+      prismaKey: 'external_id',
+      defaultDomain: undefined,
+    },
+    {
+      domainKey: 'metadata',
+      prismaKey: 'meta',
+      defaultPrisma: {},
+    },
+    { domainKey: 'processed', prismaKey: 'processed' },
+    { domainKey: 'createdAt', prismaKey: 'created_at' },
+  ];
+
+  toDomain(raw: PrismaOrderEvent): OrderEvent {
+    const props = {} as OrderEventProps;
+
+    for (const field of this.fieldMappings) {
+      props[field.domainKey] = this.parseField(raw, field);
+    }
+
+    return OrderEvent.create(props, new UniqueEntityID(raw.id));
   }
 }

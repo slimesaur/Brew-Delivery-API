@@ -1,64 +1,89 @@
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { Freight } from '@/domain/enterprise/entities';
+import { Freight, FreightProps } from '@/domain/enterprise/entities';
 import { resolveValue } from '@/utils/resolve-value';
 import { Freight as PrismaFreight, Prisma, Company } from '@prisma/client';
 
-export class PrismaFreightMapper {
-  static toDomain(raw: PrismaFreight & { company: Company | null }): Freight {
-    return Freight.create(
-      {
-        companyId: resolveValue(
-          raw.company_id,
-          null,
-          (value) => new UniqueEntityID(value),
-        ),
-        companyName: raw.company?.name || undefined,
-        maxDistance: raw.max_distance,
-        baseValue: new Amount({ amount: raw.base_value, isInteger: true }),
-        perKmValue: new Amount({ amount: raw.per_km, isInteger: true }),
-        otherValues: PrismaFreightMapper.decodeOtherValues(raw.other_values),
-        createdAt: raw.created_at,
-        updatedAt: raw.updated_at,
+import { FieldMapping, Mapper } from './mapper';
+
+type RawFreight = PrismaFreight & { company: Company | null };
+
+export class PrismaFreightMapper extends Mapper<
+  Freight,
+  RawFreight,
+  Prisma.FreightUncheckedCreateInput
+> {
+  protected fieldMappings: FieldMapping[] = [
+    {
+      domainKey: 'companyId',
+      prismaKey: 'company_id',
+      defaultDomain: null,
+      parserDomain: (value) =>
+        resolveValue(value, null, (v) => new UniqueEntityID(v)),
+    },
+    { domainKey: 'maxDistance', prismaKey: 'max_distance' },
+    {
+      domainKey: 'baseValue',
+      prismaKey: 'base_value',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    {
+      domainKey: 'perKmValue',
+      prismaKey: 'per_km',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    {
+      domainKey: 'otherValues',
+      prismaKey: 'other_values',
+      parserDomain: PrismaFreightMapper.decodeOtherValues,
+      parserPrisma: PrismaFreightMapper.encodeOtherValues,
+    },
+    { domainKey: 'createdAt', prismaKey: 'created_at' },
+    { domainKey: 'updatedAt', prismaKey: 'updated_at' },
+  ];
+
+  toDomain(raw: RawFreight): Freight {
+    const props = {} as FreightProps;
+
+    for (const field of this.fieldMappings) {
+      props[field.domainKey] = this.parseField(raw, field);
+    }
+
+    // Campo que depende de join (Company.name)
+    props.companyName = raw.company?.name || undefined;
+
+    return Freight.create(props, new UniqueEntityID(raw.id));
+  }
+
+  static encodeOtherValues(
+    otherValues: Record<string, Amount>,
+  ): Record<string, number> {
+    if (!otherValues) return {};
+
+    return Object.keys(otherValues).reduce(
+      (acc, key) => {
+        return {
+          ...acc,
+          [key]: otherValues[key].integer,
+        };
       },
-      new UniqueEntityID(raw.id),
+      {} as Record<string, number>,
     );
   }
 
-  static toPrisma(freight: Freight): Prisma.FreightUncheckedCreateInput {
-    return {
-      id: freight.id.toString(),
-      company_id: freight.get('companyId')?.toString() || null,
-      max_distance: freight.get('maxDistance'),
-      base_value: freight.get('baseValue').integer,
-      per_km: freight.get('perKmValue').integer,
-      other_values: PrismaFreightMapper.encodeOtherValues(
-        freight.get('otherValues'),
-      ),
-      created_at: freight.get('createdAt'),
-      updated_at: freight.get('updatedAt'),
-    };
-  }
-
-  static encodeOtherValues(otherValues: Record<string, Amount>) {
+  static decodeOtherValues(
+    otherValues: Prisma.JsonValue,
+  ): Record<string, Amount> {
     if (!otherValues) return {};
 
-    return Object.keys(otherValues).reduce((acc, key) => {
-      return {
-        ...acc,
-        [key]: otherValues[key].integer,
-      };
-    }, {});
-  }
-
-  static decodeOtherValues(otherValues: Prisma.JsonValue) {
-    if (!otherValues) return {};
-
-    return Object.keys(otherValues).reduce((acc, key) => {
-      return {
-        ...acc,
-        [key]: new Amount({ amount: otherValues[key], isInteger: true }),
-      };
-    }, {});
+    return Object.keys(otherValues).reduce(
+      (acc, key) => {
+        return {
+          ...acc,
+          [key]: new Amount({ amount: otherValues[key], isInteger: true }),
+        };
+      },
+      {} as Record<string, Amount>,
+    );
   }
 }

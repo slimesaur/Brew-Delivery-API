@@ -1,64 +1,56 @@
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { Coupon } from '@/domain/enterprise/entities';
+import { Coupon, CouponProps } from '@/domain/enterprise/entities';
 import { Coupon as PrismaCoupon, Prisma } from '@prisma/client';
 
-export class PrismaCouponMapper {
-  static toDomain(raw: PrismaCoupon): Coupon {
-    return Coupon.create(
-      {
-        name: raw.name,
-        code: raw.code,
-        active: raw.active,
-        type: raw.type,
-        description: raw.description,
-        fixedValue: new Amount({ amount: raw.fixed_value, isInteger: true }),
-        percentageValue: raw.percentage_value,
-        isPercentage: raw.is_percentage,
-        isFixed: raw.is_fixed,
-        isSingleUse: raw.is_single_use,
-        limitOfUses: raw.limit_of_uses,
-        totalOfUsed: raw.total_of_used,
-        minimumOrderValue: new Amount({
-          amount: raw.minimum_order_value,
-          isInteger: true,
-        }),
-        minimumOrders: raw.minimum_orders,
-        maxDiscount: new Amount({ amount: raw.max_discount, isInteger: true }),
-        expiresAt: raw.expires_at,
-        createdAt: raw.created_at,
-        updatedAt: raw.updated_at,
-        deletedAt: raw.deleted_at,
-        // categories: [],
-        // products: [],
-        // users: [],
-      },
-      new UniqueEntityID(raw.id),
-    );
-  }
+import { FieldMapping, Mapper } from './mapper';
 
-  static toPrisma(coupon: Coupon): Prisma.CouponUncheckedCreateInput {
-    return {
-      id: coupon.id.toString(),
-      name: coupon.get('name'),
-      code: coupon.get('code'),
-      active: coupon.get('active'),
-      type: coupon.get('type'),
-      description: coupon.get('description'),
-      fixed_value: coupon.get('fixedValue').integer,
-      percentage_value: coupon.get('percentageValue'),
-      is_percentage: coupon.get('isPercentage'),
-      is_fixed: coupon.get('isFixed'),
-      is_single_use: coupon.get('isSingleUse'),
-      limit_of_uses: coupon.get('limitOfUses'),
-      total_of_used: coupon.get('totalOfUsed'),
-      minimum_order_value: coupon.get('minimumOrderValue').integer,
-      minimum_orders: coupon.get('minimumOrders'),
-      max_discount: coupon.get('maxDiscount').integer,
-      expires_at: coupon.get('expiresAt'),
-      created_at: coupon.get('createdAt'),
-      updated_at: coupon.get('updatedAt'),
-      deleted_at: coupon.get('deletedAt'),
-    };
+export class PrismaCouponMapper extends Mapper<
+  Coupon,
+  PrismaCoupon,
+  Prisma.CouponUncheckedCreateInput
+> {
+  protected fieldMappings: FieldMapping[] = [
+    { domainKey: 'name', prismaKey: 'name' },
+    { domainKey: 'code', prismaKey: 'code' },
+    { domainKey: 'active', prismaKey: 'active' },
+    { domainKey: 'type', prismaKey: 'type' },
+    { domainKey: 'description', prismaKey: 'description' },
+    {
+      domainKey: 'fixedValue',
+      prismaKey: 'fixed_value',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    { domainKey: 'percentageValue', prismaKey: 'percentage_value' },
+    { domainKey: 'isPercentage', prismaKey: 'is_percentage' },
+    { domainKey: 'isFixed', prismaKey: 'is_fixed' },
+    { domainKey: 'isSingleUse', prismaKey: 'is_single_use' },
+    { domainKey: 'limitOfUses', prismaKey: 'limit_of_uses' },
+    { domainKey: 'totalOfUsed', prismaKey: 'total_of_used' },
+    {
+      domainKey: 'minimumOrderValue',
+      prismaKey: 'minimum_order_value',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    { domainKey: 'minimumOrders', prismaKey: 'minimum_orders' },
+    {
+      domainKey: 'maxDiscount',
+      prismaKey: 'max_discount',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    { domainKey: 'expiresAt', prismaKey: 'expires_at' },
+    { domainKey: 'createdAt', prismaKey: 'created_at' },
+    { domainKey: 'updatedAt', prismaKey: 'updated_at' },
+    { domainKey: 'deletedAt', prismaKey: 'deleted_at' },
+  ];
+
+  toDomain(raw: PrismaCoupon): Coupon {
+    const props = {} as CouponProps;
+
+    for (const field of this.fieldMappings) {
+      props[field.domainKey] = this.parseField(raw, field);
+    }
+
+    return Coupon.create(props, new UniqueEntityID(raw.id));
   }
 }

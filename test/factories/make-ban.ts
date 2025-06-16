@@ -43,7 +43,7 @@ export class BanFactory {
     const ban = makeBan(data);
 
     await this.prisma.ban.create({
-      data: PrismaBanMapper.toPrisma(ban),
+      data: new PrismaBanMapper().toPrisma(ban),
     });
 
     return ban;

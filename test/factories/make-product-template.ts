@@ -44,7 +44,7 @@ export class ProductTemplateFactory {
     const productTemplate = makeProductTemplate(data);
 
     await this.prisma.productTemplate.create({
-      data: PrismaProductTemplateMapper.toPrisma(productTemplate),
+      data: new PrismaProductTemplateMapper().toPrisma(productTemplate),
     });
 
     return productTemplate;

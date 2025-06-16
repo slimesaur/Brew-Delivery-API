@@ -4,42 +4,55 @@ import { Payment, PaymentProps } from '@/domain/enterprise/entities';
 import { resolveValue } from '@/utils/resolve-value';
 import { Payment as PrismaPayment, Prisma } from '@prisma/client';
 
-export class PrismaPaymentMapper {
-  static toDomain(raw: PrismaPayment): Payment {
-    return Payment.create(
-      {
-        status: raw.status,
-        method: raw.method,
-        orderId: new UniqueEntityID(raw.order_id),
-        companyId: new UniqueEntityID(raw.company_id),
-        paymentId: raw.payment_id || undefined,
-        cardId: resolveValue(
-          raw.card_id,
-          null,
-          (value) => new UniqueEntityID(value),
-        ),
-        metadata: raw.meta as PaymentProps['metadata'],
-        amount: new Amount({ amount: raw.amount, isInteger: true }),
-        createdAt: raw.created_at,
-        updatedAt: raw.updated_at,
-      },
-      new UniqueEntityID(raw.id),
-    );
-  }
+import { FieldMapping, Mapper } from './mapper';
 
-  static toPrisma(payment: Payment): Prisma.PaymentUncheckedCreateInput {
-    return {
-      id: payment.id.toString(),
-      status: payment.get('status'),
-      method: payment.get('method'),
-      company_id: payment.get('companyId').toString(),
-      payment_id: payment.get('paymentId'),
-      order_id: payment.get('orderId')?.toString(),
-      card_id: payment.get('cardId')?.toString() || null,
-      meta: payment.get('metadata'),
-      amount: payment.get('amount').integer,
-      created_at: payment.get('createdAt'),
-      updated_at: payment.get('updatedAt'),
-    };
+export class PrismaPaymentMapper extends Mapper<
+  Payment,
+  PrismaPayment,
+  Prisma.PaymentUncheckedCreateInput
+> {
+  protected fieldMappings: FieldMapping[] = [
+    { domainKey: 'status', prismaKey: 'status' },
+    { domainKey: 'method', prismaKey: 'method' },
+    {
+      domainKey: 'orderId',
+      prismaKey: 'order_id',
+      parserDomain: (value) => new UniqueEntityID(value),
+    },
+    {
+      domainKey: 'companyId',
+      prismaKey: 'company_id',
+      parserDomain: (value) => new UniqueEntityID(value),
+    },
+    {
+      domainKey: 'paymentId',
+      prismaKey: 'payment_id',
+      defaultDomain: undefined,
+    },
+    {
+      domainKey: 'cardId',
+      prismaKey: 'card_id',
+      defaultPrisma: null,
+      parserDomain: (value) =>
+        resolveValue(value, null, (v) => new UniqueEntityID(v)),
+    },
+    { domainKey: 'metadata', prismaKey: 'meta' },
+    {
+      domainKey: 'amount',
+      prismaKey: 'amount',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    { domainKey: 'createdAt', prismaKey: 'created_at' },
+    { domainKey: 'updatedAt', prismaKey: 'updated_at' },
+  ];
+
+  toDomain(raw: PrismaPayment): Payment {
+    const props = {} as PaymentProps;
+
+    for (const field of this.fieldMappings) {
+      props[field.domainKey] = this.parseField(raw, field);
+    }
+
+    return Payment.create(props, new UniqueEntityID(raw.id));
   }
 }

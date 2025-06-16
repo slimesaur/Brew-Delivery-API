@@ -32,7 +32,7 @@ export class PrismaProductTemplatesRepository
       return null;
     }
 
-    return PrismaProductTemplateMapper.toDomain(productTemplate);
+    return new PrismaProductTemplateMapper().toDomain(productTemplate);
   }
 
   async findMany(params: PaginationProductTemplateParams) {
@@ -121,16 +121,21 @@ export class PrismaProductTemplatesRepository
       where,
     });
 
+    const mapper = new PrismaProductTemplateMapper();
+
     return new PaginatedResult({
       total,
-      data: productTemplates.map(PrismaProductTemplateMapper.toDomain),
+      data: productTemplates.map((el) => mapper.toDomain(el)),
       limit: limit,
       page: page,
     });
   }
 
   async save(productTemplate: ProductTemplate): Promise<void> {
-    const data = PrismaProductTemplateMapper.toPrisma(productTemplate);
+    const data = new PrismaProductTemplateMapper().toPrisma(
+      productTemplate,
+      true,
+    );
 
     await this.prisma.productTemplate.update({
       where: {
@@ -149,7 +154,7 @@ export class PrismaProductTemplatesRepository
   }
 
   async create(productTemplate: ProductTemplate): Promise<void> {
-    const data = PrismaProductTemplateMapper.toPrisma(productTemplate);
+    const data = new PrismaProductTemplateMapper().toPrisma(productTemplate);
 
     await this.prisma.productTemplate.create({
       data,

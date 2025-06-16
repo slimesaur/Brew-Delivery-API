@@ -32,7 +32,7 @@ export class PrismaSequencesRepository implements SequencesRepository {
         });
       }
 
-      return PrismaSequenceMapper.toDomain(sequence);
+      return new PrismaSequenceMapper().toDomain(sequence);
     });
   }
 }

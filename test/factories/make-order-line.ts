@@ -65,7 +65,7 @@ export class OrderFactory {
     const line = makeOrderLine(data);
 
     await this.prisma.orderLine.create({
-      data: PrismaOrderLineMapper.toPrisma(line),
+      data: new PrismaOrderLineMapper().toPrisma(line),
     });
 
     return line;

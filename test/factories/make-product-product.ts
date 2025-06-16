@@ -40,7 +40,7 @@ export class ProductProductFactory {
     const productProduct = makeProductProduct(data);
 
     await this.prisma.productProduct.create({
-      data: PrismaProductProductMapper.toPrisma(productProduct),
+      data: new PrismaProductProductMapper().toPrisma(productProduct),
     });
 
     return productProduct;

@@ -1,27 +1,32 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { Ban } from '@/domain/enterprise/entities';
+import { Ban, BanProps } from '@/domain/enterprise/entities';
 import { Ban as PrismaBan, Prisma } from '@prisma/client';
 
-export class PrismaBanMapper {
-  static toDomain(raw: PrismaBan): Ban {
-    return Ban.create(
-      {
-        createdBy: new UniqueEntityID(raw.created_by),
-        type: raw.type,
-        value: raw.value,
-        createdAt: raw.created_at,
-      },
-      new UniqueEntityID(raw.id),
-    );
-  }
+import { FieldMapping, Mapper } from './mapper';
 
-  static toPrisma(ban: Ban): Prisma.BanUncheckedCreateInput {
-    return {
-      id: ban.id.toString(),
-      created_by: ban.get('createdBy').toString(),
-      type: ban.get('type'),
-      value: ban.get('value'),
-      created_at: ban.get('createdAt'),
-    };
+export class PrismaBanMapper extends Mapper<
+  Ban,
+  PrismaBan,
+  Prisma.BanUncheckedCreateInput
+> {
+  protected fieldMappings: FieldMapping[] = [
+    {
+      domainKey: 'createdBy',
+      prismaKey: 'created_by',
+      parserDomain: (value) => new UniqueEntityID(value),
+    },
+    { domainKey: 'type', prismaKey: 'type' },
+    { domainKey: 'value', prismaKey: 'value' },
+    { domainKey: 'createdAt', prismaKey: 'created_at' },
+  ];
+
+  toDomain(raw: PrismaBan): Ban {
+    const props = {} as BanProps;
+
+    for (const field of this.fieldMappings) {
+      props[field.domainKey] = this.parseField(raw, field);
+    }
+
+    return Ban.create(props, new UniqueEntityID(raw.id));
   }
 }

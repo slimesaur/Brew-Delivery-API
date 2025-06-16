@@ -1,50 +1,55 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { Category } from '@/domain/enterprise/entities';
+import { Category, CategoryProps } from '@/domain/enterprise/entities';
 import { resolveValue } from '@/utils/resolve-value';
 import { Category as PrismaCategory, Prisma } from '@prisma/client';
 
-export class PrismaCategoryMapper {
-  static toDomain(raw: PrismaCategory): Category {
-    return Category.create(
-      {
-        name: raw.name,
-        sequence: raw.sequence,
-        description: raw.description,
-        imageId: resolveValue(
-          raw.image_id,
-          null,
-          (value) => new UniqueEntityID(value),
-        ),
-        selectedImageId: resolveValue(
-          raw.selected_image_id,
-          null,
-          (value) => new UniqueEntityID(value),
-        ),
-        parentId: resolveValue(
-          raw.parent_id,
-          null,
-          (value) => new UniqueEntityID(value),
-        ),
-        createdAt: raw.created_at,
-        updatedAt: raw.updated_at,
-        deletedAt: raw.deleted_at,
-      },
-      new UniqueEntityID(raw.id),
-    );
-  }
+import { FieldMapping, Mapper } from './mapper';
 
-  static toPrisma(category: Category): Prisma.CategoryUncheckedCreateInput {
-    return {
-      id: category.id.toString(),
-      name: category.get('name'),
-      sequence: category.get('sequence'),
-      description: category.get('description'),
-      parent_id: category.get('parentId')?.toString() || null,
-      image_id: category.get('imageId')?.toString() || null,
-      selected_image_id: category.get('selectedImageId')?.toString() || null,
-      created_at: category.get('createdAt'),
-      updated_at: category.get('updatedAt'),
-      deleted_at: category.get('deletedAt'),
-    };
+export class PrismaCategoryMapper extends Mapper<
+  Category,
+  PrismaCategory,
+  Prisma.CategoryUncheckedCreateInput
+> {
+  protected fieldMappings: FieldMapping[] = [
+    { domainKey: 'name', prismaKey: 'name' },
+    { domainKey: 'sequence', prismaKey: 'sequence' },
+    { domainKey: 'description', prismaKey: 'description' },
+    {
+      domainKey: 'imageId',
+      prismaKey: 'image_id',
+      defaultDomain: null,
+      defaultPrisma: null,
+      parserDomain: (value) =>
+        resolveValue(value, null, (v) => new UniqueEntityID(v)),
+    },
+    {
+      domainKey: 'selectedImageId',
+      prismaKey: 'selected_image_id',
+      defaultDomain: null,
+      defaultPrisma: null,
+      parserDomain: (value) =>
+        resolveValue(value, null, (v) => new UniqueEntityID(v)),
+    },
+    {
+      domainKey: 'parentId',
+      prismaKey: 'parent_id',
+      defaultDomain: null,
+      defaultPrisma: null,
+      parserDomain: (value) =>
+        resolveValue(value, null, (v) => new UniqueEntityID(v)),
+    },
+    { domainKey: 'createdAt', prismaKey: 'created_at' },
+    { domainKey: 'updatedAt', prismaKey: 'updated_at' },
+    { domainKey: 'deletedAt', prismaKey: 'deleted_at' },
+  ];
+
+  toDomain(raw: PrismaCategory): Category {
+    const props = {} as CategoryProps;
+
+    for (const field of this.fieldMappings) {
+      props[field.domainKey] = this.parseField(raw, field);
+    }
+
+    return Category.create(props, new UniqueEntityID(raw.id));
   }
 }

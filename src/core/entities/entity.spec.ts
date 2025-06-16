@@ -146,4 +146,38 @@ describe('entity', () => {
       total: 100.5,
     });
   });
+
+  it('should return empty array when no properties have changed', () => {
+    const entity = new TestEntity({ name: 'test', age: 20, document: '123' });
+
+    expect(entity.getChangedFields()).toEqual([]);
+  });
+
+  it('should return changed fields after an update', () => {
+    const entity = new TestEntity({ name: 'test', age: 20, document: '123' });
+
+    entity.update({ name: 'new name', age: 21 });
+
+    const changedFields = entity.getChangedFields();
+
+    expect(changedFields).toContain('name');
+    expect(changedFields).toContain('age');
+    expect(changedFields.length).toBe(3); // updatedAt
+  });
+
+  it('should return only the specific changed field', () => {
+    const entity = new TestEntity({ name: 'test', age: 20, document: '123' });
+
+    entity.update({ age: 21 });
+
+    expect(entity.getChangedFields()).toEqual(['age', 'updatedAt']);
+  });
+
+  it('should detect manual changes even on non-updateable fields', () => {
+    const entity = new TestEntity({ name: 'test', age: 20, document: '123' });
+
+    entity.props.document = '999';
+
+    expect(entity.getChangedFields()).toContain('document');
+  });
 });

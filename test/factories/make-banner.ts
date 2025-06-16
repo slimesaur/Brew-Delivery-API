@@ -34,7 +34,7 @@ export class BannerFactory {
     const banner = makeBanner(data);
 
     await this.prisma.banner.create({
-      data: PrismaBannerMapper.toPrisma(banner),
+      data: new PrismaBannerMapper().toPrisma(banner),
     });
 
     return banner;

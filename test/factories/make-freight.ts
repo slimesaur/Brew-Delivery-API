@@ -48,7 +48,7 @@ export class FreightFactory {
     const freight = makeFreight(data);
 
     await this.prisma.freight.create({
-      data: PrismaFreightMapper.toPrisma(freight),
+      data: new PrismaFreightMapper().toPrisma(freight),
     });
 
     return freight;

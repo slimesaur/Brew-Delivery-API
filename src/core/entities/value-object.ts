@@ -3,7 +3,7 @@ export abstract class ValueObject<
   ReadableProps extends keyof Props = keyof Props,
 > {
   protected readonly READABLE_PROPS: ReadableProps[] | null = null;
-  protected props: Props;
+  public props: Props;
 
   protected constructor(props: Props) {
     this.props = props;

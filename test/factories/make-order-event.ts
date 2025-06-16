@@ -34,7 +34,7 @@ export class OrderFactory {
     const event = makeOrderEvent(data);
 
     await this.prisma.orderEvent.create({
-      data: PrismaOrderEventMapper.toPrisma(event),
+      data: new PrismaOrderEventMapper().toPrisma(event),
     });
 
     return event;

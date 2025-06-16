@@ -54,9 +54,11 @@ export class PrismaOrderEventsRepository implements OrderEventsRepository {
 
     const total = await this.prisma.orderEvent.count();
 
+    const mapper = new PrismaOrderEventMapper();
+
     return new PaginatedResult({
       total,
-      data: events.map(PrismaOrderEventMapper.toDomain),
+      data: events.map((el) => mapper.toDomain(el)),
       limit: limit,
       page: page,
     });
@@ -73,7 +75,7 @@ export class PrismaOrderEventsRepository implements OrderEventsRepository {
       return null;
     }
 
-    return PrismaOrderEventMapper.toDomain(orderEvent);
+    return new PrismaOrderEventMapper().toDomain(orderEvent);
   }
 
   async findByExternalId(externalId: string): Promise<OrderEvent | null> {
@@ -87,11 +89,11 @@ export class PrismaOrderEventsRepository implements OrderEventsRepository {
       return null;
     }
 
-    return PrismaOrderEventMapper.toDomain(orderEvent);
+    return new PrismaOrderEventMapper().toDomain(orderEvent);
   }
 
   async save(orderEvent: OrderEvent): Promise<void> {
-    const data = PrismaOrderEventMapper.toPrisma(orderEvent);
+    const data = new PrismaOrderEventMapper().toPrisma(orderEvent, true);
 
     await this.prisma.orderEvent.update({
       where: {
@@ -110,7 +112,7 @@ export class PrismaOrderEventsRepository implements OrderEventsRepository {
   }
 
   async create(orderEvent: OrderEvent): Promise<void> {
-    const data = PrismaOrderEventMapper.toPrisma(orderEvent);
+    const data = new PrismaOrderEventMapper().toPrisma(orderEvent);
 
     await this.prisma.orderEvent.create({
       data,

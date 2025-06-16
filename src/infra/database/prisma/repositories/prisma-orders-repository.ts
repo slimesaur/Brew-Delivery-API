@@ -34,7 +34,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
       return null;
     }
 
-    return PrismaOrderMapper.toDomain(order);
+    return new PrismaOrderMapper().toDomain(order);
   }
 
   async findByExternalId(externalId: string): Promise<Order | null> {
@@ -54,7 +54,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
       return null;
     }
 
-    return PrismaOrderMapper.toDomain(order);
+    return new PrismaOrderMapper().toDomain(order);
   }
 
   async findByDeliveryId(deliveryId: string): Promise<Order | null> {
@@ -74,7 +74,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
       return null;
     }
 
-    return PrismaOrderMapper.toDomain(order);
+    return new PrismaOrderMapper().toDomain(order);
   }
 
   async findMany(params: PaginationOrderParams) {
@@ -144,16 +144,18 @@ export class PrismaOrdersRepository implements OrdersRepository {
 
     const total = await this.prisma.order.count();
 
+    const mapper = new PrismaOrderMapper();
+
     return new PaginatedResult({
       total,
-      data: orders.map(PrismaOrderMapper.toDomain),
+      data: orders.map((el) => mapper.toDomain(el)),
       limit: limit,
       page: page,
     });
   }
 
   async save(order: Order): Promise<void> {
-    const data = PrismaOrderMapper.toPrisma(order);
+    const data = new PrismaOrderMapper().toPrisma(order, true);
 
     await this.prisma.order.update({
       where: {
@@ -174,7 +176,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
   }
 
   async create(order: Order): Promise<void> {
-    const data = PrismaOrderMapper.toPrisma(order, true);
+    const data = new PrismaOrderMapper().toPrisma(order);
 
     await this.prisma.order.create({
       data,

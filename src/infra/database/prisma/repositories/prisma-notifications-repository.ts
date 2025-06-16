@@ -20,11 +20,11 @@ export class PrismaNotificationsRepository implements NotificationsRepository {
       return null;
     }
 
-    return PrismaNotificationMapper.toDomain(notification);
+    return new PrismaNotificationMapper().toDomain(notification);
   }
 
   async create(notification: Notification): Promise<void> {
-    const data = PrismaNotificationMapper.toPrisma(notification);
+    const data = new PrismaNotificationMapper().toPrisma(notification);
 
     await this.prisma.notification.create({
       data,
@@ -32,7 +32,7 @@ export class PrismaNotificationsRepository implements NotificationsRepository {
   }
 
   async save(notification: Notification): Promise<void> {
-    const data = PrismaNotificationMapper.toPrisma(notification);
+    const data = new PrismaNotificationMapper().toPrisma(notification, true);
 
     await this.prisma.notification.update({
       where: {

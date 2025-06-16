@@ -1,8 +1,13 @@
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { CouponDetails } from '@/domain/enterprise/entities';
+import {
+  CouponDetails,
+  CouponDetailsProps,
+} from '@/domain/enterprise/entities';
 import { ModelName } from '@/domain/enterprise/entities/value-objects/model-name';
 import { Category, Coupon, ProductTemplate } from '@prisma/client';
+
+import { FieldMapping, Mapper } from './mapper';
 
 interface RawCouponDetails extends Coupon {
   products: ProductTemplate[];
@@ -10,50 +15,78 @@ interface RawCouponDetails extends Coupon {
   users: { id: string; name: string }[];
 }
 
-export class PrismaCouponDetailMapper {
-  static toDomain(raw: RawCouponDetails): CouponDetails {
-    return CouponDetails.create({
-      couponId: new UniqueEntityID(raw.id),
-      name: raw.name,
-      code: raw.code,
-      active: raw.active,
-      type: raw.type,
-      description: raw.description,
-      fixedValue: new Amount({ amount: raw.fixed_value, isInteger: true }),
-      percentageValue: raw.percentage_value,
-      isPercentage: raw.is_percentage,
-      isFixed: raw.is_fixed,
-      isSingleUse: raw.is_single_use,
-      limitOfUses: raw.limit_of_uses,
-      totalOfUsed: raw.total_of_used,
-      minimumOrderValue: new Amount({
-        amount: raw.minimum_order_value,
-        isInteger: true,
+export class PrismaCouponDetailMapper extends Mapper<
+  CouponDetails,
+  RawCouponDetails,
+  never
+> {
+  protected fieldMappings: FieldMapping[] = [
+    {
+      domainKey: 'couponId',
+      prismaKey: 'id',
+      parserDomain: (value) => new UniqueEntityID(value),
+    },
+    { domainKey: 'name', prismaKey: 'name' },
+    { domainKey: 'code', prismaKey: 'code' },
+    { domainKey: 'active', prismaKey: 'active' },
+    { domainKey: 'type', prismaKey: 'type' },
+    { domainKey: 'description', prismaKey: 'description' },
+    {
+      domainKey: 'fixedValue',
+      prismaKey: 'fixed_value',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    { domainKey: 'percentageValue', prismaKey: 'percentage_value' },
+    { domainKey: 'isPercentage', prismaKey: 'is_percentage' },
+    { domainKey: 'isFixed', prismaKey: 'is_fixed' },
+    { domainKey: 'isSingleUse', prismaKey: 'is_single_use' },
+    { domainKey: 'limitOfUses', prismaKey: 'limit_of_uses' },
+    { domainKey: 'totalOfUsed', prismaKey: 'total_of_used' },
+    {
+      domainKey: 'minimumOrderValue',
+      prismaKey: 'minimum_order_value',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    { domainKey: 'minimumOrders', prismaKey: 'minimum_orders' },
+    {
+      domainKey: 'maxDiscount',
+      prismaKey: 'max_discount',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    { domainKey: 'expiresAt', prismaKey: 'expires_at' },
+    { domainKey: 'createdAt', prismaKey: 'created_at' },
+    { domainKey: 'updatedAt', prismaKey: 'updated_at' },
+    { domainKey: 'deletedAt', prismaKey: 'deleted_at' },
+  ];
+
+  toDomain(raw: RawCouponDetails): CouponDetails {
+    const props = {} as CouponDetailsProps;
+
+    for (const field of this.fieldMappings) {
+      props[field.domainKey] = this.parseField(raw, field);
+    }
+
+    props.users = raw.users.map((u) =>
+      ModelName.create({
+        id: new UniqueEntityID(u.id),
+        name: u.name,
       }),
-      minimumOrders: raw.minimum_orders,
-      maxDiscount: new Amount({ amount: raw.max_discount, isInteger: true }),
-      expiresAt: raw.expires_at,
-      createdAt: raw.created_at,
-      updatedAt: raw.updated_at,
-      deletedAt: raw.deleted_at,
-      users: raw.users.map((u) =>
-        ModelName.create({
-          id: new UniqueEntityID(u.id),
-          name: u.name,
-        }),
-      ),
-      categories: raw.categories.map((c) =>
-        ModelName.create({
-          id: new UniqueEntityID(c.id),
-          name: c.name,
-        }),
-      ),
-      products: raw.products.map((p) =>
-        ModelName.create({
-          id: new UniqueEntityID(p.id),
-          name: p.name,
-        }),
-      ),
-    });
+    );
+
+    props.categories = raw.categories.map((c) =>
+      ModelName.create({
+        id: new UniqueEntityID(c.id),
+        name: c.name,
+      }),
+    );
+
+    props.products = raw.products.map((p) =>
+      ModelName.create({
+        id: new UniqueEntityID(p.id),
+        name: p.name,
+      }),
+    );
+
+    return CouponDetails.create(props);
   }
 }

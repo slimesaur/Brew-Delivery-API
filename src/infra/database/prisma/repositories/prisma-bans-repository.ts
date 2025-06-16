@@ -25,7 +25,7 @@ export class PrismaBansRepository implements BansRepository {
       return null;
     }
 
-    return PrismaBanMapper.toDomain(ban);
+    return new PrismaBanMapper().toDomain(ban);
   }
 
   async findByValue(value: string): Promise<Ban | null> {
@@ -39,7 +39,7 @@ export class PrismaBansRepository implements BansRepository {
       return null;
     }
 
-    return PrismaBanMapper.toDomain(ban);
+    return new PrismaBanMapper().toDomain(ban);
   }
 
   async findMany(params: PaginationBanParams) {
@@ -52,16 +52,18 @@ export class PrismaBansRepository implements BansRepository {
 
     const total = await this.prisma.ban.count();
 
+    const mapper = new PrismaBanMapper();
+
     return new PaginatedResult({
       total,
-      data: bans.map(PrismaBanMapper.toDomain),
+      data: bans.map((el) => mapper.toDomain(el)),
       limit: limit,
       page: page,
     });
   }
 
   async save(ban: Ban): Promise<void> {
-    const data = PrismaBanMapper.toPrisma(ban);
+    const data = new PrismaBanMapper().toPrisma(ban, true);
 
     await this.prisma.ban.update({
       where: {
@@ -80,7 +82,7 @@ export class PrismaBansRepository implements BansRepository {
   }
 
   async create(ban: Ban): Promise<void> {
-    const data = PrismaBanMapper.toPrisma(ban);
+    const data = new PrismaBanMapper().toPrisma(ban);
 
     await this.prisma.ban.create({
       data,

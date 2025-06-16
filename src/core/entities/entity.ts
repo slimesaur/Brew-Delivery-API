@@ -1,3 +1,5 @@
+import { isEqual } from '@/utils/is-equal';
+
 import { DomainEvent } from '../events/domain-event';
 import { DomainEvents } from '../events/domain-events';
 import { UniqueEntityID } from './unique-entity-id';
@@ -12,6 +14,7 @@ export abstract class Entity<
   protected readonly _id: UniqueEntityID;
   private _domainEvents: DomainEvent[] = [];
   public readonly props: Props;
+  private readonly _originalProps: Partial<Props>;
 
   get id() {
     return this._id;
@@ -20,6 +23,7 @@ export abstract class Entity<
   protected constructor(props: Props, id?: UniqueEntityID) {
     this.props = props;
     this._id = id ?? new UniqueEntityID();
+    this._originalProps = { ...props };
   }
 
   public get<Key extends ReadableProps>(key: Key): Props[Key] {
@@ -66,6 +70,18 @@ export abstract class Entity<
     if (changed) {
       this.touch();
     }
+  }
+
+  public getChangedFields(): Array<keyof Props> {
+    const changedFields: Array<keyof Props> = [];
+
+    for (const key in this.props) {
+      if (!isEqual(this.props[key], this._originalProps[key])) {
+        changedFields.push(key);
+      }
+    }
+
+    return changedFields;
   }
 
   protected touch() {

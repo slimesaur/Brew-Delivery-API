@@ -45,7 +45,7 @@ export class CompanyFactory {
     const company = makeCompany(data);
 
     await this.prisma.company.create({
-      data: PrismaCompanyMapper.toPrisma(company),
+      data: new PrismaCompanyMapper().toPrisma(company),
     });
 
     return company;

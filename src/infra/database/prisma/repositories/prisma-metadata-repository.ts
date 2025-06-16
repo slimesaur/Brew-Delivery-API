@@ -10,7 +10,7 @@ export class PrismaMetadataRepository implements MetadataRepository {
   constructor(private prisma: PrismaService) {}
 
   async create(metadata: Metadata): Promise<void> {
-    const data = PrismaMetadataMapper.toPrisma(metadata);
+    const data = new PrismaMetadataMapper().toPrisma(metadata);
 
     await this.prisma.metadata.create({
       data,
@@ -28,7 +28,7 @@ export class PrismaMetadataRepository implements MetadataRepository {
       return null;
     }
 
-    return metadata ? PrismaMetadataMapper.toDomain(metadata) : null;
+    return metadata ? new PrismaMetadataMapper().toDomain(metadata) : null;
   }
 
   async find(
@@ -48,7 +48,9 @@ export class PrismaMetadataRepository implements MetadataRepository {
       return [];
     }
 
-    return metadata.map(PrismaMetadataMapper.toDomain);
+    const mapper = new PrismaMetadataMapper();
+
+    return metadata.map((el) => mapper.toDomain(el));
   }
 
   async delete(id: string | string[]): Promise<void> {
@@ -63,7 +65,7 @@ export class PrismaMetadataRepository implements MetadataRepository {
   }
 
   async save(metadata: Metadata): Promise<void> {
-    const data = PrismaMetadataMapper.toPrisma(metadata);
+    const data = new PrismaMetadataMapper().toPrisma(metadata, true);
 
     await this.prisma.metadata.update({
       where: {

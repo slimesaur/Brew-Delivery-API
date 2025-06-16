@@ -35,7 +35,7 @@ export class NotificationFactory {
     const notification = makeNotification(data);
 
     await this.prisma.notification.create({
-      data: PrismaNotificationMapper.toPrisma(notification),
+      data: new PrismaNotificationMapper().toPrisma(notification),
     });
 
     return notification;

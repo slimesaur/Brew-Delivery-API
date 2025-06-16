@@ -24,7 +24,7 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
       return null;
     }
 
-    return PrismaCompanyMapper.toDomain(company);
+    return new PrismaCompanyMapper().toDomain(company);
   }
 
   async findByCnpj(cnpj: string): Promise<Company | null> {
@@ -34,7 +34,7 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
       return null;
     }
 
-    return PrismaCompanyMapper.toDomain(company);
+    return new PrismaCompanyMapper().toDomain(company);
   }
 
   async findByIfoodId(id: string): Promise<Company | null> {
@@ -46,7 +46,7 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
       return null;
     }
 
-    return PrismaCompanyMapper.toDomain(company);
+    return new PrismaCompanyMapper().toDomain(company);
   }
 
   async findManyNearby(params: FindManyNearbyParams): Promise<Company[]> {
@@ -57,7 +57,9 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
       WHERE deleted_at is NULL and is_open is True and ( 6371 * acos( cos( radians(${params.latitude}) ) * cos( radians( latitude ) ) * cos( radians( longitude ) - radians(${params.longitude}) ) + sin( radians(${params.latitude}) ) * sin( radians( latitude ) ) ) ) <= ${radius}
     `;
 
-    return companies.map(PrismaCompanyMapper.toDomain);
+    const mapper = new PrismaCompanyMapper();
+
+    return companies.map((el) => mapper.toDomain(el));
   }
 
   async findMany(params: PaginationCompanyParams) {
@@ -121,16 +123,18 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
 
     const total = await this.prisma.company.count({ where: where });
 
+    const mapper = new PrismaCompanyMapper();
+
     return new PaginatedResult({
       total,
-      data: companies.map(PrismaCompanyMapper.toDomain),
+      data: companies.map((el) => mapper.toDomain(el)),
       limit: limit,
       page: page,
     });
   }
 
   async create(company: Company): Promise<void> {
-    const data = PrismaCompanyMapper.toPrisma(company);
+    const data = new PrismaCompanyMapper().toPrisma(company);
 
     await this.prisma.company.create({
       data,
@@ -138,7 +142,7 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
   }
 
   async save(company: Company): Promise<void> {
-    const data = PrismaCompanyMapper.toPrisma(company);
+    const data = new PrismaCompanyMapper().toPrisma(company, true);
 
     await this.prisma.company.update({
       where: {

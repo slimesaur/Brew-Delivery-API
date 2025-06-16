@@ -1,31 +1,36 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { Notification } from '@/domain/enterprise/entities/notification';
+import {
+  Notification,
+  NotificationProps,
+} from '@/domain/enterprise/entities/notification';
 import { Notification as PrismaNotification, Prisma } from '@prisma/client';
 
-export class PrismaNotificationMapper {
-  static toDomain(raw: PrismaNotification): Notification {
-    return Notification.create(
-      {
-        title: raw.title,
-        content: raw.content,
-        recipientId: new UniqueEntityID(raw.recipient_id),
-        readAt: raw.read_at,
-        createdAt: raw.created_at,
-      },
-      new UniqueEntityID(raw.id),
-    );
-  }
+import { FieldMapping, Mapper } from './mapper';
 
-  static toPrisma(
-    notification: Notification,
-  ): Prisma.NotificationUncheckedCreateInput {
-    return {
-      id: notification.id.toString(),
-      recipient_id: notification.get('recipientId').toString(),
-      title: notification.get('title'),
-      content: notification.get('content'),
-      read_at: notification.get('readAt'),
-      created_at: notification.get('createdAt'),
-    };
+export class PrismaNotificationMapper extends Mapper<
+  Notification,
+  PrismaNotification,
+  Prisma.NotificationUncheckedCreateInput
+> {
+  protected fieldMappings: FieldMapping[] = [
+    { domainKey: 'title', prismaKey: 'title' },
+    { domainKey: 'content', prismaKey: 'content' },
+    {
+      domainKey: 'recipientId',
+      prismaKey: 'recipient_id',
+      parserDomain: (value) => new UniqueEntityID(value),
+    },
+    { domainKey: 'readAt', prismaKey: 'read_at' },
+    { domainKey: 'createdAt', prismaKey: 'created_at' },
+  ];
+
+  toDomain(raw: PrismaNotification): Notification {
+    const props = {} as NotificationProps;
+
+    for (const field of this.fieldMappings) {
+      props[field.domainKey] = this.parseField(raw, field);
+    }
+
+    return Notification.create(props, new UniqueEntityID(raw.id));
   }
 }

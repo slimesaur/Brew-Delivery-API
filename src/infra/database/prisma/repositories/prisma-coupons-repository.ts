@@ -27,7 +27,7 @@ export class PrismaCouponsRepository implements CouponsRepository {
       return null;
     }
 
-    return PrismaCouponMapper.toDomain(coupon);
+    return new PrismaCouponMapper().toDomain(coupon);
   }
 
   async findMany(params: PaginationCouponParams) {
@@ -70,16 +70,18 @@ export class PrismaCouponsRepository implements CouponsRepository {
 
     const total = await this.prisma.coupon.count({ where });
 
+    const mapper = new PrismaCouponDetailMapper();
+
     return new PaginatedResult({
       total,
-      data: coupons.map(PrismaCouponDetailMapper.toDomain),
+      data: coupons.map((el) => mapper.toDomain(el)),
       limit: limit,
       page: page,
     });
   }
 
   async save(coupon: Coupon): Promise<void> {
-    const data = PrismaCouponMapper.toPrisma(coupon);
+    const data = new PrismaCouponMapper().toPrisma(coupon, true);
 
     await this.prisma.coupon.update({
       where: {
@@ -98,7 +100,7 @@ export class PrismaCouponsRepository implements CouponsRepository {
   }
 
   async create(coupon: Coupon): Promise<void> {
-    const data = PrismaCouponMapper.toPrisma(coupon);
+    const data = new PrismaCouponMapper().toPrisma(coupon);
 
     await this.prisma.coupon.create({
       data,

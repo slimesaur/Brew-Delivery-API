@@ -28,7 +28,7 @@ export class PrismaBannersRepository implements BannersRepository {
       return null;
     }
 
-    return PrismaBannerMapper.toDomain(banner);
+    return new PrismaBannerMapper().toDomain(banner);
   }
 
   async findMany(params: PaginationBannerParams) {
@@ -42,16 +42,18 @@ export class PrismaBannersRepository implements BannersRepository {
 
     const total = await this.prisma.banner.count();
 
+    const mapper = new PrismaBannerMapper();
+
     return new PaginatedResult({
       total,
-      data: banners.map(PrismaBannerMapper.toDomain),
+      data: banners.map((el) => mapper.toDomain(el)),
       limit: limit,
       page: page,
     });
   }
 
   async save(banner: Banner): Promise<void> {
-    const data = PrismaBannerMapper.toPrisma(banner);
+    const data = new PrismaBannerMapper().toPrisma(banner, true);
 
     await this.prisma.banner.update({
       where: {
@@ -70,7 +72,7 @@ export class PrismaBannersRepository implements BannersRepository {
   }
 
   async create(banner: Banner): Promise<void> {
-    const data = PrismaBannerMapper.toPrisma(banner);
+    const data = new PrismaBannerMapper().toPrisma(banner);
 
     await this.prisma.banner.create({
       data,

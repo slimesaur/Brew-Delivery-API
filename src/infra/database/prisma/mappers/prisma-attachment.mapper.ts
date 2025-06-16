@@ -1,27 +1,27 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { Attachment } from '@/domain/enterprise/entities';
+import { Attachment, AttachmentProps } from '@/domain/enterprise/entities';
 import { Attachment as PrismaAttachment, Prisma } from '@prisma/client';
 
-export class PrismaAttachmentMapper {
-  static toDomain(raw: PrismaAttachment): Attachment {
-    return Attachment.create(
-      {
-        title: raw.title,
-        url: raw.url,
-        createdAt: raw.created_at,
-      },
-      new UniqueEntityID(raw.id),
-    );
-  }
+import { FieldMapping, Mapper } from './mapper';
 
-  static toPrisma(
-    attachment: Attachment,
-  ): Prisma.AttachmentUncheckedCreateInput {
-    return {
-      id: attachment.id.toString(),
-      title: attachment.get('title'),
-      url: attachment.get('url'),
-      created_at: attachment.get('createdAt'),
-    };
+export class PrismaAttachmentMapper extends Mapper<
+  Attachment,
+  PrismaAttachment,
+  Prisma.AttachmentUncheckedCreateInput
+> {
+  protected fieldMappings: FieldMapping[] = [
+    { domainKey: 'title', prismaKey: 'title' },
+    { domainKey: 'url', prismaKey: 'url' },
+    { domainKey: 'createdAt', prismaKey: 'created_at' },
+  ];
+
+  toDomain(raw: PrismaAttachment): Attachment {
+    const props = {} as AttachmentProps;
+
+    for (const field of this.fieldMappings) {
+      props[field.domainKey] = this.parseField(raw, field);
+    }
+
+    return Attachment.create(props, new UniqueEntityID(raw.id));
   }
 }

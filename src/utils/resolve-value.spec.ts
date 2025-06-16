@@ -85,4 +85,15 @@ describe('resolveValue', () => {
 
     expect(result).toBeNull();
   });
+
+  it('should return undefined when both value and defaultValue are undefined, even with parse function', () => {
+    const value = undefined;
+    const defaultValue = undefined;
+    const parse = vi.fn();
+
+    const result = resolveValue(value, defaultValue, parse);
+
+    expect(result).toBeUndefined();
+    expect(parse).not.toHaveBeenCalled();
+  });
 });
