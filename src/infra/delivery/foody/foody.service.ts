@@ -157,6 +157,7 @@ export class FoodyDeliveryService implements DeliveryService {
         city: order.get('deliveryCity'),
         region: order.get('deliveryState'),
         country: order.get('deliveryCountry'),
+        complement: order.get('deliveryComplement') || '',
       },
       customer: {
         customerPhone: order.get('contactPhone'),
