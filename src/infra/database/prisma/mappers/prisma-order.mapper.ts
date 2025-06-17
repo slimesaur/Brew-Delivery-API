@@ -162,10 +162,16 @@ export class PrismaOrderMapper extends Mapper<
     const line = new PrismaOrderLineMapper();
     const payment = new PrismaPaymentMapper();
 
-    props.events = new OrderEventList(raw.events?.map(event.toDomain));
-    props.coupons = new OrderCouponList(raw.coupons?.map(coupon.toDomain));
-    props.lines = new OrderLineList(raw.lines?.map(line.toDomain));
-    props.payments = new PaymentList(raw.payments?.map(payment.toDomain));
+    props.events = new OrderEventList(
+      raw.events?.map((el) => event.toDomain(el)),
+    );
+    props.coupons = new OrderCouponList(
+      raw.coupons?.map((el) => coupon.toDomain(el)),
+    );
+    props.lines = new OrderLineList(raw.lines?.map((el) => line.toDomain(el)));
+    props.payments = new PaymentList(
+      raw.payments?.map((el) => payment.toDomain(el)),
+    );
 
     return Order.create(props, new UniqueEntityID(raw.id));
   }
