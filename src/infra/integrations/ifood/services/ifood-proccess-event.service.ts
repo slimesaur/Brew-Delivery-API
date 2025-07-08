@@ -208,6 +208,17 @@ export class IFoodProccessEvent {
       order.approve(null, date);
     }
 
+    if (event.code === Events.HANDSHAKE_SETTLEMENT) {
+      order
+        .get('events')
+        .getItems()
+        .forEach((event) => {
+          if (event.get('code') === Events.HANDSHAKE_DISPUTE) {
+            event.update({ processed: true });
+          }
+        });
+    }
+
     return order;
   }
 }
