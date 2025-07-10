@@ -1,8 +1,8 @@
-export abstract class AppError extends Error {
+export abstract class AppError<T = any> extends Error {
   public name: string;
   public message: string;
   public http_code: number = 400;
-  public details: any;
+  public _details: any;
 
   constructor({
     message,
@@ -17,6 +17,10 @@ export abstract class AppError extends Error {
     this.name = this.constructor.name;
     this.message = message;
     this.http_code = http_code;
-    this.details = details;
+    this._details = details;
+  }
+
+  get details(): T {
+    return this._details as T;
   }
 }
