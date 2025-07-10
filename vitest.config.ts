@@ -1,6 +1,6 @@
 import swc from 'unplugin-swc';
-import { defineConfig } from 'vitest/config';
 import tsConfigPaths from 'vite-tsconfig-paths';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
@@ -10,9 +10,45 @@ export default defineConfig({
       NODE_ENV: 'test',
     },
     coverage: {
-      exclude: ['**/*.d.ts', '**/index.ts', 'dist/**'],
+      exclude: [
+        '**/*.d.ts',
+        '**/index.ts',
+        'dist/**',
+        '**/*.spec.ts',
+        '**/*.e2e-spec.ts',
+        '**/*.integration-spec.ts',
+        'test/**',
+        'src/infra/main.ts',
+      ],
       include: ['src/*'],
+      reporter: ['lcov', 'json', 'html'],
+      reportsDirectory: './coverage',
     },
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          include: ['**/*.spec.ts'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'integration',
+          setupFiles: ['./test/setup-test.ts'],
+          include: ['**/*.integration-spec.ts'],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'e2e',
+          setupFiles: ['./test/setup-test.ts'],
+          include: ['**/*.e2e-spec.ts'],
+        },
+      },
+    ],
   },
   plugins: [
     tsConfigPaths(),
