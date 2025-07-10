@@ -70,8 +70,6 @@ describe('Import Category (E2E)', () => {
 
     expect(newCategoriesOnDatabase.length).toBe(3);
 
-    console.log(newCategoriesOnDatabase);
-
     // Verificar se a categoria Bebidas foi criada como pai
     const bebidasCategory = newCategoriesOnDatabase.find(
       (cat) => cat.name === 'Bebidas',

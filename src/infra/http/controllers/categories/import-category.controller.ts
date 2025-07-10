@@ -16,32 +16,34 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Readable } from 'stream';
+import { pipeline } from 'stream/promises';
 import { z } from 'zod';
 
 import { CsvTransform, CsvWritable } from '../../transformers';
 
 const bodySchema = z.object({
-  id: z
-    .string()
-    .transform((val) => val || undefined)
-    .optional(),
+  id: z.string().optional(),
   name: z.string(),
   description: z
     .string()
-    .transform((val) => val || undefined)
-    .optional(),
-  sequence: z
-    .string()
-    .transform((val) => (val ? Number(val) : undefined))
-    .optional(),
+    .optional()
+    .nullable()
+    .transform((value) => value || undefined),
+  sequence: z.coerce
+    .number()
+    .optional()
+    .nullable()
+    .transform((value) => value || undefined),
   parent_id: z
     .string()
-    .transform((val) => val || undefined)
-    .optional(),
+    .optional()
+    .nullable()
+    .transform((value) => value || undefined),
   parent_name: z
     .string()
-    .transform((val) => val || undefined)
-    .optional(),
+    .optional()
+    .nullable()
+    .transform((value) => value || undefined),
 });
 
 type BodySchema = z.infer<typeof bodySchema>;
@@ -78,38 +80,30 @@ export class ImportCategoryController {
         return this.editCategory.execute({
           categoryId: data.id,
           name: data.name,
-          description: data.description,
-          sequence: data.sequence,
-          parentId: data.parent_id,
-          parentName: data.parent_name,
+          description: data.description ?? undefined,
+          sequence: data.sequence ?? undefined,
+          parentId: data.parent_id ?? undefined,
+          parentName: data.parent_name ?? undefined,
         });
       } else {
         return this.registerCategory.execute({
           name: data.name,
-          description: data.description,
-          sequence: data.sequence,
-          parentId: data.parent_id,
-          parentName: data.parent_name,
+          description: data.description ?? undefined,
+          sequence: data.sequence ?? undefined,
+          parentId: data.parent_id ?? undefined,
+          parentName: data.parent_name ?? undefined,
         });
       }
     });
 
-    const errors: InvalidLineError[] = [];
-
-    csvWritable.on('error', (error: InvalidLineError) => {
-      errors.push(error);
-    });
-
-    const result = new Promise((resolve) => csvWritable.on('finish', resolve));
-
-    const stream = Readable.from(file.buffer.toString());
-
-    stream.pipe(csvTransform).pipe(csvWritable);
-
-    await result;
-
-    if (errors.length) {
-      throw new CsvImportError(errors);
+    try {
+      await pipeline(
+        Readable.from(file.buffer.toString()),
+        csvTransform,
+        csvWritable,
+      );
+    } catch (error) {
+      throw new CsvImportError([error as InvalidLineError]);
     }
   }
 }

@@ -1,0 +1,5 @@
+#id,#name,#description,#sequence,#parent_id,#parent_name
+,Bebidas,Categoria de bebidas alcoólicas e não alcoólicas,1,,
+,Petiscos,Categoria de petiscos e aperitivos,2,,
+550e8400-e29b-41d4-a716-446655440000,Vinhos,Vinhos nacionais e importados,2,,Bebidas
+,Cervejas,Diferentes tipos de cerveja,1,,Bebidas

@@ -25,7 +25,8 @@ export class CsvTransform extends Transform {
   ) {
     try {
       const data = this.lastLine + chunk;
-      const lines = data.split('\n');
+      const normalizedData = data.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      const lines = normalizedData.split('\n');
       this.lastLine = lines.pop() || '';
 
       for (const line of lines) {
@@ -53,15 +54,10 @@ export class CsvTransform extends Transform {
     if (!line.trim()) return;
 
     const row = this.getRowArray(line);
-    if (!this.isHeaderRow(row)) {
-      const data = this.getData(row);
-      if (data) {
-        this.dataList.push(data);
-      } else {
-        this.logger.warn('Linha inválida encontrada:');
-        this.logger.warn(line);
-      }
-    }
+
+    if (this.isHeaderRow(row)) return;
+
+    this.dataList.push(this.getData(row));
   }
 
   private pushToNextPipe() {

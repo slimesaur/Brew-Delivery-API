@@ -2,7 +2,7 @@ export abstract class AppError<T = any> extends Error {
   public name: string;
   public message: string;
   public http_code: number = 400;
-  public _details: any;
+  private _details: any;
 
   constructor({
     message,
@@ -20,7 +20,15 @@ export abstract class AppError<T = any> extends Error {
     this._details = details;
   }
 
-  get details(): T {
+  public get details(): T {
     return this._details as T;
+  }
+
+  toJSON() {
+    return {
+      name: this.name,
+      message: this.message,
+      details: this.details,
+    };
   }
 }
