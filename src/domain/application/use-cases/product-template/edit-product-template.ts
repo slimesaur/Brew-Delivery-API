@@ -6,7 +6,10 @@ import { ProductTemplate } from '@/domain/enterprise/entities';
 import { resolveValue } from '@/utils/resolve-value';
 import { Injectable } from '@nestjs/common';
 
-import { ProductTemplatesRepository } from '../../repositories';
+import {
+  ProductTemplatesRepository,
+  CategoriesRepository,
+} from '../../repositories';
 import {
   DeleteAttachmentUseCase,
   UploadAttachmentUseCase,
@@ -20,7 +23,9 @@ interface EditProductTemplateUseCaseRequest {
   sequence?: number;
   standardPrice?: number;
   categoryId?: string | null;
+  categoryName?: string;
   subCategoryId?: string | null;
+  subCategoryName?: string;
   metadata?: Record<string, any>;
   attachmentId?: null | string;
   attachment?: {
@@ -41,6 +46,7 @@ type EditProductTemplateUseCaseResponse = Either<
 export class EditProductTemplateUseCase {
   constructor(
     private productTemplatesRepository: ProductTemplatesRepository,
+    private categoriesRepository: CategoriesRepository,
     private uploadAttachment: UploadAttachmentUseCase,
     private deleteAttachment: DeleteAttachmentUseCase,
   ) {}
@@ -52,17 +58,59 @@ export class EditProductTemplateUseCase {
     attachment,
     attachmentId,
     categoryId,
+    categoryName,
     description,
     metadata,
     sku,
     standardPrice,
     subCategoryId,
+    subCategoryName,
   }: EditProductTemplateUseCaseRequest): Promise<EditProductTemplateUseCaseResponse> {
     const productTemplate =
       await this.productTemplatesRepository.findById(productTemplateId);
 
     if (!productTemplate) {
       return left(new ResourceNotFoundError('id', productTemplateId));
+    }
+
+    // Resolve category ID from name if provided
+    if (categoryId) {
+      const exist = await this.categoriesRepository.findById(categoryId);
+
+      if (!exist) {
+        return left(new ResourceNotFoundError('categoryId', categoryId));
+      }
+    } else if (categoryName) {
+      const exist = await this.categoriesRepository.findByName(categoryName);
+
+      if (!exist) {
+        return left(new ResourceNotFoundError('categoryId', categoryName));
+      }
+
+      categoryId = exist.id.toString();
+    } else {
+      categoryId = productTemplate.get('categoryId')?.toString();
+    }
+
+    // Resolve subcategory ID from name if provided
+    if (subCategoryId) {
+      const exist = await this.categoriesRepository.findById(subCategoryId);
+
+      if (!exist) {
+        return left(new ResourceNotFoundError('subCategoryId', subCategoryId));
+      }
+    } else if (subCategoryName) {
+      const exist = await this.categoriesRepository.findByName(subCategoryName);
+
+      if (!exist) {
+        return left(
+          new ResourceNotFoundError('subCategoryId', subCategoryName),
+        );
+      }
+
+      subCategoryId = exist.id.toString();
+    } else {
+      subCategoryId = productTemplate.get('subCategoryId')?.toString();
     }
 
     if (attachment) {

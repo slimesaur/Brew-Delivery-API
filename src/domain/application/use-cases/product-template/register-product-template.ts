@@ -6,7 +6,10 @@ import { ProductTemplate } from '@/domain/enterprise/entities';
 import { resolveValue } from '@/utils/resolve-value';
 import { Injectable } from '@nestjs/common';
 
-import { ProductTemplatesRepository } from '../../repositories';
+import {
+  ProductTemplatesRepository,
+  CategoriesRepository,
+} from '../../repositories';
 import { UploadAttachmentUseCase } from '../attachment';
 
 interface RegisterProductTemplateUseCaseRequest {
@@ -21,7 +24,9 @@ interface RegisterProductTemplateUseCaseRequest {
     file: Buffer;
   };
   categoryId?: string;
+  categoryName?: string;
   subCategoryId?: string;
+  subCategoryName?: string;
   standardPrice: number;
   metadata?: Record<string, any>;
 }
@@ -37,6 +42,7 @@ type RegisterProductTemplateUseCaseResponse = Either<
 export class RegisterProductTemplateUseCase {
   constructor(
     private productTemplatesRepository: ProductTemplatesRepository,
+    private categoriesRepository: CategoriesRepository,
     private uploadAttachment: UploadAttachmentUseCase,
   ) {}
 
@@ -46,12 +52,52 @@ export class RegisterProductTemplateUseCase {
     attachmentId,
     attachment,
     categoryId,
+    categoryName,
     description,
     metadata,
     sequence,
     sku,
     subCategoryId,
+    subCategoryName,
   }: RegisterProductTemplateUseCaseRequest): Promise<RegisterProductTemplateUseCaseResponse> {
+    if (categoryId) {
+      const exist = await this.categoriesRepository.findById(categoryId);
+
+      if (!exist) {
+        return left(new ResourceNotFoundError('categoryId', categoryId));
+      }
+    } else if (categoryName) {
+      const exist = await this.categoriesRepository.findByName(categoryName);
+
+      if (!exist) {
+        return left(new ResourceNotFoundError('categoryId', categoryName));
+      }
+
+      categoryId = exist.id.toString();
+    } else {
+      categoryId = undefined;
+    }
+
+    if (subCategoryId) {
+      const exist = await this.categoriesRepository.findById(subCategoryId);
+
+      if (!exist) {
+        return left(new ResourceNotFoundError('subCategoryId', subCategoryId));
+      }
+    } else if (subCategoryName) {
+      const exist = await this.categoriesRepository.findByName(subCategoryName);
+
+      if (!exist) {
+        return left(
+          new ResourceNotFoundError('subCategoryId', subCategoryName),
+        );
+      }
+
+      subCategoryId = exist.id.toString();
+    } else {
+      subCategoryId = undefined;
+    }
+
     const productTemplate = ProductTemplate.create({
       name,
       sku,

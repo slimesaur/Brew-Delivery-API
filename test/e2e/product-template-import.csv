@@ -1,0 +1,4 @@
+#id,#name,#sku,#ean,#description,#sequence,#standard_price,#attachment_id,#category_id,#category_name,#sub_category_id,#sub_category_name
+,"Produto Teste 1","SKU001","7890123456789","Descrição do produto teste 1",1,1500,,,,,
+,"Produto Teste 2","SKU002","7890123456790","Descrição do produto teste 2",2,2000,,,,,
+,"Produto Teste 3","SKU003","7890123456791","Descrição do produto teste 3",3,2500,,,,,
