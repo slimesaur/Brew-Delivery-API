@@ -8,7 +8,7 @@ export class CsvImportError extends AppError<{
   constructor(errors: InvalidLineError[]) {
     super({
       message: 'CSV import failed with errors',
-      http_code: 422,
+      http_code: 400,
       details: {
         errors,
         totalErrors: errors.length,

@@ -44,6 +44,8 @@ export class RegisterCategoryUseCase {
 
   async execute({
     name,
+    description,
+    sequence,
     imageId,
     selectedImageId,
     parentId,
@@ -69,6 +71,8 @@ export class RegisterCategoryUseCase {
 
     const category = Category.create({
       name,
+      description,
+      sequence,
       imageId: resolveValue(
         imageId,
         undefined,

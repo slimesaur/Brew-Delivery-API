@@ -77,7 +77,7 @@ export class CsvTransform extends Transform {
   }
 
   private isHeaderRow(row: string[]): boolean {
-    return row.some((key) => key.trim().startsWith('#'));
+    return row.every((key) => key.trim().startsWith('#'));
   }
 
   private getData(row: string[]): {
