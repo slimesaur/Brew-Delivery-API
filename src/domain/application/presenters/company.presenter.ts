@@ -5,7 +5,7 @@ class Presenter {
     return {
       id: company.id.toString(),
       name: company.get('name'),
-      showt_name: company.get('shortName'),
+      short_name: company.get('shortName'),
       phone: company.get('phone'),
       email: company.get('email'),
       cnpj: company.get('cnpj'),
