@@ -36,6 +36,13 @@ export type OrderDeliveryStatus =
   | 'CANCELLED' // that has been cancelled.
   | 'REJECTED'; // that has been rejected.
 
+export type OrderInvoiceStatus =
+  | 'PENDING' // this is used to represent an order that is waiting for invoice.
+  | 'PROCESSING' // this is used to represent an order that is being processed for invoice.
+  | 'ISSUED' // this is used to represent an order that has been issued.
+  | 'CANCELLED' // this is used to represent an order that has been cancelled.
+  | 'ERROR'; // this is used to represent an order that has an error in the invoice.
+
 export type OrderProvider =
   | 'APP'
   | 'BACKOFFICE'
@@ -80,6 +87,11 @@ export interface OrderProps {
   deliveryInstructions?: string | null;
   deliveryStatus?: OrderDeliveryStatus;
   deliveryId?: string | null;
+
+  invoiceStatus?: OrderInvoiceStatus | null;
+  invoiceId?: string | null;
+  invoiceIssuedAt?: Date | null;
+  invoiceCancelledAt?: Date | null;
 
   clientName: string;
   contactPhone: string;

@@ -9,6 +9,10 @@ export enum OrderFilters {
   client_name = 'clientName',
   pending_events = 'pendingEvents',
   id = 'id',
+  invoice = 'invoice',
+  status = 'status',
+  start_date = 'startDate',
+  end_date = 'endDate',
 }
 
 export enum OrderSort {

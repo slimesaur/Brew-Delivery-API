@@ -314,6 +314,14 @@ enum OrderStatus {
   FINISHED // This status is used to represent an order that has been delivered and finished.
 }
 
+enum OrderInvoiceStatus {
+  PENDING // this is used to represent an order that is waiting for invoice.
+  PROCESSING // this is used to represent an order that is being processed for invoice.
+  ISSUED // this is used to represent an order that has been issued.
+  CANCELLED // this is used to represent an order that has been cancelled.
+  ERROR // this is used to represent an order that has an error in the invoice.
+}
+
 model Order {
   id           String      @id @default(uuid())
   display_id   String?
@@ -350,6 +358,11 @@ model Order {
   delivery_complement   String?
   delivery_instructions String?
   delivery_id           String?
+
+  invoice_status       OrderInvoiceStatus?
+  invoice_id           String?
+  invoice_issued_at    DateTime?
+  invoice_cancelled_at DateTime?
 
   client_name   String
   contact_phone String

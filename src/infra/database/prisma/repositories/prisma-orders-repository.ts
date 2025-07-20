@@ -13,6 +13,13 @@ import { PrismaOrderMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
 import { applyFilters } from '../utils/apply-filters';
 
+interface CustomOrderWhereInput extends Prisma.OrderWhereInput {
+  invoice?: any;
+  status?: any;
+  start_date?: any;
+  end_date?: any;
+}
+
 @Injectable()
 export class PrismaOrdersRepository implements OrdersRepository {
   constructor(private prisma: PrismaService) {}
@@ -80,13 +87,18 @@ export class PrismaOrdersRepository implements OrdersRepository {
   async findMany(params: PaginationOrderParams) {
     const { limit, page, filter, company } = new PaginationParams(params);
 
-    const where = await applyFilters<Prisma.OrderWhereInput>({
+    const where = await applyFilters<CustomOrderWhereInput>({
       appliedFiltersInput: {
         coupons: filter?.coupon,
         display_id: filter?.displayId,
         company: company,
         client_name: filter?.clientName,
         id: filter?.id,
+        invoice_id: filter?.invoice,
+        invoice_status: filter?.invoice,
+        status: filter?.status,
+        start_date: filter?.startDate,
+        end_date: filter?.endDate,
       },
       availableFilters: {
         company: async (company) => ({
@@ -133,6 +145,55 @@ export class PrismaOrdersRepository implements OrdersRepository {
               },
             },
           ],
+        }),
+        invoice: async (invoiceFilter) => {
+          const filters = Array.isArray(invoiceFilter.filter)
+            ? invoiceFilter.filter
+            : [invoiceFilter.filter];
+
+          const conditions: Prisma.OrderWhereInput[] = [];
+
+          if (filters.includes('ALL')) {
+            return {};
+          }
+
+          if (filters.includes('WITH')) {
+            conditions.push({ invoice_id: { not: null } });
+          }
+
+          if (filters.includes('WITHOUT')) {
+            conditions.push({ invoice_id: null });
+          }
+
+          const statusFilters = filters.filter((f) =>
+            ['PENDING', 'PROCESSING', 'ISSUED', 'CANCELLED', 'ERROR'].includes(
+              f,
+            ),
+          );
+          if (statusFilters.length > 0) {
+            conditions.push({ invoice_status: { in: statusFilters } });
+          }
+
+          return conditions.length > 0 ? { OR: conditions } : {};
+        },
+        status: async (statusFilter) => {
+          const statuses = Array.isArray(statusFilter.filter)
+            ? statusFilter.filter
+            : [statusFilter.filter];
+
+          return {
+            status: { in: statuses },
+          };
+        },
+        start_date: async (startDate) => ({
+          created_at: {
+            gte: new Date(startDate.filter as string),
+          },
+        }),
+        end_date: async (endDate) => ({
+          created_at: {
+            lte: new Date(endDate.filter as string),
+          },
         }),
       },
     });
