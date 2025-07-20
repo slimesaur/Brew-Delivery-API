@@ -5,7 +5,7 @@ import {
   CategoriesRepository,
   PaginationCategoryParams,
 } from '@/domain/application/repositories/categories-repository';
-import { Category } from '@/domain/enterprise/entities';
+import { Category, CategoryDetails } from '@/domain/enterprise/entities';
 
 export class InMemoryCategoriesRepository implements CategoriesRepository {
   public items: Category[] = [];
@@ -18,11 +18,25 @@ export class InMemoryCategoriesRepository implements CategoriesRepository {
     const data = this.items.slice(start, end);
 
     return new PaginatedResult({
-      data: data,
+      data: data.map((item) =>
+        CategoryDetails.create({
+          categoryId: item.id,
+          name: item.props.name,
+          parentId: item.props.parentId ?? null,
+          description: item.props.description ?? null,
+          sequence: item.props.sequence ?? null,
+          createdAt: item.props.createdAt,
+          updatedAt: item.props.updatedAt,
+        }),
+      ),
       total: this.items.length,
       limit: limit,
       page: page,
     });
+  }
+
+  async findByName(name: string): Promise<Category | null> {
+    return this.items.find((item) => item.props.name === name) || null;
   }
 
   findManyByIds(ids: string[]): Promise<Category[]> {

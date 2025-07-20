@@ -56,7 +56,10 @@ export class FakeDeliveryService implements DeliveryService {
       return order;
     }
 
-    const token = company.get('foodyToken');
+    const token =
+      company.get('addressNumber') === 'FAKE'
+        ? null
+        : company.get('addressNumber');
 
     if (!token) {
       const event = OrderEvent.create({
@@ -120,7 +123,7 @@ export class FakeDeliveryService implements DeliveryService {
       return left(new ResourceNotFoundError('deliveryId', uid));
     }
 
-    const company = await this.companiesRepository.findByFoodyToken(token);
+    const company = await this.companiesRepository.findByIfoodId(token);
 
     if (!company) {
       return left(new ResourceNotFoundError('token', token));

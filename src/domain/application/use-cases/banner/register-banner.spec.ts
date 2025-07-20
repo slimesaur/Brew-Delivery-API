@@ -18,11 +18,9 @@ describe('Register Banner', () => {
     const banner = makeBanner();
 
     const result = await sut.execute({
-      name: banner.name,
-      attachmentId: banner.attachmentId?.toString(),
-      parentId: banner.parentId?.toString(),
-      description: banner.description ?? undefined,
-      sequence: banner.sequence ?? undefined,
+      name: banner.props.name,
+      attachmentId: banner.props.attachmentId?.toString(),
+      sequence: banner.props.sequence ?? undefined,
     });
 
     expect(result.isRight()).toBe(true);

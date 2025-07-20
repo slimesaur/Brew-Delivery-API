@@ -8,19 +8,23 @@ import {
   mockDeleteAttachment,
   mockUploadAttachment,
 } from 'test/mocks/mock-attachmentspec';
+import { InMemoryCategoriesRepository } from 'test/repositories/in-memory-categories-repository';
 import { InMemoryProductTemplatesRepository } from 'test/repositories/in-memory-product-templates-repository';
 import { expect, describe, it, beforeEach } from 'vitest';
 
 import { EditProductTemplateUseCase } from './edit-product-template';
 
 let productTemplatesRepository: InMemoryProductTemplatesRepository;
+let inMemoryCategoriesRepository: InMemoryCategoriesRepository;
 let sut: EditProductTemplateUseCase;
 
 describe('Edit ProductTemplate', () => {
   beforeEach(async () => {
     productTemplatesRepository = new InMemoryProductTemplatesRepository();
+    inMemoryCategoriesRepository = new InMemoryCategoriesRepository();
     sut = new EditProductTemplateUseCase(
       productTemplatesRepository,
+      inMemoryCategoriesRepository,
       mockUploadAttachment,
       mockDeleteAttachment,
     );

@@ -1,8 +1,24 @@
-import { UsersRepository } from '@/domain/application/repositories/users-repository';
+import { PaginatedResult } from '@/core/repositories/paginated-result';
+import { PaginationParams } from '@/core/repositories/pagination-params';
+import {
+  PaginationUserParams,
+  UsersRepository,
+} from '@/domain/application/repositories/users-repository';
 import { User } from '@/domain/enterprise/entities/user';
 
 export class InMemoryUsersRepository implements UsersRepository {
   public items: User[] = [];
+
+  async findMany(params: PaginationUserParams) {
+    const { page, limit } = new PaginationParams(params);
+
+    return new PaginatedResult({
+      data: this.items,
+      page,
+      limit,
+      total: this.items.length,
+    });
+  }
 
   async findByEmail(email: string) {
     const user = this.items.find((item) => item.props.email === email);

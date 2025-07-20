@@ -5,7 +5,7 @@ import {
   ProductProductsRepository,
   PaginationProductProductParams,
 } from '@/domain/application/repositories/product-products-repository';
-import { ProductProduct } from '@/domain/enterprise/entities';
+import { ProductDetails, ProductProduct } from '@/domain/enterprise/entities';
 
 export class InMemoryProductProductsRepository
   implements ProductProductsRepository
@@ -20,7 +20,19 @@ export class InMemoryProductProductsRepository
     const data = this.items.slice(start, end);
 
     return new PaginatedResult({
-      data: data,
+      data: data.map((item) =>
+        ProductDetails.create({
+          id: item.id,
+          companyId: item.props.companyId,
+          productTemplateId: item.props.productTemplateId,
+          price: item.props.price,
+          active: item.props.active,
+          name: '',
+          standardPrice: item.props.price,
+          metadata: item.props.metadata,
+          createdAt: item.props.createdAt,
+        }),
+      ),
       total: this.items.length,
       limit: limit,
       page: page,

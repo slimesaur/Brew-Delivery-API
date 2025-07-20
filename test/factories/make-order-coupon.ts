@@ -15,7 +15,13 @@ export function makeOrderCoupon(
     {
       orderId: new UniqueEntityID(),
       couponId: new UniqueEntityID(),
-      type: randomArrayElement(['CART', 'SHIPPING']),
+      type: randomArrayElement([
+        'FIXED',
+        'PERCENTAGE',
+        'FREE_SHIPPING',
+        'PERCENT_SHIPPING',
+        'FIXED_SHIPPING',
+      ]),
       appliedBy: new UniqueEntityID(),
       total: new Amount({ amount: Number(faker.finance.amount()) }),
       ...override,

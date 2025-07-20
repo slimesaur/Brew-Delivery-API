@@ -1,4 +1,5 @@
 import { makeCategory } from 'test/factories/make-category';
+import { mockUploadAttachment } from 'test/mocks/mock-attachmentspec';
 import { InMemoryCategoriesRepository } from 'test/repositories/in-memory-categories-repository';
 
 import { RegisterCategoryUseCase } from './register-category';
@@ -11,18 +12,26 @@ describe('Register Category', () => {
   beforeEach(() => {
     inMemoryCategoriesRepository = new InMemoryCategoriesRepository();
 
-    sut = new RegisterCategoryUseCase(inMemoryCategoriesRepository);
+    sut = new RegisterCategoryUseCase(
+      inMemoryCategoriesRepository,
+      mockUploadAttachment,
+    );
   });
 
   it('should be able to register a new category', async () => {
     const category = makeCategory();
 
     const result = await sut.execute({
-      name: category.name,
-      attachmentId: category.attachmentId?.toString(),
-      parentId: category.parentId?.toString(),
-      description: category.description ?? undefined,
-      sequence: category.sequence ?? undefined,
+      name: category.props.name,
+      description: category.props.description ?? undefined,
+      sequence: category.props.sequence ?? undefined,
+      parentId: category.props.parentId?.toString(),
+      imageId: category.props.imageId?.toString(),
+      image: {
+        fileName: 'test.png',
+        fileType: 'image/png',
+        file: Buffer.from([]),
+      },
     });
 
     expect(result.isRight()).toBe(true);

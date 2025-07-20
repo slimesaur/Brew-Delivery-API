@@ -1,19 +1,23 @@
 import { makeProductTemplate } from 'test/factories/make-product-template';
+import { mockUploadAttachment } from 'test/mocks/mock-attachmentspec';
+import { InMemoryCategoriesRepository } from 'test/repositories/in-memory-categories-repository';
 import { InMemoryProductTemplatesRepository } from 'test/repositories/in-memory-product-templates-repository';
 
 import { RegisterProductTemplateUseCase } from './register-product-template';
 
 let inMemoryProductTemplatesRepository: InMemoryProductTemplatesRepository;
-
+let inMemoryCategoriesRepository: InMemoryCategoriesRepository;
 let sut: RegisterProductTemplateUseCase;
 
 describe('Register ProductTemplate', () => {
   beforeEach(() => {
     inMemoryProductTemplatesRepository =
       new InMemoryProductTemplatesRepository();
-
+    inMemoryCategoriesRepository = new InMemoryCategoriesRepository();
     sut = new RegisterProductTemplateUseCase(
       inMemoryProductTemplatesRepository,
+      inMemoryCategoriesRepository,
+      mockUploadAttachment,
     );
   });
 
