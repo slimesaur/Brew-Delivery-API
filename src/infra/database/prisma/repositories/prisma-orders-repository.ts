@@ -115,13 +115,21 @@ export class PrismaOrdersRepository implements OrdersRepository {
           ],
         }),
         display_id: async (displayId) => ({
-          OR: [{ display_id: displayId.filter as string | null }],
+          OR: [
+            {
+              display_id: {
+                contains: displayId.filter as string,
+                mode: 'insensitive',
+              },
+            },
+          ],
         }),
         client_name: async (clientName) => ({
           OR: [
             {
               client_name: {
                 contains: clientName.filter as string,
+                mode: 'insensitive',
               },
             },
           ],
@@ -142,7 +150,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
       },
     });
 
-    const total = await this.prisma.order.count();
+    const total = await this.prisma.order.count({ where });
 
     const mapper = new PrismaOrderMapper();
 
