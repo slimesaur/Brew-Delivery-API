@@ -37,11 +37,11 @@ export type OrderDeliveryStatus =
   | 'REJECTED'; // that has been rejected.
 
 export type OrderInvoiceStatus =
-  | 'PENDING' // this is used to represent an order that is waiting for invoice.
-  | 'PROCESSING' // this is used to represent an order that is being processed for invoice.
-  | 'ISSUED' // this is used to represent an order that has been issued.
-  | 'CANCELLED' // this is used to represent an order that has been cancelled.
-  | 'ERROR'; // this is used to represent an order that has an error in the invoice.
+  | 'PENDING' // that is waiting for invoice.
+  | 'PROCESSING' // that is being processed for invoice.
+  | 'ISSUED' // that has been issued.
+  | 'CANCELLED' // that has been cancelled.
+  | 'ERROR'; // that has an error in the invoice.
 
 export type OrderProvider =
   | 'APP'

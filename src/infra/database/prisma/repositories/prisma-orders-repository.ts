@@ -16,8 +16,7 @@ import { applyFilters } from '../utils/apply-filters';
 interface CustomOrderWhereInput extends Prisma.OrderWhereInput {
   invoice?: any;
   status?: any;
-  start_date?: any;
-  end_date?: any;
+  date?: { start: any; end: any };
 }
 
 @Injectable()
@@ -94,11 +93,12 @@ export class PrismaOrdersRepository implements OrdersRepository {
         company: company,
         client_name: filter?.clientName,
         id: filter?.id,
-        invoice_id: filter?.invoice,
-        invoice_status: filter?.invoice,
+        invoice: filter?.invoice,
         status: filter?.status,
-        start_date: filter?.startDate,
-        end_date: filter?.endDate,
+        date: {
+          start: filter?.startDate,
+          end: filter?.endDate,
+        },
       },
       availableFilters: {
         company: async (company) => ({
@@ -147,9 +147,11 @@ export class PrismaOrdersRepository implements OrdersRepository {
           ],
         }),
         invoice: async (invoiceFilter) => {
-          const filters = Array.isArray(invoiceFilter.filter)
-            ? invoiceFilter.filter
-            : [invoiceFilter.filter];
+          const filters = (
+            Array.isArray(invoiceFilter.filter)
+              ? invoiceFilter.filter
+              : [invoiceFilter.filter]
+          ).map((f) => f.toUpperCase());
 
           const conditions: Prisma.OrderWhereInput[] = [];
 
@@ -185,16 +187,30 @@ export class PrismaOrdersRepository implements OrdersRepository {
             status: { in: statuses },
           };
         },
-        start_date: async (startDate) => ({
-          created_at: {
-            gte: new Date(startDate.filter as string),
-          },
-        }),
-        end_date: async (endDate) => ({
-          created_at: {
-            lte: new Date(endDate.filter as string),
-          },
-        }),
+        date: async (date) => {
+          if (!date.filter) {
+            return {};
+          }
+
+          const { start, end } = date.filter as {
+            start?: string;
+            end?: string;
+          };
+
+          const conditions: any = {};
+
+          if (start) {
+            conditions.gte = new Date(start);
+          }
+
+          if (end) {
+            conditions.lte = new Date(end);
+          }
+
+          return conditions.gte || conditions.lte
+            ? { created_at: conditions }
+            : {};
+        },
       },
     });
 
