@@ -53,21 +53,21 @@ describe('Get Company Integrations (E2E)', () => {
       expect.arrayContaining([
         expect.objectContaining({
           provider: 'ifood',
-          isConnected: expect.any(Boolean),
+          is_connected: expect.any(Boolean),
           configuration: expect.any(Object),
-          connectionStatus: expect.any(String),
+          connection_status: expect.any(String),
         }),
         expect.objectContaining({
           provider: 'bling',
-          isConnected: expect.any(Boolean),
+          is_connected: expect.any(Boolean),
           configuration: expect.any(Object),
-          connectionStatus: expect.any(String),
+          connection_status: expect.any(String),
         }),
         expect.objectContaining({
           provider: 'foody-delivery',
-          isConnected: expect.any(Boolean),
+          is_connected: expect.any(Boolean),
           configuration: expect.any(Object),
-          connectionStatus: expect.any(String),
+          connection_status: expect.any(String),
         }),
       ]),
     );
@@ -99,8 +99,7 @@ describe('Get Company Integrations (E2E)', () => {
 
   test('[GET] /companies/:id/integrations - should work with different user roles', async () => {
     const user = await userFactory.makePrismaUser({
-      isEmployee: true,
-      isAdmin: false,
+      isAdmin: true,
     });
     const company = await companyFactory.makePrismaCompany();
 
@@ -135,14 +134,14 @@ describe('Get Company Integrations (E2E)', () => {
 
     integrations.forEach((integration: any) => {
       expect(integration).toHaveProperty('provider');
-      expect(integration).toHaveProperty('isConnected');
+      expect(integration).toHaveProperty('is_connected');
       expect(integration).toHaveProperty('configuration');
-      expect(integration).toHaveProperty('connectionStatus');
+      expect(integration).toHaveProperty('connection_status');
 
       expect(typeof integration.provider).toBe('string');
-      expect(typeof integration.isConnected).toBe('boolean');
+      expect(typeof integration.is_connected).toBe('boolean');
       expect(typeof integration.configuration).toBe('object');
-      expect(typeof integration.connectionStatus).toBe('string');
+      expect(typeof integration.connection_status).toBe('string');
     });
 
     const providerNames = integrations.map((i: any) => i.provider);

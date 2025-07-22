@@ -4,7 +4,7 @@ import { Controller, Get, Param } from '@nestjs/common';
 
 @Controller('/companies/:id/integrations')
 @Roles(['admin'])
-export class CompanyIntegrationsController {
+export class GetCompanyIntegrationsController {
   constructor(
     private readonly getCompanyIntegrations: GetCompanyIntegrationsUseCase,
   ) {}
