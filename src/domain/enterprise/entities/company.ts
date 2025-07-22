@@ -23,8 +23,6 @@ export interface CompanyProps {
   createdAt: Date;
   updatedAt?: Date | null;
   deletedAt?: Date | null;
-  ifoodId?: string;
-  ifoodUseDelivery?: boolean;
 }
 
 export class Company extends Entity<CompanyProps> {

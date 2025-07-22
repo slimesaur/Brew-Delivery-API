@@ -29,7 +29,10 @@ export class IFoodProccessEvent {
     private groceries: IfoodGroceries,
   ) {}
 
-  public async execute(event: IEventIFood): Promise<{
+  public async execute(
+    event: IEventIFood,
+    companyId: string,
+  ): Promise<{
     status: number;
     error?: string;
   }> {
@@ -42,7 +45,7 @@ export class IFoodProccessEvent {
       event.code === Events.PLACED ||
       event.code === Events.SEPARATION_ENDED
     ) {
-      return await this.createOrder(event);
+      return await this.createOrder(event, companyId);
     } else {
       return await this.createEvent(event);
     }
@@ -77,7 +80,10 @@ export class IFoodProccessEvent {
     return { status: HttpStatus.ACCEPTED };
   }
 
-  private async createOrder(event: IEventIFood<'PLACED'>): Promise<{
+  private async createOrder(
+    event: IEventIFood<'PLACED'>,
+    companyId: string,
+  ): Promise<{
     status: number;
     error?: string;
   }> {
@@ -90,8 +96,8 @@ export class IFoodProccessEvent {
       return { status: HttpStatus.ACCEPTED };
     }
 
-    const company = await this.companiesRepository.findByIfoodId(
-      event.merchantId,
+    const company = await this.companiesRepository.findById(
+      order?.get('companyId')?.toString() || companyId,
     );
 
     if (!company) {
@@ -108,7 +114,9 @@ export class IFoodProccessEvent {
     let orderDetails: IOrderDetails;
 
     try {
-      const { data } = await this.service.api.get(uri);
+      const api = await this.service.getApiForCompany(company.id.toString());
+
+      const { data } = await api.get(uri);
 
       orderDetails = data;
     } catch (error) {

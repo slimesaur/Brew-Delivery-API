@@ -1,6 +1,6 @@
 import { Either } from '@/core/either';
 import { AppError } from '@/core/errors/app-error';
-import { Order } from '@/domain/enterprise/entities';
+import { Company, Order } from '@/domain/enterprise/entities';
 
 export interface CancelationReason {
   cancelCodeId: string;
@@ -17,12 +17,12 @@ export type Result<T = null> = Either<AppError, T>;
 export abstract class OrderChannelIntegration {
   abstract getCompanyStatus(
     provider: string,
-    merchantId: string,
+    company: Company,
   ): Promise<Result<any>>;
 
   abstract deleteInterruption(
     provider: string,
-    merchantId: string,
+    company: Company,
     interruptionId: string,
   ): Promise<Result>;
 
@@ -50,18 +50,21 @@ export abstract class OrderChannelIntegration {
 
   abstract acceptDispute(
     provider: string,
+    order: Order,
     disputeId: string,
     data?: any,
   ): Promise<Result>;
 
   abstract rejectDispute(
     provider: string,
+    order: Order,
     disputeId: string,
     reason: string,
   ): Promise<Result>;
 
   abstract provideAlternativeDispute(
     provider: string,
+    order: Order,
     disputeId: string,
     alternativeId: string,
     data: any,

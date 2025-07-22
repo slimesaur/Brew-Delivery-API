@@ -58,12 +58,6 @@ export class PrismaCompanyMapper extends Mapper<
       defaultDomain: undefined,
     },
     { domainKey: 'isOpen', prismaKey: 'is_open' },
-    { domainKey: 'ifoodId', prismaKey: 'ifood_id', defaultDomain: undefined },
-    {
-      domainKey: 'ifoodUseDelivery',
-      prismaKey: 'ifood_use_delivery',
-      defaultDomain: false,
-    },
   ];
 
   toDomain(raw: PrismaCompany): Company {

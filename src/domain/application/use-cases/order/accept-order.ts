@@ -7,7 +7,6 @@ import {
 import { Order } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { DeliveryService } from '../../delivery';
 import { OrderChannelIntegration } from '../../integrations';
 import {
   CompaniesRepository,

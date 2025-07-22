@@ -52,6 +52,7 @@ export class RejectDisputeUseCase {
 
     const result = await this.orderChannel.rejectDispute(
       order.get('provider'),
+      order,
       disputeId,
       reason,
     );

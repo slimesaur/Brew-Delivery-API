@@ -2,8 +2,11 @@ import {
   AuthIntegration,
   AuthParams,
   AuthResponse,
+  Credentials,
   WebhookResponse,
 } from '@/domain/application/integrations';
+import { MetadataRepository } from '@/domain/application/repositories';
+import { Metadata } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
@@ -11,27 +14,83 @@ import { IFoodService } from '../auth/api.service';
 
 @Injectable()
 export class IFoodAuthIntegrations extends AuthIntegration {
+  private readonly METADATA_KEY = 'ifood-integration';
+  private readonly METADATA_PROVIDER = 'ifood';
   private readonly logger = new Logger(IFoodAuthIntegrations.name);
 
-  constructor(private service: IFoodService) {
+  constructor(
+    private service: IFoodService,
+    private metadataRepository: MetadataRepository,
+  ) {
     super();
   }
 
-  async configureCredentials(): Promise<boolean> {
+  async configureCredentials({
+    credentials,
+    company,
+  }: Credentials): Promise<boolean> {
+    const { ifoodId, storeType, useIfoodDelivery } = credentials;
+
+    if (!ifoodId || !storeType) {
+      this.logger.error(
+        `Invalid credentials for company ${company!.id.toString()}`,
+      );
+      return false;
+    }
+
+    const metadatas = await this.metadataRepository.find(
+      this.METADATA_KEY,
+      this.METADATA_PROVIDER,
+      { company: company!.id.toString() },
+    );
+
+    if (metadatas.length) {
+      this.logger.log(`Deleting old metadata: ${metadatas.length}`);
+      await this.metadataRepository.delete(
+        metadatas.map((old) => old.id.toString()),
+      );
+    }
+
+    const metadata = Metadata.create({
+      provider: this.METADATA_PROVIDER,
+      code: this.METADATA_KEY,
+      meta: {
+        ifoodId,
+        storeType, // 'food' | 'grocery'
+        useIfoodDelivery: useIfoodDelivery,
+      },
+      companyId: company!.id,
+    });
+
+    await this.metadataRepository.create(metadata);
+
     return true;
   }
 
   async isAuthenticated({ company }: AuthParams): Promise<boolean> {
-    const merchantId = company!.get('ifoodId');
+    const metadatas = await this.metadataRepository.find(
+      this.METADATA_KEY,
+      this.METADATA_PROVIDER,
+      { company: company!.id.toString() },
+    );
 
-    if (!merchantId) return false;
+    if (!metadatas?.length) {
+      return false;
+    }
+
+    const [metadata] = metadatas;
+    const { ifoodId, storeType } = metadata.get('meta');
+
+    if (!ifoodId || !storeType) return false;
 
     const uri = this.service.getPath('MERCHANT_STATUS', {
-      merchantId,
+      merchantId: ifoodId,
     });
 
     try {
-      await this.service.api.get(uri);
+      const api = this.service.api(storeType);
+
+      await api.get(uri);
 
       return true;
     } catch (error) {
@@ -51,10 +110,30 @@ export class IFoodAuthIntegrations extends AuthIntegration {
     }
   }
 
-  async authenticate(): Promise<AuthResponse> {
-    const success = await this.service.forceToken();
+  async authenticate({ company }: AuthParams): Promise<AuthResponse> {
+    const metadatas = await this.metadataRepository.find(
+      this.METADATA_KEY,
+      this.METADATA_PROVIDER,
+      { company: company!.id.toString() },
+    );
 
-    return { success };
+    if (!metadatas?.length) {
+      return { success: false };
+    }
+
+    const [metadata] = metadatas;
+    const { storeType } = metadata.get('meta');
+
+    const success = await this.service.forceToken(storeType);
+
+    return {
+      success,
+      metadata: {
+        storeType,
+        ifoodId: metadata.get('meta').ifoodId,
+        useIfoodDelivery: metadata.get('meta').useIfoodDelivery,
+      },
+    };
   }
 
   async generateAuthorizationUrl(): Promise<string> {

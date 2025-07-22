@@ -27,7 +27,7 @@ export class FoodyDeliveryAuthIntegrations extends AuthIntegration {
     const metadatas = await this.metadataRepository.find(
       this.METADATA_KEY,
       this.METADATA_PROVIDER,
-      company!.id.toString(),
+      { company: company!.id.toString() },
     );
 
     if (metadatas.length) {
@@ -65,7 +65,7 @@ export class FoodyDeliveryAuthIntegrations extends AuthIntegration {
     const token = await this.metadataRepository.find(
       this.METADATA_KEY,
       this.METADATA_PROVIDER,
-      company!.id.toString(),
+      { company: company!.id.toString() },
     );
 
     return Boolean(token?.length);
@@ -75,7 +75,7 @@ export class FoodyDeliveryAuthIntegrations extends AuthIntegration {
     const metadatas = await this.metadataRepository.find(
       this.METADATA_KEY,
       this.METADATA_PROVIDER,
-      company!.id.toString(),
+      { company: company!.id.toString() },
     );
 
     if (!metadatas?.length) {
@@ -102,7 +102,7 @@ export class FoodyDeliveryAuthIntegrations extends AuthIntegration {
     const metadata = await this.metadataRepository.find(
       this.METADATA_KEY,
       this.METADATA_PROVIDER,
-      company!.id.toString(),
+      { company: company!.id.toString() },
     );
 
     if (!metadata?.length) {

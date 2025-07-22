@@ -37,18 +37,6 @@ export class PrismaCompaniesRepository implements CompaniesRepository {
     return new PrismaCompanyMapper().toDomain(company);
   }
 
-  async findByIfoodId(id: string): Promise<Company | null> {
-    const company = await this.prisma.company.findFirst({
-      where: { ifood_id: id },
-    });
-
-    if (!company) {
-      return null;
-    }
-
-    return new PrismaCompanyMapper().toDomain(company);
-  }
-
   async findManyNearby(params: FindManyNearbyParams): Promise<Company[]> {
     const radius = params.radius || 10;
 

@@ -123,7 +123,7 @@ export class FakeDeliveryService implements DeliveryService {
       return left(new ResourceNotFoundError('deliveryId', uid));
     }
 
-    const company = await this.companiesRepository.findByIfoodId(token);
+    const company = await this.companiesRepository.findById(token);
 
     if (!company) {
       return left(new ResourceNotFoundError('token', token));

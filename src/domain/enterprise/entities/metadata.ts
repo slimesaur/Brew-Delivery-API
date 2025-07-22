@@ -12,6 +12,10 @@ export interface MetadataProps {
 }
 
 export class Metadata extends Entity<MetadataProps> {
+  public meta<T = Record<string, any>>() {
+    return this.get('meta') as T;
+  }
+
   static create(
     props: Optional<MetadataProps, 'createdAt'>,
     id?: UniqueEntityID,

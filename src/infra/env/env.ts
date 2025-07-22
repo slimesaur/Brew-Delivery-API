@@ -61,9 +61,16 @@ export const envSchema = z.object({
 
   // ifood
   IFOOD_URL: z.string().url(),
-  IFOOD_WEBHOOK_SECRET: z.string(),
-  IFOOD_CLIENT_ID: z.string(),
-  IFOOD_CLIENT_SECRET: z.string(),
+
+  // ifood food
+  IFOOD_FOOD_WEBHOOK_SECRET: z.string(),
+  IFOOD_FOOD_CLIENT_ID: z.string(),
+  IFOOD_FOOD_CLIENT_SECRET: z.string(),
+
+  // ifood grocery
+  IFOOD_GROCERY_WEBHOOK_SECRET: z.string(),
+  IFOOD_GROCERY_CLIENT_ID: z.string(),
+  IFOOD_GROCERY_CLIENT_SECRET: z.string(),
 
   // bling
   BLING_URL: z.string().url(),

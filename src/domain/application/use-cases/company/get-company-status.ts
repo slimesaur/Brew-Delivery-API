@@ -55,17 +55,13 @@ export class GetCompanyStatusUseCase {
       company = await this.companiesRepository.findById(companyId);
     }
 
-    if (!company || !company.get('ifoodId'))
-      return left(new ResourceNotFoundError('company_id', ''));
+    if (!company) return left(new ResourceNotFoundError('company_id', ''));
 
     if (!user.isAdmin && !user.companyId?.equals(company.id)) {
       return left(new UserWithoutPermissionError());
     }
 
-    const status = await this.orderChannel.getCompanyStatus(
-      provider,
-      company.get('ifoodId') || '',
-    );
+    const status = await this.orderChannel.getCompanyStatus(provider, company);
 
     if (status.isLeft()) {
       return left(status.value);

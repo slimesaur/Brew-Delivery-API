@@ -6,7 +6,8 @@ import {
   Reason,
   Result,
 } from '@/domain/application/integrations';
-import { Order } from '@/domain/enterprise/entities';
+import { MetadataRepository } from '@/domain/application/repositories';
+import { Company, Order } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
@@ -23,17 +24,28 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     private service: IFoodService,
     private validator: IFoodWebhookService,
     private processEvent: IFoodProccessEvent,
+    private metadataRepository: MetadataRepository,
   ) {
     super();
   }
 
-  async getCompanyStatus(_: string, merchantId: string): Promise<Result<any>> {
+  async getCompanyStatus(_: string, company: Company): Promise<Result<any>> {
+    const metadata = await this.metadataRepository.find(
+      'ifood-integration',
+      'ifood',
+      { company: company.id.toString() },
+    );
+
+    if (!metadata?.length) return left(new BadError('Empresa não encontrada'));
+
+    const { ifoodId, storeType } = metadata[0].meta();
+
     const uri = this.service.getPath('MERCHANT_STATUS', {
-      merchantId,
+      merchantId: ifoodId,
     });
 
     try {
-      const { data } = await this.service.api.get(uri);
+      const { data } = await this.service.api(storeType).get(uri);
 
       return right(data);
     } catch (error) {
@@ -49,16 +61,26 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
 
   async deleteInterruption(
     _: string,
-    merchantId: string,
+    company: Company,
     interruptionId: string,
   ): Promise<Result> {
+    const metadata = await this.metadataRepository.find(
+      'ifood-integration',
+      'ifood',
+      { company: company.id.toString() },
+    );
+
+    if (!metadata?.length) return left(new BadError('Empresa não encontrada'));
+
+    const { ifoodId, storeType } = metadata[0].meta();
+
     const uri = this.service.getPath('INTERRUPTION_DELETE', {
       interruptionId: interruptionId,
-      merchantId,
+      merchantId: ifoodId,
     });
 
     try {
-      await this.service.api.delete(uri);
+      await this.service.api(storeType).delete(uri);
 
       return right(null);
     } catch (error) {
@@ -76,7 +98,10 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     });
 
     try {
-      await this.service.api.post(uri);
+      const api = await this.service.getApiForCompany(
+        order.get('companyId').toString(),
+      );
+      await api.post(uri);
 
       return right(null);
     } catch (error) {
@@ -105,7 +130,10 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     if (!uri) return right(null);
 
     try {
-      await this.service.api.post(uri);
+      const api = await this.service.getApiForCompany(
+        order.get('companyId').toString(),
+      );
+      await api.post(uri);
 
       return right(null);
     } catch (error) {
@@ -136,7 +164,10 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     if (!uri) return right(null);
 
     try {
-      await this.service.api.post(uri);
+      const api = await this.service.getApiForCompany(
+        order.get('companyId').toString(),
+      );
+      await api.post(uri);
 
       return right(null);
     } catch (error) {
@@ -181,7 +212,10 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     if (!uri) return right(null);
 
     try {
-      await this.service.api.post(uri);
+      const api = await this.service.getApiForCompany(
+        order.get('companyId').toString(),
+      );
+      await api.post(uri);
 
       return right(null);
     } catch (error) {
@@ -202,7 +236,10 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     });
 
     try {
-      const { data } = await this.service.api.get(uri);
+      const api = await this.service.getApiForCompany(
+        order.get('companyId').toString(),
+      );
+      const { data } = await api.get(uri);
 
       return right(data);
     } catch (error) {
@@ -226,7 +263,10 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     });
 
     try {
-      await this.service.api.post(uri, reason);
+      const api = await this.service.getApiForCompany(
+        order.get('companyId').toString(),
+      );
+      await api.post(uri, reason);
 
       return right(null);
     } catch (error) {
@@ -240,6 +280,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
 
   async acceptDispute(
     _: string,
+    order: Order,
     disputeId: string,
     data: any,
   ): Promise<Result> {
@@ -248,7 +289,10 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     });
 
     try {
-      await this.service.api.post(uri, data);
+      const api = await this.service.getApiForCompany(
+        order.get('companyId').toString(),
+      );
+      await api.post(uri, data);
 
       return right(null);
     } catch (error) {
@@ -262,6 +306,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
 
   async rejectDispute(
     _: string,
+    order: Order,
     disputeId: string,
     reason: string,
   ): Promise<Result> {
@@ -270,7 +315,11 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     });
 
     try {
-      await this.service.api.post(uri, {
+      const api = await this.service.getApiForCompany(
+        order.get('companyId').toString(),
+      );
+
+      await api.post(uri, {
         reason,
       });
 
@@ -286,6 +335,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
 
   async provideAlternativeDispute(
     _: string,
+    order: Order,
     disputeId: string,
     alternativeId: string,
     data: any,
@@ -296,7 +346,10 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     });
 
     try {
-      await this.service.api.post(uri, data);
+      const api = await this.service.getApiForCompany(
+        order.get('companyId').toString(),
+      );
+      await api.post(uri, data);
 
       return right(null);
     } catch (error) {
@@ -346,10 +399,14 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
         return left(new BadError('Ja foi finalizada a separação de itens'));
       }
 
+      const api = await this.service.getApiForCompany(
+        order.get('companyId').toString(),
+      );
+
       if (data.quantity <= 0) {
-        await this.service.api.delete(uri);
+        await api.delete(uri);
       } else {
-        await this.service.api.patch(uri, data);
+        await api.patch(uri, data);
       }
 
       return right(null);
@@ -378,7 +435,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
   ): Promise<Result<{ data: any; code: number; redirect?: string }>> {
     const signature = headers['x-ifood-signature'];
 
-    const { status, error, event } = await this.validator.execute(
+    const { status, error, event, companyId } = await this.validator.execute(
       body,
       rawBody,
       signature,
@@ -390,7 +447,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
 
     this.logger.log(event);
 
-    const data = await this.processEvent.execute(event);
+    const data = await this.processEvent.execute(event, companyId);
 
     return right({ code: data.status, data: { error: data.error } });
   }

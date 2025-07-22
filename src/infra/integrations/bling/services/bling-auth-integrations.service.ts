@@ -33,7 +33,7 @@ export class BlingAuthIntegrations extends AuthIntegration {
     const metadatas = await this.metadataRepository.find(
       METADATA_KEY,
       METADATA_PROVIDER,
-      company!.id.toString(),
+      { company: company!.id.toString() },
     );
 
     if (metadatas.length) {
@@ -76,7 +76,7 @@ export class BlingAuthIntegrations extends AuthIntegration {
     const metadata = await this.metadataRepository.find(
       METADATA_KEY,
       METADATA_PROVIDER,
-      company!.id.toString(),
+      { company: company!.id.toString() },
     );
 
     if (!metadata.length) {

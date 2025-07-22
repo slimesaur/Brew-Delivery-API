@@ -66,7 +66,7 @@ export class BlingAuthService {
     const storages = await this.metadataRepository.find(
       this.METADATA_KEY_TOKEN,
       this.METADATA_PROVIDER,
-      companyId,
+      { company: companyId },
     );
 
     const hasTokenValid = storages.find((old) => {
@@ -102,7 +102,7 @@ export class BlingAuthService {
     const auth = await this.metadataRepository.find(
       this.METADATA_KEY,
       this.METADATA_PROVIDER,
-      companyId,
+      { company: companyId },
     );
 
     if (!auth.length) {

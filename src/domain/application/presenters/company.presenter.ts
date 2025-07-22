@@ -20,8 +20,6 @@ class Presenter {
       postal_code: company.get('postalCode'),
       state: company.get('state'),
       created_at: company.get('createdAt'),
-      ifood_id: company.get('ifoodId'),
-      ifood_use_delivery: company.get('ifoodUseDelivery'),
       updated_at: company.get('updatedAt') || undefined,
       deleted_at: company.get('deletedAt') || undefined,
       is_open: company.get('isOpen'),

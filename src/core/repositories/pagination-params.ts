@@ -1,7 +1,7 @@
 export interface PaginationParamsOptions<T extends string, Y extends string> {
   company?: string;
-  page: number;
-  limit: number;
+  page?: number;
+  limit?: number;
   search?: string;
   filter?: Partial<
     Record<

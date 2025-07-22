@@ -8,28 +8,44 @@ import { Routes } from '../dtos';
 
 @Injectable()
 export class IFoodAuthService {
-  private readonly METADATA_KEY = 'ifood-auth';
   private readonly METADATA_PROVIDER = 'ifood';
   private readonly logger = new Logger(IFoodAuthService.name);
-  private readonly clientId: string;
-  private readonly clientSecret: string;
   private readonly api: AxiosInstance;
 
   constructor(
     private envService: EnvService,
     private metadataRepository: MetadataRepository,
   ) {
-    this.clientId = this.envService.get('IFOOD_CLIENT_ID');
-    this.clientSecret = this.envService.get('IFOOD_CLIENT_SECRET');
     this.api = axios.create({
       baseURL: this.envService.get('IFOOD_URL'),
     });
+  }
+
+  private getCredentials(storeType: 'food' | 'grocery') {
+    if (storeType === 'food') {
+      return {
+        clientId: this.envService.get('IFOOD_FOOD_CLIENT_ID'),
+        clientSecret: this.envService.get('IFOOD_FOOD_CLIENT_SECRET'),
+        webhookSecret: this.envService.get('IFOOD_FOOD_WEBHOOK_SECRET'),
+      };
+    } else {
+      return {
+        clientId: this.envService.get('IFOOD_GROCERY_CLIENT_ID'),
+        clientSecret: this.envService.get('IFOOD_GROCERY_CLIENT_SECRET'),
+        webhookSecret: this.envService.get('IFOOD_GROCERY_WEBHOOK_SECRET'),
+      };
+    }
+  }
+
+  private getMetadataKey(storeType: 'food' | 'grocery') {
+    return `ifood-auth-${storeType}`;
   }
 
   async execute(
     token?: string,
     expiresAt?: Date,
     force = false,
+    storeType: 'food' | 'grocery' = 'food',
   ): Promise<{ token: string; expiresAt: Date; diff: boolean }> {
     const now = new Date();
 
@@ -41,8 +57,9 @@ export class IFoodAuthService {
       return { token, expiresAt, diff: false };
     }
 
+    const metadataKey = this.getMetadataKey(storeType);
     const storages = await this.metadataRepository.find(
-      this.METADATA_KEY,
+      metadataKey,
       this.METADATA_PROVIDER,
     );
 
@@ -77,10 +94,11 @@ export class IFoodAuthService {
     }
 
     try {
+      const credentials = this.getCredentials(storeType);
       const payload = {
         grantType: 'client_credentials',
-        clientId: this.clientId,
-        clientSecret: this.clientSecret,
+        clientId: credentials.clientId,
+        clientSecret: credentials.clientSecret,
       };
 
       this.logger.log(`Authenticating with iFood API: ${Routes.AUTH}`);
@@ -97,7 +115,7 @@ export class IFoodAuthService {
 
       const token = Metadata.create({
         provider: this.METADATA_PROVIDER,
-        code: this.METADATA_KEY,
+        code: metadataKey,
         expiresAt,
         meta: data,
         companyId: null,

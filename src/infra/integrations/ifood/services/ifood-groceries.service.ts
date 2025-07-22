@@ -38,7 +38,9 @@ export class IfoodGroceries {
     let orderBag: IOrderBag;
 
     try {
-      const { data } = await this.service.api.get(uri);
+      const api = await this.service.getApiForCompany(company.id.toString());
+
+      const { data } = await api.get(uri);
 
       orderBag = data;
     } catch (error) {

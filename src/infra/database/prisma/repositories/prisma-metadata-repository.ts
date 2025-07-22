@@ -1,9 +1,23 @@
-import { MetadataRepository } from '@/domain/application/repositories/metadata-repository';
+import { PaginationParams } from '@/core/repositories/pagination-params';
+import {
+  MetadataRepository,
+  PaginationMetadataParams,
+} from '@/domain/application/repositories/metadata-repository';
 import { Metadata } from '@/domain/enterprise/entities/metadata';
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 
 import { PrismaMetadataMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
+import { applyFilters } from '../utils/apply-filters';
+
+interface CustomMetadataWhereInput extends Prisma.MetadataWhereInput {
+  equal?: any;
+  contains?: any;
+  starts_with?: any;
+  ends_with?: any;
+  array_contains?: any;
+}
 
 @Injectable()
 export class PrismaMetadataRepository implements MetadataRepository {
@@ -34,14 +48,97 @@ export class PrismaMetadataRepository implements MetadataRepository {
   async find(
     code: string,
     provider: string,
-    companyId?: string,
+    params?: PaginationMetadataParams,
   ): Promise<Metadata[]> {
-    const metadata = await this.prisma.metadata.findMany({
-      where: {
-        code,
-        provider,
-        company_id: companyId || null,
+    const { filter, company } = new PaginationParams(params);
+
+    let key = filter?.key ? filter?.key : undefined;
+
+    if (key) {
+      key = Array.isArray(key) ? key : [key];
+    }
+    const hasKey = key && Array.isArray(key) && key.length > 0;
+
+    function getIfHasKey<T>(filter: T) {
+      return hasKey ? filter : {};
+    }
+
+    const where = await applyFilters<CustomMetadataWhereInput>({
+      appliedFiltersInput: {
+        company_id: company || filter?.companyId,
+        equal: hasKey ? filter?.equal : undefined,
+        contains: hasKey ? filter?.contains : undefined,
+        starts_with: hasKey ? filter?.startsWith : undefined,
+        ends_with: hasKey ? filter?.endsWith : undefined,
+        array_contains: hasKey ? filter?.arrayContains : undefined,
+        code: code,
+        provider: provider,
       },
+      availableFilters: {
+        code: async (code) => ({
+          AND: [{ code: code.filter as string }],
+        }),
+        provider: async (provider) => ({
+          AND: [{ provider: provider.filter as string }],
+        }),
+        company_id: async (companyId) => ({
+          AND: [{ company_id: companyId.filter as string }],
+        }),
+        equal: async (equal) =>
+          getIfHasKey({
+            OR: [
+              { meta: { path: [filter!.key], equals: equal.filter as string } },
+            ],
+          }),
+        contains: async (contains) =>
+          getIfHasKey({
+            OR: [
+              {
+                meta: {
+                  path: [filter!.key],
+                  contains: contains.filter as string,
+                },
+              },
+            ],
+          }),
+        starts_with: async (startsWith) =>
+          getIfHasKey({
+            OR: [
+              {
+                meta: {
+                  path: [filter!.key],
+                  startsWith: startsWith.filter as string,
+                },
+              },
+            ],
+          }),
+        ends_with: async (endsWith) =>
+          getIfHasKey({
+            OR: [
+              {
+                meta: {
+                  path: [filter!.key],
+                  endsWith: endsWith.filter as string,
+                },
+              },
+            ],
+          }),
+        array_contains: async (arrayContains) =>
+          getIfHasKey({
+            OR: [
+              {
+                meta: {
+                  path: [filter!.key],
+                  array_contains: arrayContains.filter as string,
+                },
+              },
+            ],
+          }),
+      },
+    });
+
+    const metadata = await this.prisma.metadata.findMany({
+      where,
     });
 
     if (!metadata) {

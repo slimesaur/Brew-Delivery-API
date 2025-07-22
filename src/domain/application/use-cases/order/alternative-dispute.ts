@@ -54,6 +54,7 @@ export class AlternativeDisputeUseCase {
 
     const result = await this.orderChannel.provideAlternativeDispute(
       order.get('provider'),
+      order,
       disputeId,
       alternativeId,
       data,

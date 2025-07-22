@@ -3,7 +3,7 @@ import {
   OrderChannelIntegration,
   Reason,
 } from '@/domain/application/integrations';
-import { Order } from '@/domain/enterprise/entities';
+import { Company, Order } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
 import { IFoodChannelIntegrations } from './ifood/services/ifood-channel-integrations.service';
@@ -24,18 +24,18 @@ export class IntegrationsService extends OrderChannelIntegration {
     }
   }
 
-  async getCompanyStatus(provider: string, merchantId: string) {
-    return this.getIntegration(provider).getCompanyStatus(provider, merchantId);
+  async getCompanyStatus(provider: string, company: Company) {
+    return this.getIntegration(provider).getCompanyStatus(provider, company);
   }
 
   async deleteInterruption(
     provider: string,
-    merchantId: string,
+    company: Company,
     interruptionId: string,
   ) {
     return this.getIntegration(provider).deleteInterruption(
       provider,
-      merchantId,
+      company,
       interruptionId,
     );
   }
@@ -75,13 +75,23 @@ export class IntegrationsService extends OrderChannelIntegration {
     );
   }
 
-  async acceptDispute(provider: string, disputeId: string) {
-    return this.getIntegration(provider).acceptDispute(provider, disputeId);
+  async acceptDispute(provider: string, order: Order, disputeId: string) {
+    return this.getIntegration(provider).acceptDispute(
+      provider,
+      order,
+      disputeId,
+    );
   }
 
-  async rejectDispute(provider: string, disputeId: string, reason: string) {
+  async rejectDispute(
+    provider: string,
+    order: Order,
+    disputeId: string,
+    reason: string,
+  ) {
     return this.getIntegration(provider).rejectDispute(
       provider,
+      order,
       disputeId,
       reason,
     );
@@ -89,12 +99,14 @@ export class IntegrationsService extends OrderChannelIntegration {
 
   async provideAlternativeDispute(
     provider: string,
+    order: Order,
     disputeId: string,
     alternativeId: string,
     data: any,
   ) {
     return this.getIntegration(provider).provideAlternativeDispute(
       provider,
+      order,
       disputeId,
       alternativeId,
       data,

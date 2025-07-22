@@ -52,6 +52,7 @@ export class AcceptDisputeUseCase {
 
     const result = await this.orderChannel.acceptDispute(
       order.get('provider'),
+      order,
       disputeId,
       data,
     );

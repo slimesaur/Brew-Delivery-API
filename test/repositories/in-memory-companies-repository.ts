@@ -26,16 +26,6 @@ export class InMemoryCompaniesRepository implements CompaniesRepository {
     });
   }
 
-  async findByIfoodId(id: string): Promise<Company | null> {
-    const company = this.items.find((item) => item.props.ifoodId === id);
-
-    if (!company) {
-      return null;
-    }
-
-    return company;
-  }
-
   async findMany(params: PaginationCompanyParams) {
     const { page, limit } = new PaginationParams(params);
 

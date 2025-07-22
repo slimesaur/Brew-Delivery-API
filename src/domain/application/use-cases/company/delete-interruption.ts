@@ -59,7 +59,7 @@ export class DeleteInterruptionUseCase {
       company = await this.companiesRepository.findById(companyId);
     }
 
-    if (!company || !company.get('ifoodId')) {
+    if (!company) {
       return left(new ResourceNotFoundError('company_id', ''));
     }
 
@@ -69,7 +69,7 @@ export class DeleteInterruptionUseCase {
 
     const result = await this.orderChannel.deleteInterruption(
       provider,
-      company.get('ifoodId') || '',
+      company,
       interruptionId,
     );
 
