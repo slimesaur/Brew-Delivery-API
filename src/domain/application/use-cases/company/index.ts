@@ -6,3 +6,4 @@ export { ToggleCompanyUseCase } from './toggle-company';
 export { ToggleStatusCompanyUseCase } from './toggle-status-company';
 export { GetCompanyStatusUseCase } from './get-company-status';
 export { DeleteInterruptionUseCase } from './delete-interruption';
+export * from './integration';

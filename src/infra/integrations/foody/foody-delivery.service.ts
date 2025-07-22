@@ -3,11 +3,13 @@ import {
   AuthParams,
   AuthResponse,
   Credentials,
+  ProviderConfiguration,
   WebhookRequest,
   WebhookResponse,
 } from '@/domain/application/integrations';
 import { MetadataRepository } from '@/domain/application/repositories';
 import { Metadata } from '@/domain/enterprise/entities';
+import { hideToken } from '@/utils/hide-token';
 import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
@@ -118,5 +120,42 @@ export class FoodyDeliveryAuthIntegrations extends AuthIntegration {
     }
 
     return { success: true };
+  }
+
+  async getProviderConfigurations({
+    company,
+    provider,
+  }: AuthParams): Promise<ProviderConfiguration> {
+    const metadatas = await this.metadataRepository.find(
+      this.METADATA_KEY,
+      this.METADATA_PROVIDER,
+      { company: company!.id.toString() },
+    );
+
+    if (!metadatas?.length) {
+      return {
+        provider: 'foody-delivery',
+        isConnected: false,
+        configuration: {},
+        connectionStatus: 'Not configured',
+      };
+    }
+
+    const [metadata] = metadatas;
+    const { token, webhook } = metadata.get('meta');
+
+    const isConnected = await this.isAuthenticated({ provider, company });
+
+    return {
+      provider: 'foody-delivery',
+      isConnected,
+      configuration: {
+        token: hideToken(token),
+        webhook: hideToken(webhook),
+      },
+      connectionStatus: isConnected
+        ? 'Connected'
+        : 'Configuration exists but connection failed',
+    };
   }
 }

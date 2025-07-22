@@ -21,10 +21,20 @@ export interface WebhookResponse {
   redirect?: string;
 }
 
+export interface ProviderConfiguration {
+  provider: string;
+  isConnected: boolean;
+  configuration: Record<string, any>;
+  connectionStatus?: string;
+}
+
 export abstract class AuthIntegration {
   abstract configureCredentials(data: Credentials): Promise<boolean>;
   abstract generateAuthorizationUrl(data: AuthParams): Promise<string | null>;
   abstract isAuthenticated(data: AuthParams): Promise<boolean>;
   abstract authenticate(data: AuthParams): Promise<AuthResponse>;
   abstract callback(data: WebhookRequest): Promise<WebhookResponse>;
+  abstract getProviderConfigurations(
+    data: AuthParams,
+  ): Promise<ProviderConfiguration>;
 }

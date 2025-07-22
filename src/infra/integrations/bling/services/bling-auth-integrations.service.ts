@@ -3,11 +3,13 @@ import {
   AuthParams,
   AuthResponse,
   Credentials,
+  ProviderConfiguration,
   WebhookRequest,
   WebhookResponse,
 } from '@/domain/application/integrations';
 import { MetadataRepository } from '@/domain/application/repositories';
 import { Metadata } from '@/domain/enterprise/entities';
+import { hideToken } from '@/utils/hide-token';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { BlingService } from '../auth/api.service';
@@ -97,5 +99,45 @@ export class BlingAuthIntegrations extends AuthIntegration {
     const redirect = await this.oauth.execute(state, code);
 
     return { success: true, redirect };
+  }
+
+  async getProviderConfigurations({
+    provider,
+    company,
+  }: AuthParams): Promise<ProviderConfiguration> {
+    const metadatas = await this.metadataRepository.find(
+      METADATA_KEY,
+      METADATA_PROVIDER,
+      { company: company!.id.toString() },
+    );
+
+    if (!metadatas?.length) {
+      return {
+        provider: 'bling',
+        isConnected: false,
+        configuration: {},
+        connectionStatus: 'Not configured',
+      };
+    }
+
+    const [metadata] = metadatas;
+    const { clientId, clientSecret } = metadata.get('meta');
+
+    const isConnected = await this.isAuthenticated({ provider, company });
+    const token = await this.service.getToken(company!.id.toString());
+
+    return {
+      provider: 'bling',
+      isConnected,
+      configuration: {
+        clientId,
+        clientSecret: hideToken(clientSecret),
+        hasToken: Boolean(token.token),
+        tokenExpiration: token.expiresAt,
+      },
+      connectionStatus: isConnected
+        ? 'Connected'
+        : 'Configuration exists but not authenticated',
+    };
   }
 }

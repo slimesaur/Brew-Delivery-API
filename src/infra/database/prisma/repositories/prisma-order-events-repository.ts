@@ -22,7 +22,7 @@ export class PrismaOrderEventsRepository implements OrderEventsRepository {
     const where = await applyFilters<Prisma.OrderEventWhereInput>({
       appliedFiltersInput: {
         processed: !filter?.pendingEvents,
-        order: company ? { order: { company_id: company } } : undefined,
+        order: company ? { company_id: company } : undefined,
       },
       availableFilters: {
         order: async (order) => ({

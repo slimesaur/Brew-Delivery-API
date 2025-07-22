@@ -4,6 +4,7 @@ import {
   AuthParams,
   AuthResponse,
   Credentials,
+  ProviderConfiguration,
   WebhookRequest,
   WebhookResponse,
 } from '@/domain/application/integrations';
@@ -54,5 +55,11 @@ export class AuthIntegrationService extends AuthIntegration {
 
   async callback(data: WebhookRequest): Promise<WebhookResponse> {
     return this.getIntegration(data.provider).callback(data);
+  }
+
+  async getProviderConfigurations(
+    data: AuthParams,
+  ): Promise<ProviderConfiguration> {
+    return this.getIntegration(data.provider).getProviderConfigurations(data);
   }
 }

@@ -3,6 +3,7 @@ import {
   AuthParams,
   AuthResponse,
   Credentials,
+  ProviderConfiguration,
   WebhookResponse,
 } from '@/domain/application/integrations';
 import { MetadataRepository } from '@/domain/application/repositories';
@@ -142,5 +143,45 @@ export class IFoodAuthIntegrations extends AuthIntegration {
 
   async callback(): Promise<WebhookResponse> {
     return { success: false, redirect: 'https://portal.ifood.com.br' };
+  }
+
+  async getProviderConfigurations({
+    company,
+  }: AuthParams): Promise<ProviderConfiguration> {
+    const metadatas = await this.metadataRepository.find(
+      this.METADATA_KEY,
+      this.METADATA_PROVIDER,
+      { company: company!.id.toString() },
+    );
+
+    if (!metadatas?.length) {
+      return {
+        provider: 'ifood',
+        isConnected: false,
+        configuration: {},
+        connectionStatus: 'Not configured',
+      };
+    }
+
+    const [metadata] = metadatas;
+    const { ifoodId, storeType, useIfoodDelivery } = metadata.get('meta');
+
+    const isConnected = await this.isAuthenticated({
+      provider: 'ifood',
+      company,
+    });
+
+    return {
+      provider: 'ifood',
+      isConnected,
+      configuration: {
+        ifoodId,
+        storeType,
+        useIfoodDelivery,
+      },
+      connectionStatus: isConnected
+        ? 'Connected'
+        : 'Configuration exists but connection failed',
+    };
   }
 }
