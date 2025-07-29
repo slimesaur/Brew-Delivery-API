@@ -247,7 +247,10 @@ export class IfoodGroceries {
       name: 'Webhook iFood Event',
       description: 'iFood event received',
       code: event.code,
-      metadata: event,
+      metadata: {
+        ...event,
+        metadata: { detail: orderDetails, bag: orderBag },
+      },
       processed: true,
     });
 
