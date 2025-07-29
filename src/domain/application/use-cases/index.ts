@@ -1,5 +1,6 @@
 export * from './auth';
 export * from './user';
+export * from './user-identifier';
 export * from './notification';
 export * from './category';
 export * from './company';
