@@ -44,10 +44,30 @@ model User {
   bans            Ban[]
   OrderCoupon     OrderCoupon[]
   metrics         CompanyUserMetrics[]
+  identifiers     UserIdentifier[]
 
   @@index([phone])
   @@index([company_id])
   @@map("users")
+}
+
+model UserIdentifier {
+  id         String   @id @default(uuid())
+  value      String // The identifier value (e.g., iFood customer ID, CPF, email, phone)
+  type       String // The identifier type (e.g., "IFOOD_CUSTOMER_ID", "CPF", "EMAIL", "PHONE")
+  user_id    String
+  company_id String?
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @updatedAt
+
+  user    User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  company Company? @relation(fields: [company_id], references: [id], onDelete: Cascade)
+
+  @@unique([value, type, company_id])
+  @@index([user_id])
+  @@index([company_id])
+  @@index([type, value])
+  @@map("user_identifiers")
 }
 
 model Company {
@@ -76,15 +96,16 @@ model Company {
   ifood_id           String?
   ifood_use_delivery Boolean? @default(false)
 
-  users     User[]
-  products  ProductProduct[]
-  orders    Order[]
-  lines     OrderLine[]
-  payments  Payment[]
-  freights  Freight[]
-  metadatas Metadata[]
-  sequences Sequence[]
-  metrics   CompanyUserMetrics[]
+  users       User[]
+  products    ProductProduct[]
+  orders      Order[]
+  lines       OrderLine[]
+  payments    Payment[]
+  freights    Freight[]
+  metadatas   Metadata[]
+  sequences   Sequence[]
+  metrics     CompanyUserMetrics[]
+  identifiers UserIdentifier[]
 
   @@index([city, state, country])
   @@index([latitude, longitude])

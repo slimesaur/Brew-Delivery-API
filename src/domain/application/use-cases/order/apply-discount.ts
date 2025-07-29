@@ -84,8 +84,8 @@ export class ApplyDiscount {
 
       // Requisitos de pedidos mínimos do usuário
       if (foundCoupon.minimumOrders) {
-        const totalPurchases = user?.props?.totalPurchases || 0;
-        if (totalPurchases < foundCoupon.minimumOrders) {
+        const totalOrders = user?.props?.totalOrders || 0;
+        if (totalOrders < foundCoupon.minimumOrders) {
           return left(
             new BadError(
               `Necessário ter atingido ${foundCoupon.minimumOrders} pedidos`,

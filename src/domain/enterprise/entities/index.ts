@@ -21,6 +21,7 @@ export * from './payment';
 export * from './product-product';
 export * from './product-template';
 export * from './user';
+export * from './user-identifier';
 export * from './freight';
 export * from './metadata';
 export * from './sequence';

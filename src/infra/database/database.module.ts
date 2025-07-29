@@ -34,6 +34,10 @@ const providers: ClassProvider[] = [
     provide: R.CompanyUserMetricsRepository,
     useClass: P.PrismaCompanyUserMetricsRepository,
   },
+  {
+    provide: R.UserIdentifiersRepository,
+    useClass: P.PrismaUserIdentifiersRepository,
+  },
 ];
 
 @Module({
