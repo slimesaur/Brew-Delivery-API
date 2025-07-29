@@ -20,7 +20,7 @@ export class InMemoryUserIdentifiersRepository
       const matchesValue = item.value === value;
       const matchesType = item.type === type;
       const matchesCompany = companyId
-        ? item.companyId?.equals(companyId) ?? false
+        ? (item.companyId?.equals(companyId) ?? false)
         : item.companyId === null || item.companyId === undefined;
 
       return matchesValue && matchesType && matchesCompany;
@@ -36,7 +36,7 @@ export class InMemoryUserIdentifiersRepository
     return this.items.filter((item) => {
       const matchesUser = item.userId.equals(userId);
       const matchesCompany = companyId
-        ? item.companyId?.equals(companyId) ?? false
+        ? (item.companyId?.equals(companyId) ?? false)
         : true; // Return all if no company filter
 
       return matchesUser && matchesCompany;
@@ -82,7 +82,7 @@ export class InMemoryUserIdentifiersRepository
       const matchesUser = item.userId.equals(userId);
       const matchesType = item.type === type;
       const matchesCompany = companyId
-        ? item.companyId?.equals(companyId) ?? false
+        ? (item.companyId?.equals(companyId) ?? false)
         : item.companyId === null || item.companyId === undefined;
 
       // Keep items that DON'T match all criteria

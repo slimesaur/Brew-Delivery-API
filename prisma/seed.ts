@@ -6,7 +6,7 @@ async function main() {
     where: { email: 'matheuscardozo4@gmail.com' },
     update: {},
     create: {
-      document: '105.682.609-61',
+      document: '10568260961',
       email: 'matheuscardozo4@gmail.com',
       name: 'Matheus Caldeira',
       password: '102030',

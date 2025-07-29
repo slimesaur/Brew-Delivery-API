@@ -10,6 +10,7 @@ import axios from 'axios';
 
 import { IFoodService } from '../auth/api.service';
 import { IEventIFood, IOrderBag, IOrderDetails } from '../dtos';
+import { IfoodUserService } from './ifood-user.service';
 
 @Injectable()
 export class IfoodGroceries {
@@ -20,6 +21,7 @@ export class IfoodGroceries {
     private service: IFoodService,
     private orderRepository: OrdersRepository,
     private productsRepository: ProductTemplatesRepository,
+    private ifoodUserService: IfoodUserService,
   ) {}
 
   public async execute(
@@ -86,6 +88,16 @@ export class IfoodGroceries {
 
     const delivery = orderBag.operationMode.delivery;
     const customer = orderBag.customer;
+
+    const user = await this.ifoodUserService.getUser({
+      id: customer.id,
+      name: customer.name,
+      email: customer.email,
+      phone: customer.phones?.length
+        ? customer.phones[0]?.phone || ''
+        : customer?.localizer?.phone || '',
+      document: customer.document?.value,
+    });
 
     const discount = new Amount();
     const benefits = orderBag.benefit?.benefits?.map((benefit) => ({
@@ -168,6 +180,7 @@ export class IfoodGroceries {
       provider: 'IFOOD',
       createdAt: new Date(orderBag.createdAt || event.createdAt),
       companyId: company.id,
+      clientId: user?.id || null,
       latitude: Number(
         delivery?.destination.latitude || company.get('latitude'),
       ),

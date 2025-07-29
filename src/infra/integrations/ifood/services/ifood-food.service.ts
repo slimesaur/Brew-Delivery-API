@@ -7,6 +7,7 @@ import { Company, Order } from '@/domain/enterprise/entities';
 import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 
 import { DeliveryBy, IEventIFood, IOrderDetails } from '../dtos';
+import { IfoodUserService } from './ifood-user.service';
 
 @Injectable()
 export class IfoodFood {
@@ -16,6 +17,7 @@ export class IfoodFood {
   constructor(
     private orderRepository: OrdersRepository,
     private productsRepository: ProductTemplatesRepository,
+    private ifoodUserService: IfoodUserService,
   ) {}
 
   public async execute(
@@ -53,6 +55,14 @@ export class IfoodFood {
 
     const delivery = orderDetails.delivery;
 
+    // Get or create user
+    const user = await this.ifoodUserService.getUser({
+      id: orderDetails.customer.id,
+      name: orderDetails.customer.name,
+      phone: orderDetails.customer.phone?.number,
+      document: orderDetails.customer.documentNumber,
+    });
+
     const withoutDelivery = Boolean(
       orderDetails.takeout || orderDetails.dineIn,
     );
@@ -73,6 +83,7 @@ export class IfoodFood {
       provider: 'IFOOD',
       createdAt: new Date(orderDetails.createdAt || event.createdAt),
       companyId: company.id,
+      clientId: user?.id || null,
       latitude:
         delivery?.deliveryAddress.coordinates.latitude ||
         company.get('latitude'),

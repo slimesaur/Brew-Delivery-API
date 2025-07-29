@@ -1,5 +1,8 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { UserIdentifier, UserIdentifierProps } from '@/domain/enterprise/entities';
+import {
+  UserIdentifier,
+  UserIdentifierProps,
+} from '@/domain/enterprise/entities';
 import { faker } from '@faker-js/faker';
 
 export function makeUserIdentifier(
