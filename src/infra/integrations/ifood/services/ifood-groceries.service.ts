@@ -5,6 +5,7 @@ import {
   ProductTemplatesRepository,
 } from '@/domain/application/repositories';
 import { Company, Order, OrderProps } from '@/domain/enterprise/entities';
+import { OrderCreatedEvent } from '@/domain/enterprise/events';
 import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 import axios from 'axios';
 
@@ -324,6 +325,7 @@ export class IfoodGroceries {
     if (existingOrder) {
       await this.orderRepository.save(order);
     } else {
+      order.addDomainEvent(new OrderCreatedEvent(order));
       await this.orderRepository.create(order);
     }
 

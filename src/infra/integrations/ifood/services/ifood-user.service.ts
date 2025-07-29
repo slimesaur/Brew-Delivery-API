@@ -85,7 +85,7 @@ export class IfoodUserService {
         name: customerData.name,
         email: email,
         password: hashedPassword,
-        phone: customerData.phone || '+5541000000000',
+        phone: customerData.phone || '',
         document: (customerData.document || '').replaceAll('D', ''),
       });
 

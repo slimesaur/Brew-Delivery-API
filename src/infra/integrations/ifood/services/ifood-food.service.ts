@@ -4,6 +4,7 @@ import {
   ProductTemplatesRepository,
 } from '@/domain/application/repositories';
 import { Company, Order } from '@/domain/enterprise/entities';
+import { OrderCreatedEvent } from '@/domain/enterprise/events';
 import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 
 import { DeliveryBy, IEventIFood, IOrderDetails } from '../dtos';
@@ -59,7 +60,6 @@ export class IfoodFood {
     const user = await this.ifoodUserService.getUser({
       id: orderDetails.customer.id,
       name: orderDetails.customer.name,
-      phone: orderDetails.customer.phone?.number,
       document: orderDetails.customer.documentNumber,
     });
 
@@ -201,6 +201,8 @@ export class IfoodFood {
         },
       });
     });
+
+    order.addDomainEvent(new OrderCreatedEvent(order));
 
     await this.orderRepository.create(order);
 

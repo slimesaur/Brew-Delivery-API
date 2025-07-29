@@ -117,7 +117,7 @@ export abstract class Entity<
     return this._domainEvents;
   }
 
-  protected addDomainEvent(domainEvent: DomainEvent): void {
+  public addDomainEvent(domainEvent: DomainEvent): void {
     const eventIsReplayed = this._domainEvents.some((event) =>
       event.isEqual(domainEvent),
     );

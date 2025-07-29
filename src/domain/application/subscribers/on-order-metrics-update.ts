@@ -3,7 +3,7 @@ import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { DomainEvents } from '@/core/events/domain-events';
 import { EventHandler } from '@/core/events/event-handler';
 import { CompanyUserMetrics } from '@/domain/enterprise/entities';
-import { OrderChangeEvent } from '@/domain/enterprise/events';
+import { OrderCreatedEvent } from '@/domain/enterprise/events';
 import { Injectable } from '@nestjs/common';
 
 import { CompanyUserMetricsRepository } from '../repositories/company-user-metrics-repository';
@@ -19,20 +19,27 @@ export class OnOrderMetricsUpdate implements EventHandler {
   }
 
   setupSubscriptions(): void {
-    DomainEvents.register(this.updateMetrics.bind(this), OrderChangeEvent.name);
+    DomainEvents.register(
+      this.updateMetrics.bind(this),
+      OrderCreatedEvent.name,
+    );
   }
 
-  private async updateMetrics({ order }: OrderChangeEvent) {
-    if (!order.get('clientId')) return;
+  private async updateMetrics({ order }: OrderCreatedEvent) {
+    try {
+      if (!order.get('clientId')) return;
 
-    const userId = order.get('clientId')!.toString();
-    const companyId = order.get('companyId').toString();
-    const orderValue = new Amount(order.get('total'));
-    const orderDate = order.get('createdAt');
+      const userId = order.get('clientId')!.toString();
+      const companyId = order.get('companyId').toString();
+      const orderValue = new Amount(order.get('total'));
+      const orderDate = order.get('createdAt');
 
-    await this.updateCompanyMetrics(userId, companyId, orderValue, orderDate);
+      await this.updateCompanyMetrics(userId, companyId, orderValue, orderDate);
 
-    await this.updateUserGlobalMetrics(userId);
+      await this.updateUserGlobalMetrics(userId);
+    } catch {
+      // console.error(err);
+    }
   }
 
   private async updateCompanyMetrics(
