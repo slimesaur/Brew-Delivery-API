@@ -1,3 +1,4 @@
+import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { User, UserProps } from '@/domain/enterprise/entities/user';
 import { resolveValue } from '@/utils/resolve-value';
@@ -32,7 +33,17 @@ export class PrismaUserMapper extends Mapper<
     },
     { domainKey: 'isBlocked', prismaKey: 'is_blocked' },
     { domainKey: 'lastPurchaseDate', prismaKey: 'last_purchase_date' },
-    { domainKey: 'totalPurchases', prismaKey: 'total_purchases' },
+    {
+      domainKey: 'totalPurchases',
+      prismaKey: 'total_purchases',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
+    { domainKey: 'totalOrders', prismaKey: 'total_orders' },
+    {
+      domainKey: 'averageTicket',
+      prismaKey: 'average_ticket',
+      parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
+    },
   ];
 
   toDomain(raw: PrismaUser): User {

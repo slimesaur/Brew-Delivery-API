@@ -1,3 +1,4 @@
+import { Amount } from '@/core/entities/amount';
 import { Entity } from '@/core/entities/entity';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
@@ -12,7 +13,9 @@ export interface UserProps {
   updatedAt?: Date | null;
   deletedAt?: Date | null;
   lastPurchaseDate?: Date | null;
-  totalPurchases?: number;
+  totalPurchases?: Amount;
+  totalOrders?: number;
+  averageTicket?: Amount;
   companyId?: UniqueEntityID | null;
   isAdmin?: boolean | null;
   isEmployee?: boolean | null;
@@ -63,6 +66,34 @@ export class User extends Entity<UserProps> {
 
   get isEmployee() {
     return Boolean(this.props.isEmployee || this.companyId);
+  }
+
+  get totalPurchases() {
+    return this.props.totalPurchases || new Amount();
+  }
+
+  get totalOrders() {
+    return this.props.totalOrders || 0;
+  }
+
+  get averageTicket() {
+    return this.props.averageTicket || new Amount();
+  }
+
+  public updateGlobalMetrics(
+    totalPurchases: Amount,
+    totalOrders: number,
+    lastPurchaseDate: Date,
+  ) {
+    this.props.totalPurchases = totalPurchases;
+    this.props.totalOrders = totalOrders;
+    this.props.averageTicket =
+      totalOrders > 0
+        ? new Amount().set(totalPurchases).div(totalOrders)
+        : new Amount();
+    this.props.lastPurchaseDate = lastPurchaseDate;
+
+    this.touch();
   }
 
   public toggle() {

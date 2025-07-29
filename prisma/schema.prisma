@@ -22,6 +22,8 @@ model User {
 
   last_purchase_date DateTime?
   total_purchases    Int       @default(0)
+  total_orders       Int       @default(0)
+  average_ticket     Int       @default(0)
 
   // jsonb used to store additional user data.
   // For example, the user ids of external systems.
@@ -31,16 +33,17 @@ model User {
   updated_at DateTime @default(now()) @updatedAt
 
   notifications   Notification[]
-  company         Company?       @relation(fields: [company_id], references: [id])
+  company         Company?             @relation(fields: [company_id], references: [id])
   coupons         Coupon[]
   cards           Card[]
   orders          Order[]
-  createdOrders   Order[]        @relation("CreatedBy")
-  approvedOrders  Order[]        @relation("ApprovedBy")
-  rejectedOrders  Order[]        @relation("RejectedBy")
-  cancelledOrders Order[]        @relation("CancelledBy")
+  createdOrders   Order[]              @relation("CreatedBy")
+  approvedOrders  Order[]              @relation("ApprovedBy")
+  rejectedOrders  Order[]              @relation("RejectedBy")
+  cancelledOrders Order[]              @relation("CancelledBy")
   bans            Ban[]
   OrderCoupon     OrderCoupon[]
+  metrics         CompanyUserMetrics[]
 
   @@index([phone])
   @@index([company_id])
@@ -81,6 +84,7 @@ model Company {
   freights  Freight[]
   metadatas Metadata[]
   sequences Sequence[]
+  metrics   CompanyUserMetrics[]
 
   @@index([city, state, country])
   @@index([latitude, longitude])
@@ -551,4 +555,25 @@ model Event {
   @@index([entity_id], map: "idx_entity_id")
   @@index([expires_at], map: "idx_expires_at")
   @@map("events")
+}
+
+model CompanyUserMetrics {
+  id                 String    @id @default(uuid())
+  user_id            String
+  company_id         String
+  total_orders       Int       @default(0)
+  total_purchases    Int       @default(0)
+  average_ticket     Int       @default(0)
+  last_purchase_date DateTime?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @default(now()) @updatedAt
+
+  user    User    @relation(fields: [user_id], references: [id])
+  company Company @relation(fields: [company_id], references: [id])
+
+  @@unique([user_id, company_id])
+  @@index([user_id])
+  @@index([company_id])
+  @@map("company_user_metrics")
 }

@@ -5,6 +5,7 @@ export * from './banner';
 export * from './card';
 export * from './category';
 export * from './company';
+export * from './company-user-metrics';
 export * from './coupon-user';
 export * from './coupon-user-list';
 export * from './coupon';
