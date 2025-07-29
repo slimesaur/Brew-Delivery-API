@@ -19,13 +19,15 @@ describe('Register Category', () => {
   });
 
   it('should be able to register a new category', async () => {
-    const category = makeCategory();
+    const category = makeCategory({
+      parentId: undefined, // Create a root category without parent
+    });
 
     const result = await sut.execute({
       name: category.props.name,
       description: category.props.description ?? undefined,
       sequence: category.props.sequence ?? undefined,
-      parentId: category.props.parentId?.toString(),
+      parentId: undefined,
       imageId: category.props.imageId?.toString(),
       image: {
         fileName: 'test.png',

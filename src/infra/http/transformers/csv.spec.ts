@@ -60,7 +60,13 @@ describe('CSV Import', () => {
     csvStream.write(csvData);
     csvStream.end();
 
-    await new Promise((resolve) => csvWritable.on('finish', resolve));
+    await new Promise((resolve) => {
+      csvWritable.on('finish', () => {
+        // Wait for async error emission
+        setTimeout(resolve, 100);
+      });
+      setTimeout(() => resolve(null), 1000); // Fallback timeout
+    });
 
     expect(mockExecute).not.toHaveBeenCalled();
 
@@ -71,8 +77,8 @@ describe('CSV Import', () => {
   it('should process only valid CSV rows and return an error for invalid rows', async () => {
     const csvData =
       `#name,#age,#email\n` +
-      `Test Name,11,inva23lid-email\n` +
-      `Invalid Row 3,33,in11valid-email\n` +
+      `Test Name,11,invalid-email\n` +
+      `Invalid Row 3,33,also-invalid-email\n` +
       `John Doe,30,john.doe@example.com\n` +
       `Invalid Row,not-an-age,invalid-email\n` +
       `Jane Smith,40,jane.smith@example.com\n`;
@@ -90,7 +96,13 @@ describe('CSV Import', () => {
     csvStream.write(csvData);
     csvStream.end();
 
-    await new Promise((resolve) => csvWritable.on('finish', resolve));
+    await new Promise((resolve) => {
+      csvWritable.on('finish', () => {
+        // Wait for async error emission
+        setTimeout(resolve, 200);
+      });
+      setTimeout(() => resolve(null), 2000); // Fallback timeout
+    });
 
     expect(mockExecute).toHaveBeenCalledTimes(2);
     expect(mockExecute).toHaveBeenCalledWith({

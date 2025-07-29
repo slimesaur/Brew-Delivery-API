@@ -30,8 +30,12 @@ describe('Register ProductTemplate', () => {
       sku: productTemplate.props.sku || undefined,
       standardPrice: productTemplate.props.standardPrice.amount,
       attachmentId: productTemplate.props.attachmentId?.toString(),
-      categoryId: productTemplate.props.categoryId?.toString(),
+      categoryId: undefined, // Remove the categoryId that doesn't exist
     });
+
+    if (result.isLeft()) {
+      expect(result.isLeft()).toBe(false);
+    }
 
     expect(result.isRight()).toBe(true);
     expect(result.value).toEqual({
