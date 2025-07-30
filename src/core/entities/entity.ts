@@ -31,7 +31,16 @@ export abstract class Entity<
       throw new Error(`Property "${key.toString()}" is not readable.`);
     }
 
-    return this.props[key];
+    const property = Object.getOwnPropertyDescriptor(
+      Object.getPrototypeOf(this),
+      key,
+    );
+
+    if (property && typeof property.get === 'function') {
+      return this[key as string];
+    } else {
+      return this.props[key];
+    }
   }
 
   /**

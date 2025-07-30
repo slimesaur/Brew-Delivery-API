@@ -21,6 +21,10 @@ class TestEntity extends Entity<{
   set age(value: number) {
     this.props.age = value;
   }
+
+  get name() {
+    return `Custom: ${this.props.name}`;
+  }
 }
 
 class TestEntity2 extends TestEntity {
@@ -49,10 +53,16 @@ describe('entity', () => {
     expect(entity).toBeInstanceOf(TestEntity);
   });
 
-  it('should be able to get a property', () => {
+  it('should be able to get a property with custom getter', () => {
     const entity = new TestEntity({ name: 'test', age: 20, document: '123' });
 
-    expect(entity.get('name')).toBe('test');
+    expect(entity.get('name')).toBe('Custom: test');
+  });
+
+  it('should be able to get a property without custom getter', () => {
+    const entity = new TestEntity({ name: 'test', age: 20, document: '123' });
+
+    expect(entity.get('age')).toBe(20);
   });
 
   it('should throw an error when trying to get a property that is not readable', () => {
@@ -66,7 +76,7 @@ describe('entity', () => {
 
     entity.update({ name: 'new test' });
 
-    expect(entity.get('name')).toBe('new test');
+    expect(entity.get('name')).toBe('Custom: new test');
   });
 
   it('should be able to update a property with setter', () => {
