@@ -1,6 +1,10 @@
 import { DomainEvents } from '@/core/events/domain-events';
 import { EventDispatcherRepository } from '@/core/events/event-dispatcher-repository';
 import * as Subscribers from '@/domain/application/subscribers';
+import {
+  MergeUsersUseCase,
+  MergeCompanyUserMetricsUseCase,
+} from '@/domain/application/use-cases';
 import { Module, OnModuleInit } from '@nestjs/common';
 
 import { DatabaseModule } from '../database/database.module';
@@ -18,6 +22,8 @@ import { PrismaEventDispatcherRepository } from './prisma/prisma-event-dispatche
       provide: EventDispatcherRepository,
       useClass: PrismaEventDispatcherRepository,
     },
+    MergeUsersUseCase,
+    MergeCompanyUserMetricsUseCase,
   ],
 })
 export class EventsModule implements OnModuleInit {
