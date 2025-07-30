@@ -56,4 +56,44 @@ export class InMemoryOrdersRepository implements OrdersRepository {
       item.id.equals(order.id) ? order : item,
     );
   }
+
+  async updateUserReferences(
+    oldUserId: string,
+    newUserId: string,
+  ): Promise<void> {
+    // Update all order user references
+    this.items = this.items.map((order) => {
+      const currentData = order;
+
+      let needsUpdate = false;
+      const updates: any = {};
+
+      if (currentData.props.clientId?.toString() === oldUserId) {
+        updates.clientId = new UniqueEntityID(newUserId);
+        needsUpdate = true;
+      }
+      if (currentData.props.createdBy?.toString() === oldUserId) {
+        updates.createdBy = new UniqueEntityID(newUserId);
+        needsUpdate = true;
+      }
+      if (currentData.props.approvedBy?.toString() === oldUserId) {
+        updates.approvedBy = new UniqueEntityID(newUserId);
+        needsUpdate = true;
+      }
+      if (currentData.props.rejectedBy?.toString() === oldUserId) {
+        updates.rejectedBy = new UniqueEntityID(newUserId);
+        needsUpdate = true;
+      }
+      if (currentData.props.cancelledBy?.toString() === oldUserId) {
+        updates.cancelledBy = new UniqueEntityID(newUserId);
+        needsUpdate = true;
+      }
+
+      if (needsUpdate) {
+        order.update(updates);
+      }
+
+      return order;
+    });
+  }
 }

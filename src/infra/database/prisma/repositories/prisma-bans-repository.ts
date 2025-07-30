@@ -100,4 +100,14 @@ export class PrismaBansRepository implements BansRepository {
 
     return count > 0;
   }
+
+  async updateUserReferences(
+    oldUserId: string,
+    newUserId: string,
+  ): Promise<void> {
+    await this.prisma.ban.updateMany({
+      where: { created_by: oldUserId },
+      data: { created_by: newUserId },
+    });
+  }
 }

@@ -51,4 +51,12 @@ export class InMemoryUsersRepository implements UsersRepository {
       this.items[index] = user;
     }
   }
+
+  async delete(user: User) {
+    const index = this.items.findIndex((item) => item.id.equals(user.id));
+
+    if (index !== -1) {
+      this.items.splice(index, 1);
+    }
+  }
 }

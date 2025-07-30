@@ -14,4 +14,8 @@ export abstract class BansRepository {
   abstract create(ban: Ban): Promise<void>;
   abstract save(ban: Ban): Promise<void>;
   abstract delete(ban: Ban): Promise<void>;
+  abstract updateUserReferences(
+    oldUserId: string,
+    newUserId: string,
+  ): Promise<void>;
 }

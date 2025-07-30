@@ -209,6 +209,7 @@ export class IfoodGroceries {
       recipientPhone: customer.phones?.length ? customer.phones[0].phone : '',
       recipientDocument: orderBag.taxPayer.identification.value || '',
       appVersion: this.VERSION,
+      observation: `Pedido ${orderDetails.customer.ordersCountOnMerchant + 1} na loja - ${orderDetails.customer.segmentation}`,
       deliveryFee: deliveryFee,
       discount: discount,
       subtotal: subtotal,

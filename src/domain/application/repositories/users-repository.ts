@@ -32,4 +32,5 @@ export abstract class UsersRepository {
   abstract findMany(params: PaginationUserParams): Promise<PaginatedUserResult>;
   abstract create(user: User): Promise<void>;
   abstract save(user: User): Promise<void>;
+  abstract delete(user: User): Promise<void>;
 }

@@ -269,4 +269,39 @@ export class PrismaOrdersRepository implements OrdersRepository {
 
     DomainEvents.dispatchEventsForEntity(order.id);
   }
+
+  async updateUserReferences(
+    oldUserId: string,
+    newUserId: string,
+  ): Promise<void> {
+    await this.prisma.order.updateMany({
+      where: { client_id: oldUserId },
+      data: { client_id: newUserId },
+    });
+
+    await this.prisma.order.updateMany({
+      where: { created_by: oldUserId },
+      data: { created_by: newUserId },
+    });
+
+    await this.prisma.order.updateMany({
+      where: { approved_by: oldUserId },
+      data: { approved_by: newUserId },
+    });
+
+    await this.prisma.order.updateMany({
+      where: { rejected_by: oldUserId },
+      data: { rejected_by: newUserId },
+    });
+
+    await this.prisma.order.updateMany({
+      where: { cancelled_by: oldUserId },
+      data: { cancelled_by: newUserId },
+    });
+
+    await this.prisma.orderCoupon.updateMany({
+      where: { applied_by: oldUserId },
+      data: { applied_by: newUserId },
+    });
+  }
 }

@@ -41,4 +41,14 @@ export class PrismaNotificationsRepository implements NotificationsRepository {
       data,
     });
   }
+
+  async updateUserReferences(
+    oldUserId: string,
+    newUserId: string,
+  ): Promise<void> {
+    await this.prisma.notification.updateMany({
+      where: { recipient_id: oldUserId },
+      data: { recipient_id: newUserId },
+    });
+  }
 }

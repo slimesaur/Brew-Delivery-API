@@ -52,4 +52,16 @@ export class InMemoryBansRepository implements BansRepository {
       item.id.equals(ban.id) ? ban : item,
     );
   }
+
+  async updateUserReferences(
+    oldUserId: string,
+    newUserId: string,
+  ): Promise<void> {
+    this.items = this.items.map((ban) => {
+      if (ban.props.createdBy.toString() === oldUserId) {
+        ban.update({ createdBy: new UniqueEntityID(newUserId) });
+      }
+      return ban;
+    });
+  }
 }

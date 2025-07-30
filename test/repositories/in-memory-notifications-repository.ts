@@ -1,3 +1,4 @@
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { NotificationsRepository } from '@/domain/application/repositories/notifications-repository';
 import { Notification } from '@/domain/enterprise/entities/notification';
 
@@ -26,5 +27,17 @@ export class InMemoryNotificationsRepository
     );
 
     this.items[itemIndex] = notification;
+  }
+
+  async updateUserReferences(
+    oldUserId: string,
+    newUserId: string,
+  ): Promise<void> {
+    this.items = this.items.map((notification) => {
+      if (notification.props.recipientId.toString() === oldUserId) {
+        notification.update({ recipientId: new UniqueEntityID(newUserId) });
+      }
+      return notification;
+    });
   }
 }

@@ -26,4 +26,8 @@ export abstract class CouponsRepository {
   abstract create(coupon: Coupon): Promise<void>;
   abstract save(coupon: Coupon): Promise<void>;
   abstract delete(coupon: Coupon): Promise<void>;
+  abstract updateUserReferences(
+    oldUserId: string,
+    newUserId: string,
+  ): Promise<void>;
 }
