@@ -322,7 +322,7 @@ describe('Merge Users Use Case', () => {
       userId: newUser.id,
       companyId: new UniqueEntityID('company-1'),
       totalOrders: 5,
-      totalPurchases: new Amount({ amount: 250.00 }),
+      totalPurchases: new Amount({ amount: 250.0 }),
       lastPurchaseDate: new Date('2024-01-20'),
     });
 
@@ -330,7 +330,7 @@ describe('Merge Users Use Case', () => {
       userId: newUser.id,
       companyId: new UniqueEntityID('company-2'),
       totalOrders: 3,
-      totalPurchases: new Amount({ amount: 150.00 }),
+      totalPurchases: new Amount({ amount: 150.0 }),
       lastPurchaseDate: new Date('2024-01-15'),
     });
 
@@ -398,7 +398,7 @@ describe('Merge Users Use Case', () => {
       userId: newUser.id,
       companyId: new UniqueEntityID('company-1'),
       totalOrders: 2,
-      totalPurchases: new Amount({ amount: 100.00 }),
+      totalPurchases: new Amount({ amount: 100.0 }),
       lastPurchaseDate: new Date('2024-01-15'),
     });
     await inMemoryCompanyUserMetricsRepository.create(metrics);
@@ -411,7 +411,10 @@ describe('Merge Users Use Case', () => {
       inMemoryNotificationsRepository,
       'updateUserReferences',
     );
-    const metricsUseCaseSpy = vi.spyOn(mergeCompanyUserMetricsUseCase, 'execute');
+    const metricsUseCaseSpy = vi.spyOn(
+      mergeCompanyUserMetricsUseCase,
+      'execute',
+    );
     const bansUpdateSpy = vi.spyOn(
       inMemoryBansRepository,
       'updateUserReferences',

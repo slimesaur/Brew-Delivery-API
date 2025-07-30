@@ -62,7 +62,9 @@ export class PrismaUsersRepository implements UsersRepository {
           ? !!String(filter?.role)?.match('employee')
           : undefined,
         document: String(filter?.document).replace(/\D/g, ''),
-        company_id: company,
+        company_id: String(filter?.role)?.match('customer')
+          ? undefined
+          : company,
         is_blocked: !!filter?.desactive ? true : false,
       },
       availableFilters: {
@@ -133,20 +135,40 @@ export class PrismaUsersRepository implements UsersRepository {
       },
     });
 
+    const orderBy: Prisma.UserOrderByWithRelationInput = {
+      name: sort?.name,
+      phone: sort?.phone,
+      email: sort?.email,
+    };
+
+    if (Boolean(company)) {
+      where.metrics = {
+        some: { company_id: company },
+      };
+    } else {
+      orderBy.total_purchases = sort?.totalPurchases;
+      orderBy.last_purchase_date = sort?.lastPurchaseDate;
+    }
+
     const users = await this.prisma.user.findMany({
       where: where,
       skip: (page - 1) * limit,
-      orderBy: {
-        name: sort?.name,
-        phone: sort?.phone,
-        email: sort?.email,
-        total_purchases: sort?.totalPurchases,
-        last_purchase_date: sort?.lastPurchaseDate,
-      },
+      orderBy,
+      include: company
+        ? {
+            metrics: {
+              where: {
+                company_id: company as string,
+              },
+            },
+          }
+        : undefined,
       take: limit,
     });
 
-    const total = await this.prisma.user.count({ where: where });
+    const total = await this.prisma.user.count({
+      where,
+    });
 
     const mapper = new PrismaUserMapper();
 

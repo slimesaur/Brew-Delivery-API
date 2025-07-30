@@ -28,8 +28,8 @@ describe('Merge Company User Metrics Use Case', () => {
       userId: oldUserId,
       companyId,
       totalOrders: 5,
-      totalPurchases: new Amount({ amount: 100.00 }), // R$ 100.00
-      averageTicket: new Amount({ amount: 20.00 }), // R$ 20.00
+      totalPurchases: new Amount({ amount: 100.0 }), // R$ 100.00
+      averageTicket: new Amount({ amount: 20.0 }), // R$ 20.00
       lastPurchaseDate: new Date('2024-01-15'),
     });
 
@@ -38,8 +38,8 @@ describe('Merge Company User Metrics Use Case', () => {
       userId: newUserId,
       companyId,
       totalOrders: 3,
-      totalPurchases: new Amount({ amount: 60.00 }), // R$ 60.00
-      averageTicket: new Amount({ amount: 20.00 }), // R$ 20.00
+      totalPurchases: new Amount({ amount: 60.0 }), // R$ 60.00
+      averageTicket: new Amount({ amount: 20.0 }), // R$ 20.00
       lastPurchaseDate: new Date('2024-01-10'),
     });
 
@@ -85,8 +85,8 @@ describe('Merge Company User Metrics Use Case', () => {
       userId: oldUserId,
       companyId,
       totalOrders: 5,
-      totalPurchases: new Amount({ amount: 100.00 }),
-      averageTicket: new Amount({ amount: 20.00 }),
+      totalPurchases: new Amount({ amount: 100.0 }),
+      averageTicket: new Amount({ amount: 20.0 }),
       lastPurchaseDate: new Date('2024-01-15'),
     });
 
@@ -133,21 +133,21 @@ describe('Merge Company User Metrics Use Case', () => {
       userId: oldUserId,
       companyId: company1Id,
       totalOrders: 5,
-      totalPurchases: new Amount({ amount: 100.00 }),
+      totalPurchases: new Amount({ amount: 100.0 }),
     });
 
     const oldMetrics2 = makeCompanyUserMetrics({
       userId: oldUserId,
       companyId: company2Id,
       totalOrders: 3,
-      totalPurchases: new Amount({ amount: 60.00 }),
+      totalPurchases: new Amount({ amount: 60.0 }),
     });
 
     const oldMetrics3 = makeCompanyUserMetrics({
       userId: oldUserId,
       companyId: company3Id,
       totalOrders: 2,
-      totalPurchases: new Amount({ amount: 40.00 }),
+      totalPurchases: new Amount({ amount: 40.0 }),
     });
 
     // New user has metrics only for company1
@@ -155,7 +155,7 @@ describe('Merge Company User Metrics Use Case', () => {
       userId: newUserId,
       companyId: company1Id,
       totalOrders: 2,
-      totalPurchases: new Amount({ amount: 40.00 }),
+      totalPurchases: new Amount({ amount: 40.0 }),
     });
 
     await inMemoryCompanyUserMetricsRepository.create(oldMetrics1);
@@ -222,8 +222,8 @@ describe('Merge Company User Metrics Use Case', () => {
       userId: oldUserId,
       companyId,
       totalOrders: 4,
-      totalPurchases: new Amount({ amount: 200.00 }),
-      averageTicket: new Amount({ amount: 50.00 }),
+      totalPurchases: new Amount({ amount: 200.0 }),
+      averageTicket: new Amount({ amount: 50.0 }),
     });
 
     // New user: 6 orders, R$ 300 total (R$ 50 average)
@@ -231,8 +231,8 @@ describe('Merge Company User Metrics Use Case', () => {
       userId: newUserId,
       companyId,
       totalOrders: 6,
-      totalPurchases: new Amount({ amount: 300.00 }),
-      averageTicket: new Amount({ amount: 50.00 }),
+      totalPurchases: new Amount({ amount: 300.0 }),
+      averageTicket: new Amount({ amount: 50.0 }),
     });
 
     await inMemoryCompanyUserMetricsRepository.create(oldMetrics);
@@ -271,7 +271,7 @@ describe('Merge Company User Metrics Use Case', () => {
       userId: oldUserId,
       companyId,
       totalOrders: 2,
-      totalPurchases: new Amount({ amount: 40.00 }),
+      totalPurchases: new Amount({ amount: 40.0 }),
       lastPurchaseDate: newerDate,
     });
 
@@ -280,7 +280,7 @@ describe('Merge Company User Metrics Use Case', () => {
       userId: newUserId,
       companyId,
       totalOrders: 3,
-      totalPurchases: new Amount({ amount: 60.00 }),
+      totalPurchases: new Amount({ amount: 60.0 }),
       lastPurchaseDate: olderDate,
     });
 
@@ -316,7 +316,7 @@ describe('Merge Company User Metrics Use Case', () => {
       userId: oldUserId,
       companyId,
       totalOrders: 2,
-      totalPurchases: new Amount({ amount: 40.00 }),
+      totalPurchases: new Amount({ amount: 40.0 }),
       lastPurchaseDate: null,
     });
 
@@ -325,7 +325,7 @@ describe('Merge Company User Metrics Use Case', () => {
       userId: newUserId,
       companyId,
       totalOrders: 3,
-      totalPurchases: new Amount({ amount: 60.00 }),
+      totalPurchases: new Amount({ amount: 60.0 }),
       lastPurchaseDate: validDate,
     });
 
@@ -384,16 +384,16 @@ describe('Merge Company User Metrics Use Case', () => {
       userId: oldUserId,
       companyId,
       totalOrders: 0,
-      totalPurchases: new Amount({ amount: 0.00 }),
-      averageTicket: new Amount({ amount: 0.00 }),
+      totalPurchases: new Amount({ amount: 0.0 }),
+      averageTicket: new Amount({ amount: 0.0 }),
     });
 
     const newMetrics = makeCompanyUserMetrics({
       userId: newUserId,
       companyId,
       totalOrders: 0,
-      totalPurchases: new Amount({ amount: 0.00 }),
-      averageTicket: new Amount({ amount: 0.00 }),
+      totalPurchases: new Amount({ amount: 0.0 }),
+      averageTicket: new Amount({ amount: 0.0 }),
     });
 
     await inMemoryCompanyUserMetricsRepository.create(oldMetrics);

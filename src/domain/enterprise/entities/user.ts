@@ -3,6 +3,8 @@ import { Entity } from '@/core/entities/entity';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
 
+import { CompanyUserMetrics } from './company-user-metrics';
+
 export interface UserProps {
   name: string;
   email: string;
@@ -20,6 +22,7 @@ export interface UserProps {
   isAdmin?: boolean | null;
   isEmployee?: boolean | null;
   isBlocked?: boolean | null;
+  companyMetrics?: CompanyUserMetrics | null;
 }
 
 export class User extends Entity<UserProps> {
@@ -69,15 +72,35 @@ export class User extends Entity<UserProps> {
   }
 
   get totalPurchases() {
+    if (this.props.companyMetrics) {
+      return this.props.companyMetrics.totalPurchases;
+    }
     return this.props.totalPurchases || new Amount();
   }
 
   get totalOrders() {
+    if (this.props.companyMetrics) {
+      return this.props.companyMetrics.totalOrders;
+    }
     return this.props.totalOrders || 0;
   }
 
   get averageTicket() {
+    if (this.props.companyMetrics) {
+      return this.props.companyMetrics.averageTicket;
+    }
     return this.props.averageTicket || new Amount();
+  }
+
+  get lastPurchaseDate() {
+    if (this.props.companyMetrics) {
+      return this.props.companyMetrics.lastPurchaseDate;
+    }
+    return this.props.lastPurchaseDate;
+  }
+
+  get companyMetrics() {
+    return this.props.companyMetrics;
   }
 
   public updateGlobalMetrics(

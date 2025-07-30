@@ -14,6 +14,10 @@ class Presenter {
       created_at: user.get('createdAt'),
       updated_at: user.get('updatedAt'),
       is_blocked: user.get('isBlocked'),
+      last_purchase_date: user.get('lastPurchaseDate'),
+      total_purchases: user.get('totalPurchases')?.float,
+      total_orders: user.get('totalOrders') || 0,
+      average_ticket: user.get('averageTicket')?.float,
     };
   }
 }

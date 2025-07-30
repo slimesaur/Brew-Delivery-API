@@ -2,9 +2,14 @@ import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { User, UserProps } from '@/domain/enterprise/entities/user';
 import { resolveValue } from '@/utils/resolve-value';
-import { User as PrismaUser, Prisma } from '@prisma/client';
+import {
+  User as PrismaUser,
+  Prisma,
+  CompanyUserMetrics as PrismaCompanyUserMetrics,
+} from '@prisma/client';
 
 import { FieldMapping, Mapper } from './mapper';
+import { PrismaCompanyUserMetricsMapper } from './prisma-company-user-metrics.mapper';
 
 export class PrismaUserMapper extends Mapper<
   User,
@@ -46,11 +51,16 @@ export class PrismaUserMapper extends Mapper<
     },
   ];
 
-  toDomain(raw: PrismaUser): User {
+  toDomain(raw: PrismaUser & { metrics?: PrismaCompanyUserMetrics[] }): User {
     const props = {} as UserProps;
 
     for (const field of this.fieldMappings) {
       props[field.domainKey] = this.parseField(raw, field);
+    }
+
+    if (raw.metrics && raw.metrics.length > 0) {
+      const companyMetricsMapper = new PrismaCompanyUserMetricsMapper();
+      props.companyMetrics = companyMetricsMapper.toDomain(raw.metrics[0]);
     }
 
     return User.create(props, new UniqueEntityID(raw.id));
