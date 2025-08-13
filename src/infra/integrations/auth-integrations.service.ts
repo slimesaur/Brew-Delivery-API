@@ -4,13 +4,18 @@ import {
   AuthParams,
   AuthResponse,
   Credentials,
+  IntegrationRequest,
+  IntegrationResponse,
   ProviderConfiguration,
   WebhookRequest,
   WebhookResponse,
 } from '@/domain/application/integrations';
 import { Injectable } from '@nestjs/common';
 
-import { BlingAuthIntegrations } from './bling/services';
+import {
+  BlingOrdersAuthIntegration,
+  BlingInventoryAuthIntegration,
+} from './bling/services';
 import { FoodyDeliveryAuthIntegrations } from './foody/foody-delivery.service';
 import { IFoodAuthIntegrations } from './ifood/services';
 
@@ -18,7 +23,8 @@ import { IFoodAuthIntegrations } from './ifood/services';
 export class AuthIntegrationService extends AuthIntegration {
   constructor(
     private ifood: IFoodAuthIntegrations,
-    private bling: BlingAuthIntegrations,
+    private blingOrders: BlingOrdersAuthIntegration,
+    private blingInventory: BlingInventoryAuthIntegration,
     private foodyDelivery: FoodyDeliveryAuthIntegrations,
   ) {
     super();
@@ -28,12 +34,19 @@ export class AuthIntegrationService extends AuthIntegration {
     switch (name) {
       case 'ifood':
         return this.ifood;
-      case 'bling':
-        return this.bling;
+      case 'bling-orders':
+        return this.blingOrders;
+      case 'bling-inventory':
+        return this.blingInventory;
       case 'foody-delivery':
         return this.foodyDelivery;
       default:
-        throw new BadFormattedError(name, ['ifood', 'bling', 'foody-delivery']);
+        throw new BadFormattedError(name, [
+          'ifood',
+          'bling-orders',
+          'bling-inventory',
+          'foody-delivery',
+        ]);
     }
   }
 
@@ -61,5 +74,9 @@ export class AuthIntegrationService extends AuthIntegration {
     data: AuthParams,
   ): Promise<ProviderConfiguration> {
     return this.getIntegration(data.provider).getProviderConfigurations(data);
+  }
+
+  async request(data: IntegrationRequest): Promise<IntegrationResponse> {
+    return this.getIntegration(data.provider).request(data);
   }
 }

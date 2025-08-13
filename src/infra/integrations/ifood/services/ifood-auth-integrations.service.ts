@@ -3,6 +3,8 @@ import {
   AuthParams,
   AuthResponse,
   Credentials,
+  IntegrationRequest,
+  IntegrationResponse,
   ProviderConfiguration,
   WebhookResponse,
 } from '@/domain/application/integrations';
@@ -182,6 +184,15 @@ export class IFoodAuthIntegrations extends AuthIntegration {
       connectionStatus: isConnected
         ? 'Connected'
         : 'Configuration exists but connection failed',
+    };
+  }
+
+  async request(_data: IntegrationRequest): Promise<IntegrationResponse> {
+    // iFood doesn't need configuration requests like Bling
+    // Return empty data for all actions
+    return {
+      success: true,
+      data: [],
     };
   }
 }

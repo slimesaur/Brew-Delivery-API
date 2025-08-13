@@ -3,6 +3,8 @@ import {
   AuthParams,
   AuthResponse,
   Credentials,
+  IntegrationRequest,
+  IntegrationResponse,
   ProviderConfiguration,
   WebhookRequest,
   WebhookResponse,
@@ -12,13 +14,15 @@ import { Metadata } from '@/domain/enterprise/entities';
 import { hideToken } from '@/utils/hide-token';
 import { Injectable, Logger } from '@nestjs/common';
 
-import { BlingService } from '../auth/api.service';
-import { METADATA_KEY, METADATA_PROVIDER } from '../dtos';
+import { BlingService } from '../auth/bling.service';
+import { METADATA_PROVIDER, METADATA_KEY_INVENTORY } from '../dtos';
 import { BlingOauthCallbackService } from './bling-oauth-callback.service';
 
 @Injectable()
-export class BlingAuthIntegrations extends AuthIntegration {
-  private readonly logger = new Logger(BlingAuthIntegrations.name);
+export class BlingInventoryAuthIntegration extends AuthIntegration {
+  private readonly logger = new Logger(BlingInventoryAuthIntegration.name);
+  private readonly accountType = 'inventory' as const;
+  private readonly blingUrl = 'https://www.bling.com.br';
 
   constructor(
     private service: BlingService,
@@ -33,50 +37,73 @@ export class BlingAuthIntegrations extends AuthIntegration {
     credentials,
   }: Credentials): Promise<boolean> {
     const metadatas = await this.metadataRepository.find(
-      METADATA_KEY,
+      METADATA_KEY_INVENTORY,
       METADATA_PROVIDER,
       { company: company!.id.toString() },
     );
 
-    if (metadatas.length) {
+    const { clientId, clientSecret, ...configs } = credentials;
+
+    const isAuthConfig = Boolean(clientId) && Boolean(clientSecret);
+
+    if (isAuthConfig && metadatas.length) {
       this.logger.log(`Deleting old metadata: ${metadatas.length}`);
       await this.metadataRepository.delete(
         metadatas.map((old) => old.id.toString()),
       );
     }
 
-    const { clientId, clientSecret } = credentials;
+    if (isAuthConfig) {
+      const metadata = Metadata.create({
+        provider: METADATA_PROVIDER,
+        code: METADATA_KEY_INVENTORY,
+        meta: {
+          ...(configs || {}),
+          clientId,
+          clientSecret,
+        },
+        companyId: company!.id,
+      });
 
-    const metadata = Metadata.create({
-      provider: METADATA_PROVIDER,
-      code: METADATA_KEY,
-      meta: {
-        clientId,
-        clientSecret,
-      },
-      companyId: company!.id,
-    });
+      await this.metadataRepository.create(metadata);
+    } else {
+      if (!metadatas.length) return false;
 
-    await this.metadataRepository.create(metadata);
+      await Promise.all(
+        metadatas.map(async (m) => {
+          const meta = m.get('meta');
+
+          m.update({ meta: { ...meta, ...configs } });
+
+          await this.metadataRepository.save(m);
+        }),
+      );
+    }
 
     return true;
   }
 
   async isAuthenticated({ company }: AuthParams): Promise<boolean> {
-    const token = await this.service.getToken(company!.id.toString());
+    const token = await this.service.getToken(
+      company!.id.toString(),
+      this.accountType,
+    );
 
     return Boolean(token.token);
   }
 
   async authenticate({ company }: AuthParams): Promise<AuthResponse> {
-    const token = await this.service.getToken(company!.id.toString());
+    const token = await this.service.getToken(
+      company!.id.toString(),
+      this.accountType,
+    );
 
     return { success: Boolean(token.token) };
   }
 
   async generateAuthorizationUrl({ company }: AuthParams): Promise<string> {
     const metadata = await this.metadataRepository.find(
-      METADATA_KEY,
+      METADATA_KEY_INVENTORY,
       METADATA_PROVIDER,
       { company: company!.id.toString() },
     );
@@ -87,10 +114,13 @@ export class BlingAuthIntegrations extends AuthIntegration {
 
     const meta = metadata[0];
 
-    return this.service.getPath('AUTH_AUTHORIZE', {
-      clientId: meta.get('meta').clientId as string,
-      metaId: meta.id.toString(),
-    });
+    return (
+      this.blingUrl +
+      this.service.getPath('AUTH_AUTHORIZE', {
+        clientId: meta.get('meta').clientId as string,
+        metaId: meta.id.toString(),
+      })
+    );
   }
 
   async callback({ queryParams }: WebhookRequest): Promise<WebhookResponse> {
@@ -102,18 +132,17 @@ export class BlingAuthIntegrations extends AuthIntegration {
   }
 
   async getProviderConfigurations({
-    provider,
     company,
   }: AuthParams): Promise<ProviderConfiguration> {
     const metadatas = await this.metadataRepository.find(
-      METADATA_KEY,
+      METADATA_KEY_INVENTORY,
       METADATA_PROVIDER,
       { company: company!.id.toString() },
     );
 
     if (!metadatas?.length) {
       return {
-        provider: 'bling',
+        provider: 'bling-inventory',
         isConnected: false,
         configuration: {},
         connectionStatus: 'Not configured',
@@ -121,15 +150,25 @@ export class BlingAuthIntegrations extends AuthIntegration {
     }
 
     const [metadata] = metadatas;
-    const { clientId, clientSecret } = metadata.get('meta');
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { clientId, clientSecret, refreshToken, tokenExpiration, ...config } =
+      metadata.get('meta');
 
-    const isConnected = await this.isAuthenticated({ provider, company });
-    const token = await this.service.getToken(company!.id.toString());
+    const isConnected = await this.isAuthenticated({
+      provider: 'bling-inventory',
+      company: company!,
+    });
+
+    const token = await this.service.getToken(
+      company!.id.toString(),
+      this.accountType,
+    );
 
     return {
-      provider: 'bling',
+      provider: 'bling-inventory',
       isConnected,
       configuration: {
+        ...config,
         clientId,
         clientSecret: hideToken(clientSecret),
         hasToken: Boolean(token.token),
@@ -139,5 +178,18 @@ export class BlingAuthIntegrations extends AuthIntegration {
         ? 'Connected'
         : 'Configuration exists but not authenticated',
     };
+  }
+
+  async request({
+    company,
+    action,
+    params,
+  }: IntegrationRequest): Promise<IntegrationResponse> {
+    return this.service.action(
+      company!.id.toString(),
+      this.accountType,
+      action,
+      params,
+    );
   }
 }

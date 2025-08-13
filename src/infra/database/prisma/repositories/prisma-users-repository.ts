@@ -50,6 +50,8 @@ export class PrismaUsersRepository implements UsersRepository {
 
     const { page, limit, filter, sort, company } = pagination;
 
+    const isCustomer = String(filter?.role)?.match('customer');
+
     const where = await applyFilters<Prisma.UserWhereInput>({
       appliedFiltersInput: {
         name: filter?.name,
@@ -62,9 +64,7 @@ export class PrismaUsersRepository implements UsersRepository {
           ? !!String(filter?.role)?.match('employee')
           : undefined,
         document: String(filter?.document).replace(/\D/g, ''),
-        company_id: String(filter?.role)?.match('customer')
-          ? undefined
-          : company,
+        company_id: isCustomer ? undefined : company,
         is_blocked: !!filter?.desactive ? true : false,
       },
       availableFilters: {
@@ -141,7 +141,7 @@ export class PrismaUsersRepository implements UsersRepository {
       email: sort?.email,
     };
 
-    if (Boolean(company)) {
+    if (isCustomer) {
       where.metrics = {
         some: { company_id: company },
       };

@@ -28,6 +28,17 @@ export interface ProviderConfiguration {
   connectionStatus?: string;
 }
 
+export interface IntegrationRequest extends AuthParams {
+  action: string;
+  params?: Record<string, any>;
+}
+
+export interface IntegrationResponse {
+  success: boolean;
+  data?: any;
+  error?: string;
+}
+
 export abstract class AuthIntegration {
   abstract configureCredentials(data: Credentials): Promise<boolean>;
   abstract generateAuthorizationUrl(data: AuthParams): Promise<string | null>;
@@ -37,4 +48,5 @@ export abstract class AuthIntegration {
   abstract getProviderConfigurations(
     data: AuthParams,
   ): Promise<ProviderConfiguration>;
+  abstract request(data: IntegrationRequest): Promise<IntegrationResponse>;
 }

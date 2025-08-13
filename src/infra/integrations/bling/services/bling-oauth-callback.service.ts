@@ -2,7 +2,8 @@ import { MetadataRepository } from '@/domain/application/repositories';
 import { EnvService } from '@/infra/env/env.service';
 import { Injectable, Logger } from '@nestjs/common';
 
-import { BlingService } from '../auth/api.service';
+import { BlingService } from '../auth/bling.service';
+import { METADATA_KEY_INVENTORY, BlingAccountType } from '../dtos';
 
 @Injectable()
 export class BlingOauthCallbackService {
@@ -41,8 +42,8 @@ export class BlingOauthCallbackService {
         meta: {
           ...meta,
           code,
+          expiresAt: expiresAt.getTime(),
         },
-        expiresAt,
       });
 
       await this.metadataRepository.save(metadata);
@@ -56,7 +57,15 @@ export class BlingOauthCallbackService {
         return this.REDIRECT_URI;
       }
 
-      const token = await this.api.getToken(companyId);
+      // Determine account type from metadata code
+      const metadataCode = metadata.get('code');
+      let accountType: BlingAccountType = 'orders';
+
+      if (metadataCode === METADATA_KEY_INVENTORY) {
+        accountType = 'inventory';
+      }
+
+      const token = await this.api.getToken(companyId, accountType);
 
       if (!token.token) {
         this.logger.error(
@@ -65,7 +74,7 @@ export class BlingOauthCallbackService {
         return this.REDIRECT_URI;
       }
 
-      return this.REDIRECT_URI;
+      return this.REDIRECT_URI + `/lojas/${companyId}/integracoes`;
     } catch (error) {
       this.logger.error(`Unexpected error getting token for state: ${state}`);
       this.logger.error(error);

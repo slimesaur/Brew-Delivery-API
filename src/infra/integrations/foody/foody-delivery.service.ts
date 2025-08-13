@@ -3,6 +3,8 @@ import {
   AuthParams,
   AuthResponse,
   Credentials,
+  IntegrationRequest,
+  IntegrationResponse,
   ProviderConfiguration,
   WebhookRequest,
   WebhookResponse,
@@ -156,6 +158,13 @@ export class FoodyDeliveryAuthIntegrations extends AuthIntegration {
       connectionStatus: isConnected
         ? 'Connected'
         : 'Configuration exists but connection failed',
+    };
+  }
+
+  async request(_data: IntegrationRequest): Promise<IntegrationResponse> {
+    return {
+      success: true,
+      data: [],
     };
   }
 }

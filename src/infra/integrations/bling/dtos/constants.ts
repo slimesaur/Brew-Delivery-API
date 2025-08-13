@@ -1,3 +1,9 @@
-export const METADATA_KEY = 'bling-auth';
-export const METADATA_KEY_TOKEN = 'bling-token';
+export const METADATA_KEY_ORDERS = 'bling-orders';
+export const METADATA_KEY_INVENTORY = 'bling-inventory';
+export const METADATA_KEY_TOKEN_ORDERS = 'bling-token-orders';
+export const METADATA_KEY_TOKEN_INVENTORY = 'bling-token-inventory';
+
 export const METADATA_PROVIDER = 'bling';
+
+export type BlingAccountType = 'orders' | 'inventory';
+export type BlingInventoryMode = 'shared' | 'unique';

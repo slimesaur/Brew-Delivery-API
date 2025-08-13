@@ -3,11 +3,18 @@ import { EnvModule } from '@/infra/env/env.module';
 import { Module } from '@nestjs/common';
 
 import { BlingAuthModule } from './auth/auth.module';
+import * as Mappers from './mappers';
 import * as Services from './services';
 
 @Module({
   imports: [EnvModule, DatabaseModule, BlingAuthModule],
-  providers: [...Object.values(Services)],
-  exports: [Services.BlingAuthIntegrations],
+  providers: [...Object.values(Services), ...Object.values(Mappers)],
+  exports: [
+    Services.BlingOrdersAuthIntegration,
+    Services.BlingInventoryAuthIntegration,
+    Services.BlingOrderIntegration,
+    Services.BlingInventoryIntegration,
+    Mappers.OrderToBlingMapper,
+  ],
 })
 export class BlingModule {}

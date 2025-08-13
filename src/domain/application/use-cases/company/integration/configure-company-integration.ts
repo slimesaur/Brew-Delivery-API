@@ -37,7 +37,12 @@ export class ConfigureCompanyIntegrationUseCase {
       return left(new ResourceNotFoundError('Company', companyId));
     }
 
-    const validProviders = ['ifood', 'bling', 'foody-delivery'];
+    const validProviders = [
+      'ifood',
+      'bling-orders',
+      'bling-inventory',
+      'foody-delivery',
+    ];
 
     if (!validProviders.includes(provider)) {
       return left(new BadFormattedError(provider, validProviders));
