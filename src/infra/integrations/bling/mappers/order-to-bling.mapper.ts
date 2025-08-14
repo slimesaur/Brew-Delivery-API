@@ -1,5 +1,6 @@
-import { Order } from '@/domain/enterprise/entities';
+import { Order, OrderLine } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
+import { cpf, cnpj } from 'cpf-cnpj-validator';
 
 import { Pedido } from '../dtos';
 
@@ -7,18 +8,28 @@ import { Pedido } from '../dtos';
 export class OrderToBlingMapper {
   private readonly logger = new Logger(OrderToBlingMapper.name);
 
-  mapOrderToPedido(order: Order): Pedido {
+  mapOrderToPedido(
+    order: Order,
+    customerId: number,
+    paymentId: number,
+    sellerId: number,
+  ): Pedido {
     try {
       const lines = order.get('lines')?.getItems() || [];
-      const payments = order.get('payments')?.getItems() || [];
 
       this.logger.debug(`Mapping order ${order.id.toString()} to Bling format`);
 
       const blingOrder: Pedido = {
-        data: order.get('createdAt').toISOString().split('T')[0],
-        dataSaida: order.get('createdAt').toISOString().split('T')[0],
-        dataPrevista: this.calculateDeliveryDate(order),
-        contato: this.mapCustomerToContato(),
+        data: order.get('createdAt').toISOString(),
+        dataSaida: order.get('createdAt').toISOString(),
+        dataPrevista: order.get('createdAt').toISOString(),
+        contato: this.mapCustomerToContato(
+          customerId,
+          order.get('recipientDocument'),
+        ),
+        vendedor: {
+          id: sellerId,
+        },
         numeroPedidoCompra: order.get('displayId') || order.id.toString(),
         observacoes: order.get('deliveryInstructions') || undefined,
         observacoesInternas: `Order ID: ${order.id.toString()} | Status: ${order.get('status')}`,
@@ -27,10 +38,7 @@ export class OrderToBlingMapper {
           totalIPI: 0,
         },
         itens: lines.map((line) => this.mapOrderLineToItem(line)),
-        parcelas:
-          payments.length > 0
-            ? payments.map((payment) => this.mapPaymentToParcela(payment))
-            : [this.createDefaultParcela(order)],
+        parcelas: [this.createDefaultParcela(order, paymentId)],
       };
 
       // Adicionar transporte se necessário
@@ -54,64 +62,59 @@ export class OrderToBlingMapper {
     }
   }
 
-  private mapCustomerToContato() {
-    return {
-      id: 1,
-      tipoPessoa: 'F' as const,
-      numeroDocumento: '00000000000',
+  private mapCustomerToContato(
+    id: number,
+    document?: string,
+  ): Pedido['contato'] {
+    const data: Pedido['contato'] = {
+      id: id,
     };
+
+    if (document) {
+      if (cpf.isValid(document)) {
+        data.tipoPessoa = 'F';
+        data.numeroDocumento = document;
+      } else if (cnpj.isValid(document)) {
+        data.tipoPessoa = 'J';
+        data.numeroDocumento = document;
+      }
+    }
+
+    return data;
   }
 
-  private mapOrderLineToItem(line: any) {
+  private mapOrderLineToItem(line: OrderLine): Pedido['itens'][0] {
+    const metadata = line.get('metadata') || {};
     return {
-      codigo: line.get('productCode') || undefined,
-      unidade: line.get('unit') || 'UN',
+      codigo: line.get('sku') || undefined,
+      unidade: 'UN',
       quantidade: line.get('quantity'),
-      valor: line.get('price').float,
-      descricao: line.get('productName') || 'Produto',
-      descricaoDetalhada: line.get('observations') || undefined,
+      valor: line.get('unitPrice').float,
+      descricao: line.get('name') || 'Produto',
       produto: {
-        id: line.get('productId')?.toValue() || undefined,
-      },
-      desconto: line.get('discount')?.float || undefined,
-    };
-  }
-
-  private mapPaymentToParcela(payment: any) {
-    return {
-      id: payment.get('id')?.toValue() || 1,
-      dataVencimento:
-        payment.get('dueDate')?.toISOString().split('T')[0] ||
-        new Date().toISOString().split('T')[0],
-      valor: payment.get('amount').float,
-      observacoes: payment.get('observations') || undefined,
-      formaPagamento: {
-        id: this.mapPaymentMethod(payment.get('method')),
+        id: metadata.blingId,
       },
     };
   }
 
-  private createDefaultParcela(order: Order) {
+  private createDefaultParcela(
+    order: Order,
+    paymentId: number,
+  ): Pedido['parcelas'][0] {
     return {
-      id: 1,
-      dataVencimento: new Date().toISOString().split('T')[0],
+      dataVencimento: order.get('createdAt').toISOString(),
       valor: order.get('total').float,
       formaPagamento: {
-        id: 1, // Forma de pagamento padrão
+        id: paymentId,
       },
     };
   }
 
-  private mapDeliveryToTransporte(order: Order) {
+  private mapDeliveryToTransporte(order: Order): Pedido['transporte'] {
     return {
       fretePorConta: 0 as const, // CIF - por conta do remetente
-      frete: 0, // TODO: implementar cálculo de frete
+      frete: order.get('deliveryFee').float, // TODO: implementar cálculo de frete
       quantidadeVolumes: 1,
-      pesoBruto: this.calculateTotalWeight(order),
-      prazoEntrega: 1, // dias
-      contato: {
-        name: order.get('recipientName') || 'Cliente',
-      },
       etiqueta: {
         nome: order.get('recipientName'),
         endereco: order.get('deliveryAddress'),
@@ -123,41 +126,5 @@ export class OrderToBlingMapper {
         bairro: order.get('deliveryNeighborhood'),
       },
     };
-  }
-
-  private calculateDeliveryDate(order: Order): string {
-    const baseDate = order.get('createdAt');
-    const deliveryDate = new Date(baseDate);
-
-    // Adicionar dias para entrega baseado no status
-    const deliveryStatus = order.get('deliveryStatus');
-    const additionalDays = deliveryStatus ? 1 : 0;
-
-    deliveryDate.setDate(deliveryDate.getDate() + additionalDays);
-
-    return deliveryDate.toISOString().split('T')[0];
-  }
-
-  private calculateTotalWeight(order: Order): number {
-    const lines = order.get('lines')?.getItems() || [];
-
-    return lines.reduce((total, line) => {
-      const weight = 0.5; // peso padrão se não especificado
-      const quantity = line.get('quantity');
-      return total + weight * quantity;
-    }, 0);
-  }
-
-  private mapPaymentMethod(method: string): number {
-    // Mapeamento de métodos de pagamento para IDs do Bling
-    const paymentMethods: Record<string, number> = {
-      CREDIT_CARD: 1,
-      DEBIT_CARD: 2,
-      PIX: 3,
-      CASH: 4,
-      BANK_TRANSFER: 5,
-    };
-
-    return paymentMethods[method] || 1; // Padrão para cartão de crédito
   }
 }

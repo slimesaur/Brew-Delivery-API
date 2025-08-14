@@ -1,185 +1,185 @@
-import { Either, left, right } from '@/core/either';
-import { Order, Company } from '@/domain/enterprise/entities';
+import {
+  InventoryIntegration,
+  InventoryMovementResult,
+} from '@/domain/application/integrations';
+import {
+  MetadataRepository,
+  CompaniesRepository,
+} from '@/domain/application/repositories';
+import { Company, Order } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance } from 'axios';
 
 import { BlingService } from '../auth/bling.service';
 import {
-  LancamentoEstoque,
+  EstoqueOperacao,
   BlingEstoqueResponse,
-  BlingInventoryMode,
   Routes,
+  METADATA_KEY_INVENTORY,
+  METADATA_PROVIDER,
 } from '../dtos';
-import {
-  BlingIntegrationError,
-  BlingConfigurationError,
-  BlingAuthenticationError,
-} from '../errors';
-import { BlingInventoryAuthIntegration } from './bling-inventory-auth-integration.service';
-import { BlingOrdersAuthIntegration } from './bling-orders-auth-integration.service';
-
-export interface InventoryResult {
-  success: boolean;
-  lancamentos: Array<{
-    produtoId: number;
-    quantidade: number;
-    status: 'success' | 'error';
-    message?: string;
-  }>;
-}
-
-type InventoryEither<T> = Either<
-  BlingIntegrationError | BlingConfigurationError | BlingAuthenticationError,
-  T
->;
+import { BlingIntegrationError } from '../errors';
+import { InventoryToBlingMapper } from '../mappers/inventory-to-bling.mapper';
 
 @Injectable()
-export class BlingInventoryIntegration {
+export class BlingInventoryIntegration implements InventoryIntegration {
   private readonly logger = new Logger(BlingInventoryIntegration.name);
   private readonly api: AxiosInstance;
 
   constructor(
     private blingService: BlingService,
-    private blingOrdersAuth: BlingOrdersAuthIntegration,
-    private blingInventoryAuth: BlingInventoryAuthIntegration,
+    private metadataRepository: MetadataRepository,
+    private companiesRepository: CompaniesRepository,
+    private inventoryMapper: InventoryToBlingMapper,
   ) {
     this.api = this.blingService.api;
   }
 
-  async processOrderInventory(
-    order: Order,
-    company: Company,
-    inventoryMode: BlingInventoryMode = 'shared',
-  ): Promise<InventoryEither<InventoryResult>> {
+  async processOrder(order: Order): Promise<InventoryMovementResult> {
     try {
-      // Determinar qual token usar baseado na configuração
-      const config = await this.getBlingConfiguration(company);
-
-      if (!config) {
-        return left(new BlingConfigurationError());
-      }
-
-      let token: { token: string; expiresAt: Date; diff: boolean };
-
-      if (config.useInventoryAccount && config.inventoryAccount) {
-        // Usar conta de estoque separada
-        token = await this.blingService.getInventoryToken(
-          company.id.toString(),
-        );
-        this.logger.log('Using separate inventory account for stock movement');
-      } else {
-        // Usar conta de pedidos
-        token = await this.blingService.getOrdersToken(company.id.toString());
-        this.logger.log('Using orders account for stock movement');
-      }
-
-      if (!token.token) {
-        return left(new BlingAuthenticationError('inventory'));
-      }
-
-      const lancamentos = this.mapOrderToInventoryMovements(
-        order,
-        inventoryMode,
+      const companyId = order.get('companyId');
+      const company = await this.companiesRepository.findById(
+        companyId.toString(),
       );
 
+      if (!company) {
+        return {
+          success: false,
+          order,
+          message: 'Company not found',
+        };
+      }
+
+      const deposit = await this.getDepositId(company);
+
+      if (deposit.id === -1) {
+        return {
+          success: false,
+          order,
+          message: 'Deposit configuration not found',
+        };
+      }
+
+      const depositId = deposit.id;
+
+      const token = await this.blingService.getInventoryToken(
+        company.id.toString(),
+      );
+
+      if (!token.token) {
+        return {
+          success: false,
+          order,
+          message: 'Authentication token not available',
+        };
+      }
+
+      const lines = (order.get('lines')?.getItems() || []).filter((line) => {
+        const { blingDepositId } = line.get('metadata') || {};
+
+        return !blingDepositId;
+      });
+
+      if (!lines.length) return { success: true, order };
+
+      const skus = lines
+        .map((line) => line.get('sku'))
+        .filter((sku): sku is string => !!sku);
+
+      const productsResponse = await this.blingService.getProducts(
+        company.id.toString(),
+        'inventory',
+        { sku: skus },
+      );
+
+      for (const line of lines) {
+        const sku = line.get('sku');
+        const blingProduct = sku
+          ? productsResponse.find((p) => p.sku === sku || p.name === sku)
+          : undefined;
+
+        const metadata = line.get('metadata') || {};
+
+        if (blingProduct) {
+          metadata.blingId = blingProduct.id;
+          this.logger.debug(
+            `Order ${order.get('displayId')}: Mapped SKU ${sku} to Bling ID ${blingProduct.id}`,
+          );
+        } else {
+          this.logger.warn(
+            `Order ${order.get('displayId')}: No Bling product found for SKU ${sku}`,
+          );
+        }
+
+        line.update({ metadata });
+      }
+
+      const displayId = order.get('displayId');
       this.logger.log(
-        `Processing inventory movements for order: ${order.id.toString()}, mode: ${inventoryMode}`,
+        `Order ${displayId}: Processing inventory movements, deposit: ${depositId}`,
       );
 
-      const results = await Promise.allSettled(
-        lancamentos.map((lancamento) =>
-          this.createInventoryMovement(lancamento, token.token),
-        ),
-      );
+      let hasError = false;
 
-      const inventoryResult: InventoryResult = {
-        success: true,
-        lancamentos: results.map((result, index) => {
-          if (result.status === 'fulfilled' && result.value.isRight()) {
-            return {
-              produtoId: lancamentos[index].produto.id!,
-              quantidade: lancamentos[index].operacao.quantidade,
-              status: 'success' as const,
-              message: 'Inventory movement created successfully',
-            };
-          } else {
-            const error =
-              result.status === 'rejected' ? result.reason : result.value.value;
+      for await (const line of lines) {
+        try {
+          const lancamento =
+            this.inventoryMapper.mapOrderLineToInventoryMovement(
+              order,
+              line,
+              depositId,
+            );
 
-            return {
-              produtoId: lancamentos[index].produto.id!,
-              quantidade: lancamentos[index].operacao.quantidade,
-              status: 'error' as const,
-              message: error.message || 'Failed to create inventory movement',
-            };
+          const metadata = line.get('metadata') || {};
+
+          try {
+            const response = await this.createInventoryMovement(
+              order,
+              lancamento,
+              token.token,
+            );
+            metadata['blingDepositId'] = response.id;
+            metadata['blingError'] = '';
+          } catch (error) {
+            hasError = true;
+            metadata['blingError'] =
+              error instanceof Error ? error.message : 'Unknown error';
           }
-        }),
+        } catch (err) {
+          hasError = true;
+          this.logger.error(
+            `Order ${displayId}: Error processing inventory for SKU ${line.get('sku')}: ${err}`,
+          );
+        }
+      }
+
+      return {
+        success: !hasError,
+        order,
       };
-
-      // Verificar se algum movimento falhou
-      const hasErrors = inventoryResult.lancamentos.some(
-        (l) => l.status === 'error',
-      );
-      if (hasErrors) {
-        inventoryResult.success = false;
-        this.logger.warn(
-          `Some inventory movements failed for order: ${order.id.toString()}`,
-        );
-      }
-
-      return right(inventoryResult);
     } catch (error) {
-      this.logger.error(`Error processing inventory for order: ${error}`);
-
-      return left(
-        new BlingIntegrationError('Failed to process inventory movements'),
+      this.logger.error(
+        `Order ${order.get('displayId')}: Error processing inventory: ${error}`,
       );
-    }
-  }
 
-  async createManualInventoryMovement(
-    company: Company,
-    movimento: LancamentoEstoque,
-  ): Promise<InventoryEither<BlingEstoqueResponse>> {
-    try {
-      const config = await this.getBlingConfiguration(company);
-
-      if (!config) {
-        return left(new BlingConfigurationError());
-      }
-
-      // Para movimentos manuais, sempre usar conta de estoque se disponível
-      let token: { token: string; expiresAt: Date; diff: boolean };
-
-      if (config.useInventoryAccount && config.inventoryAccount) {
-        token = await this.blingService.getInventoryToken(
-          company.id.toString(),
-        );
-      } else {
-        token = await this.blingService.getOrdersToken(company.id.toString());
-      }
-
-      if (!token.token) {
-        return left(new BlingAuthenticationError());
-      }
-
-      return this.createInventoryMovement(movimento, token.token);
-    } catch (error) {
-      this.logger.error(`Error creating manual inventory movement: ${error}`);
-
-      return left(
-        new BlingIntegrationError('Failed to create manual inventory movement'),
-      );
+      return {
+        success: false,
+        order,
+        message: `Failed to process inventory movements: ${error instanceof Error ? error.message : 'Unknown error'}`,
+      };
     }
   }
 
   private async createInventoryMovement(
-    movimento: LancamentoEstoque,
+    order: Order,
+    movimento: EstoqueOperacao,
     token: string,
-  ): Promise<InventoryEither<BlingEstoqueResponse>> {
+  ): Promise<BlingEstoqueResponse> {
+    const displayId = order.get('displayId');
+
     try {
       this.logger.log(
-        `Creating inventory movement for product: ${movimento.produto.codigo || movimento.produto.id}`,
+        `Order ${displayId}: Creating inventory movement for product ${movimento.produto.codigo || movimento.produto.id}`,
       );
 
       const response = await this.api.post(Routes.STOCK_MOVEMENT, movimento, {
@@ -195,94 +195,83 @@ export class BlingInventoryIntegration {
         message: 'Inventory movement created successfully',
       };
 
-      this.logger.log(`Inventory movement created with ID: ${result.id}`);
+      this.logger.log(
+        `Order ${displayId}: Inventory movement created with ID: ${result.id}`,
+      );
 
-      return right(result);
+      return result;
     } catch (error) {
-      this.logger.error(`Error creating inventory movement: ${error}`);
+      this.logger.error(
+        `Order ${displayId}: Error creating inventory movement: ${error}`,
+      );
 
       if (axios.isAxiosError(error)) {
-        return left(
-          new BlingIntegrationError(
-            `${error.response?.data?.message || error.message}`,
-            error.response?.status || 500,
-          ),
+        throw new BlingIntegrationError(
+          `${error.response?.data?.message || error.message}`,
+          error.response?.status || 500,
         );
       }
 
-      return left(
-        new BlingIntegrationError('Failed to create inventory movement'),
+      throw new BlingIntegrationError('Failed to create inventory movement');
+    }
+  }
+
+  private async getDepositId(
+    company: Company,
+  ): Promise<{ id: number; name: string }> {
+    try {
+      const metadatas = await this.metadataRepository.find(
+        METADATA_KEY_INVENTORY,
+        METADATA_PROVIDER,
+        { company: company.id.toString() },
       );
+
+      if (metadatas.length > 0) {
+        const metadata = metadatas[0];
+
+        const meta = metadata.get('meta');
+
+        // Se já tem depositId configurado, usar ele
+        if (meta.depositId && meta.depositName) {
+          this.logger.log(
+            `Using configured deposit: ${meta.depositName} (ID: ${meta.depositId})`,
+          );
+          return { id: meta.depositId, name: meta.depositName };
+        }
+
+        const deposits = await this.blingService.getDeposits(
+          company.id.toString(),
+          'inventory',
+        );
+
+        if (deposits.length === 1) {
+          const deposit = deposits[0];
+          const depositId = deposit.id;
+          const depositName = deposit.name;
+
+          metadata.update({
+            meta: {
+              ...meta,
+              depositId,
+              depositName,
+            },
+          });
+
+          await this.metadataRepository.save(metadata);
+
+          this.logger.log(
+            `Auto-configured deposit: ${depositName} (ID: ${depositId})`,
+          );
+
+          return { id: depositId, name: depositName };
+        }
+      }
+
+      this.logger.warn('No deposits found or metadata not configured');
+      return { id: -1, name: 'Not found' };
+    } catch (error) {
+      this.logger.error(`Error getting deposit ID: ${error}`);
+      return { id: -1, name: 'Not found' };
     }
-  }
-
-  private mapOrderToInventoryMovements(
-    order: Order,
-    inventoryMode: BlingInventoryMode,
-  ): LancamentoEstoque[] {
-    const lines = order.get('lines')?.getItems() || [];
-    const depositoId =
-      inventoryMode === 'shared' ? 1 : this.getDepositorId(order);
-
-    return lines.map((line) => ({
-      produto: {
-        id: undefined, // TODO: mapear ID do produto Bling
-        codigo: undefined, // TODO: mapear código do produto
-        nome: 'Produto',
-      },
-      deposito: {
-        id: depositoId,
-        nome:
-          inventoryMode === 'shared'
-            ? 'Estoque Compartilhado'
-            : `Loja ${order.get('companyId')}`,
-      },
-      operacao: {
-        tipo: 'S', // Saída (venda)
-        quantidade: line.get('quantity'),
-        preco: line.get('unitPrice').float,
-        observacoes: `Venda - Pedido: ${order.get('displayId') || order.id.toString()}`,
-      },
-      numeroDocumento: order.get('displayId') || order.id.toString(),
-      dataMovimentacao: new Date().toISOString().split('T')[0],
-    }));
-  }
-
-  private getDepositorId(order: Order): number {
-    // TODO: Implementar lógica para determinar o depósito baseado na empresa/loja
-    // Por enquanto, usar ID da empresa como depósito
-    const companyId = order.get('companyId')?.toValue();
-    return typeof companyId === 'number' ? companyId : 1;
-  }
-
-  private async getBlingConfiguration(company: Company): Promise<any> {
-    const ordersConfig = await this.blingOrdersAuth.getProviderConfigurations({
-      provider: 'bling-orders',
-      company,
-    });
-    const inventoryConfig =
-      await this.blingInventoryAuth.getProviderConfigurations({
-        provider: 'bling-inventory',
-        company,
-      });
-
-    if (!ordersConfig.isConnected) {
-      return null;
-    }
-
-    return {
-      ordersAccount: {
-        clientId: ordersConfig.configuration.clientId,
-        clientSecret: ordersConfig.configuration.clientSecret,
-      },
-      inventoryAccount: inventoryConfig.isConnected
-        ? {
-            clientId: inventoryConfig.configuration.clientId,
-            clientSecret: inventoryConfig.configuration.clientSecret,
-          }
-        : undefined,
-      inventoryMode: 'shared', // default
-      useInventoryAccount: inventoryConfig.isConnected,
-    };
   }
 }

@@ -1,7 +1,7 @@
 interface Contato {
   id: number;
-  tipoPessoa: 'F' | 'J' | 'E'; // fisica, juridica, empresa
-  numeroDocumento: string;
+  tipoPessoa?: 'F' | 'J' | 'E'; // fisica, juridica, empresa
+  numeroDocumento?: string;
 }
 
 interface Loja {
@@ -50,7 +50,7 @@ interface FormaPagamento {
 }
 
 interface Parcela {
-  id: number;
+  id?: number;
   dataVencimento: string; // "2023-01-12"
   valor: number; // float
   observacoes?: string;
@@ -72,9 +72,9 @@ interface Transporte {
   fretePorConta?: FretePorContaType;
   frete?: number; // float
   quantidadeVolumes: number;
-  pesoBruto: number; // float
-  prazoEntrega: number;
-  contato: { id?: number; name: string };
+  pesoBruto?: number; // float
+  prazoEntrega?: number;
+  contato?: { id?: number; name: string };
   etiqueta?: {
     nome?: string;
     endereco?: string;

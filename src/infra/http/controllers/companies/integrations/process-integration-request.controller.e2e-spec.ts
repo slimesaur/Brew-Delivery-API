@@ -171,7 +171,12 @@ describe('Process Integration Request (E2E)', () => {
       roles: user.roles,
     });
 
-    const providers = ['ifood', 'bling-orders', 'bling-inventory', 'foody-delivery'];
+    const providers = [
+      'ifood',
+      'bling-orders',
+      'bling-inventory',
+      'foody-delivery',
+    ];
 
     for (const provider of providers) {
       const requestData = {

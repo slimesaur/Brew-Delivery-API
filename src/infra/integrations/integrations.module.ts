@@ -6,6 +6,8 @@ import { BlingModule } from './bling/bling.module';
 import { FoodyDeliveryInterationModule } from './foody/foody-delivery.module';
 import { IFoodModule } from './ifood/ifood.module';
 import { IntegrationsService } from './integrations.service';
+import { InventoryIntegrationsService } from './inventory-integrations.service';
+import { InvoiceIntegrationsService } from './invoice-integrations.service';
 
 const providers: ClassProvider[] = [
   {
@@ -15,6 +17,14 @@ const providers: ClassProvider[] = [
   {
     provide: I.AuthIntegration,
     useClass: AuthIntegrationService,
+  },
+  {
+    provide: I.InvoiceIntegration,
+    useClass: InvoiceIntegrationsService,
+  },
+  {
+    provide: I.InventoryIntegration,
+    useClass: InventoryIntegrationsService,
   },
 ];
 

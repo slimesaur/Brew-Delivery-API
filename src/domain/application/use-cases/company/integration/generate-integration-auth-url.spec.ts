@@ -1,8 +1,7 @@
 import { BadFormattedError, ResourceNotFoundError } from '@/core/errors';
 import { AuthIntegration } from '@/domain/application/integrations';
-import { makeCompany } from '@test/factories';
-import { InMemoryCompaniesRepository } from '@test/repositories';
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { makeCompany } from 'test/factories/make-company';
+import { InMemoryCompaniesRepository } from 'test/repositories/in-memory-companies-repository';
 
 import { GenerateIntegrationAuthUrlUseCase } from './generate-integration-auth-url';
 
@@ -57,7 +56,8 @@ describe('GenerateIntegrationAuthUrlUseCase', () => {
     const company = makeCompany();
     await companiesRepository.create(company);
 
-    const mockAuthUrl = 'https://bling.com.br/auth?client_id=123&redirect_uri=callback';
+    const mockAuthUrl =
+      'https://bling.com.br/auth?client_id=123&redirect_uri=callback';
     authIntegration.generateAuthorizationUrl.mockResolvedValue(mockAuthUrl);
 
     const result = await sut.execute({

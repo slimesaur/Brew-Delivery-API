@@ -1,8 +1,10 @@
 interface EstoqueOperacao {
-  tipo: 'S' | 'E'; // S = Saída, E = Entrada
+  operacao: 'S' | 'E'; // S = Saída, E = Entrada
   quantidade: number;
   preco?: number;
   observacoes?: string;
+  deposito: { id: number };
+  produto: { id: number; codigo?: string };
 }
 
 interface ProdutoEstoque {

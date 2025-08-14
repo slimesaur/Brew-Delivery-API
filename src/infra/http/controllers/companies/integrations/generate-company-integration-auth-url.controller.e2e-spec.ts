@@ -46,7 +46,9 @@ describe('GenerateCompanyIntegrationAuthUrlController (E2E)', () => {
     const accessToken = jwt.sign({ sub: user.id.toString() });
 
     const response = await request(app.getHttpServer())
-      .get(`/companies/${company.id.toString()}/integrations/bling-orders/authorize`)
+      .get(
+        `/companies/${company.id.toString()}/integrations/bling-orders/authorize`,
+      )
       .set('Authorization', `Bearer ${accessToken}`)
       .send();
 
@@ -65,7 +67,9 @@ describe('GenerateCompanyIntegrationAuthUrlController (E2E)', () => {
     const accessToken = jwt.sign({ sub: user.id.toString() });
 
     const response = await request(app.getHttpServer())
-      .get('/companies/00000000-0000-0000-0000-000000000000/integrations/bling-orders/authorize')
+      .get(
+        '/companies/00000000-0000-0000-0000-000000000000/integrations/bling-orders/authorize',
+      )
       .set('Authorization', `Bearer ${accessToken}`)
       .send();
 
@@ -82,7 +86,9 @@ describe('GenerateCompanyIntegrationAuthUrlController (E2E)', () => {
     const accessToken = jwt.sign({ sub: user.id.toString() });
 
     const response = await request(app.getHttpServer())
-      .get(`/companies/${company.id.toString()}/integrations/invalid-provider/authorize`)
+      .get(
+        `/companies/${company.id.toString()}/integrations/invalid-provider/authorize`,
+      )
       .set('Authorization', `Bearer ${accessToken}`)
       .send();
 
@@ -99,7 +105,9 @@ describe('GenerateCompanyIntegrationAuthUrlController (E2E)', () => {
     const accessToken = jwt.sign({ sub: user.id.toString() });
 
     const response = await request(app.getHttpServer())
-      .get(`/companies/${company.id.toString()}/integrations/bling-orders/authorize`)
+      .get(
+        `/companies/${company.id.toString()}/integrations/bling-orders/authorize`,
+      )
       .set('Authorization', `Bearer ${accessToken}`)
       .send();
 

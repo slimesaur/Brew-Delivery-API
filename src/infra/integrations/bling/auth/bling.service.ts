@@ -137,7 +137,7 @@ export class BlingService {
     companyId: string,
     accountType: BlingAccountType,
     params?: Record<string, any>,
-  ) {
+  ): Promise<Array<{ id: number; name: string }>> {
     const token = await this.getToken(companyId, accountType);
     if (!token.token) throw new Error('No valid token for Bling');
 
@@ -163,7 +163,7 @@ export class BlingService {
     companyId: string,
     accountType: BlingAccountType,
     params?: Record<string, any>,
-  ) {
+  ): Promise<Array<{ id: number; name: string }>> {
     const token = await this.getToken(companyId, accountType);
     if (!token.token) throw new Error('No valid token for Bling');
 
@@ -189,7 +189,7 @@ export class BlingService {
     companyId: string,
     accountType: BlingAccountType,
     params?: Record<string, any>,
-  ) {
+  ): Promise<Array<{ id: number; name: string }>> {
     const token = await this.getToken(companyId, accountType);
     if (!token.token) throw new Error('No valid token for Bling');
 
@@ -215,7 +215,7 @@ export class BlingService {
     companyId: string,
     accountType: BlingAccountType,
     params?: Record<string, any>,
-  ) {
+  ): Promise<Array<{ id: number; name: string; sku: string }>> {
     const token = await this.getToken(companyId, accountType);
     if (!token.token) throw new Error('No valid token for Bling');
 
@@ -239,6 +239,7 @@ export class BlingService {
       response.data.data?.map((item: any) => ({
         id: item.id,
         name: item.nome,
+        sku: item.codigo,
       })) || []
     );
   }
@@ -247,7 +248,7 @@ export class BlingService {
     companyId: string,
     accountType: BlingAccountType,
     params?: Record<string, any>,
-  ) {
+  ): Promise<any> {
     const token = await this.getToken(companyId, accountType);
     if (!token.token) throw new Error('No valid token for Bling');
 
@@ -272,7 +273,7 @@ export class BlingService {
     companyId: string,
     accountType: BlingAccountType,
     params?: Record<string, any>,
-  ) {
+  ): Promise<any> {
     const token = await this.getToken(companyId, accountType);
     if (!token.token) throw new Error('No valid token for Bling');
 

@@ -12,6 +12,9 @@ export const Routes = {
     '/Api/v3/estoques/saldos/$productId/$depositId',
   STOCK_MOVEMENT: '/Api/v3/estoque',
   ORDERS: '/Api/v3/pedidos',
+  LAUNCH_ACCOUNTS: '/Api/v3/pedidos/vendas/$idPedidoVenda/lancar-contas',
+  LAUNCH_STOCK: '/Api/v3/pedidos/vendas/$idPedidoVenda/lancar-estoque',
+  CONTACTS: '/Api/v3/contatos',
 };
 
 export type RouteKeys = keyof typeof Routes;
@@ -31,4 +34,7 @@ export interface RouteValues extends Record<RouteKeys, any> {
   };
   STOCK_MOVEMENT: {};
   ORDERS: {};
+  LAUNCH_ACCOUNTS: { idPedidoVenda: string | number };
+  LAUNCH_STOCK: { idPedidoVenda: string | number };
+  CONTACTS: {};
 }

@@ -8,11 +8,7 @@ import { Order } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
 import { OrderChannelIntegration } from '../../integrations';
-import {
-  CompaniesRepository,
-  OrdersRepository,
-  UsersRepository,
-} from '../../repositories';
+import { OrdersRepository, UsersRepository } from '../../repositories';
 
 interface AcceptOrderUseCaseRequest {
   orderId: string;
@@ -29,7 +25,6 @@ type AcceptOrderUseCaseResponse = Either<
 @Injectable()
 export class AcceptOrderUseCase {
   constructor(
-    private companiesRepository: CompaniesRepository,
     private ordersRepository: OrdersRepository,
     private usersRepository: UsersRepository,
     private orderChannel: OrderChannelIntegration,
@@ -51,20 +46,7 @@ export class AcceptOrderUseCase {
       return left(new ResourceNotFoundError('user_id', userId));
     }
 
-    const company = await this.companiesRepository.findById(
-      order.get('companyId').toString(),
-    );
-
-    if (!company) {
-      return left(
-        new ResourceNotFoundError(
-          'company_id',
-          order.get('companyId').toString(),
-        ),
-      );
-    }
-
-    if (!user.isAdmin && !user.companyId?.equals(company.id)) {
+    if (!user.isAdmin && !user.companyId?.equals(order.get('companyId'))) {
       return left(new UserWithoutPermissionError());
     }
 
