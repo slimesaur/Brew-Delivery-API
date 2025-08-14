@@ -167,7 +167,12 @@ export class IFoodProccessEvent {
 
     const date = new Date(event.createdAt);
 
-    if (event.code === Events.CONCLUDED && status !== 'FINISHED') {
+    if (
+      [Events.CONCLUDED, Events.DELIVERY_DROP_CODE_VALIDATION_SUCCESS].includes(
+        event.code,
+      ) &&
+      status !== 'FINISHED'
+    ) {
       order.finish(date);
     }
     if (event.code === Events.CANCELLED && status !== 'CANCELLED') {
