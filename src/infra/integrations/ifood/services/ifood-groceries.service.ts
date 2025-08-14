@@ -288,11 +288,7 @@ export class IfoodGroceries {
         productId: product?.id,
         externalId: item.uniqueId,
         ean: product?.get('ean') || item.ean || '',
-        sku:
-          product?.get('sku') ||
-          itemDetail.externalCode ||
-          itemDetail.ean ||
-          '',
+        sku: product?.get('sku') || itemDetail.externalCode || '',
         name: item.name,
         quantity: item.unavailable ? 0 : item.quantity,
         percentageDiscount: 0,

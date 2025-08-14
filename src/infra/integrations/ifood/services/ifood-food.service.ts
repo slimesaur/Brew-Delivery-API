@@ -163,7 +163,7 @@ export class IfoodFood {
         productId: product?.id,
         externalId: item.id,
         ean: product?.get('ean') || item.ean || '',
-        sku: product?.get('sku') || item.externalCode || item.ean || '',
+        sku: product?.get('sku') || item.externalCode || '',
         name: item.name,
         quantity: item.quantity,
         percentageDiscount: 0,
