@@ -114,14 +114,12 @@ export class PrismaCouponsRepository implements CouponsRepository {
     // Handle many-to-many relationship between coupons and users
     // This is complex and depends on how the coupon-user relationship is stored
     // For now, we'll add a placeholder that should be implemented based on actual schema
-
     // Note: In Prisma schema, coupons has users relationship as Coupon[]
     // This suggests there might be implicit many-to-many table
     // The actual implementation would depend on how this relationship is structured
-
     // Placeholder implementation - this would need to be adapted based on actual table structure
-    console.warn(
-      'Coupon user reference updates not fully implemented - requires schema analysis',
-    );
+    // console.warn(
+    // 'Coupon user reference updates not fully implemented - requires schema analysis',
+    // );
   }
 }

@@ -48,13 +48,13 @@ export class InMemoryCouponsRepository implements CouponsRepository {
   }
 
   async updateUserReferences(
-    oldUserId: string,
-    newUserId: string,
+    _oldUserId: string,
+    _newUserId: string,
   ): Promise<void> {
     // Since this is a complex many-to-many relationship and we're in test mode,
     // we'll just log that this operation would happen in a real implementation
-    console.log(
-      `Would update coupon user references from ${oldUserId} to ${newUserId}`,
-    );
+    // console.log(
+    // `Would update coupon user references from ${oldUserId} to ${newUserId}`,
+    // );
   }
 }

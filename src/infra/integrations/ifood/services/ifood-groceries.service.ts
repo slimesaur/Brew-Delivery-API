@@ -270,15 +270,29 @@ export class IfoodGroceries {
     });
 
     orderBag.bag.items.forEach((item) => {
-      const product = item.ean
-        ? products.find((product) => product.get('sku') === item.ean)
-        : undefined;
+      const itemDetail = orderDetails.items.find(
+        (i) => i.uniqueId === item.uniqueId,
+      )!;
+
+      const getProduct = (value?: string) => {
+        if (!value) return undefined;
+
+        return products.find((p) => p.get('sku') === value);
+      };
+
+      let product = getProduct(itemDetail.externalCode);
+
+      if (!product) product = getProduct(itemDetail.ean);
 
       order.addLine({
         productId: product?.id,
         externalId: item.uniqueId,
         ean: product?.get('ean') || item.ean || '',
-        sku: product?.get('sku') || item.ean || '',
+        sku:
+          product?.get('sku') ||
+          itemDetail.externalCode ||
+          itemDetail.ean ||
+          '',
         name: item.name,
         quantity: item.unavailable ? 0 : item.quantity,
         percentageDiscount: 0,

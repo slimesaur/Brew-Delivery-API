@@ -128,6 +128,7 @@ export interface Item {
   type?: string;
   options?: Option[];
   id: string;
+  uniqueId: string;
   optionsPrice: number;
 }
 

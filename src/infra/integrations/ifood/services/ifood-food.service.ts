@@ -149,14 +149,21 @@ export class IfoodFood {
     });
 
     orderDetails.items.forEach((item) => {
-      const product = item.externalCode
-        ? products.find((product) => product.get('sku') === item.externalCode)
-        : undefined;
+      const getProduct = (value?: string) => {
+        if (!value) return undefined;
+
+        return products.find((p) => p.get('sku') === value);
+      };
+
+      let product = getProduct(item.externalCode);
+
+      if (!product) product = getProduct(item.ean);
 
       order.addLine({
         productId: product?.id,
         externalId: item.id,
-        sku: product?.get('sku') || item.externalCode || '',
+        ean: product?.get('ean') || item.ean || '',
+        sku: product?.get('sku') || item.externalCode || item.ean || '',
         name: item.name,
         quantity: item.quantity,
         percentageDiscount: 0,
