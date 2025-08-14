@@ -93,12 +93,16 @@ export class BlingInventoryIntegration implements InventoryIntegration {
       );
 
       for (const line of lines) {
+        const metadata = line.get('metadata') || {};
+
+        if (metadata.blingId) {
+          continue;
+        }
+
         const sku = line.get('sku');
         const blingProduct = sku
           ? productsResponse.find((p) => p.sku === sku || p.name === sku)
           : undefined;
-
-        const metadata = line.get('metadata') || {};
 
         if (blingProduct) {
           metadata.blingId = blingProduct.id;
@@ -106,6 +110,7 @@ export class BlingInventoryIntegration implements InventoryIntegration {
             `Order ${order.get('displayId')}: Mapped SKU ${sku} to Bling ID ${blingProduct.id}`,
           );
         } else {
+          metadata.blingError = 'No Bling product found for SKU';
           this.logger.warn(
             `Order ${order.get('displayId')}: No Bling product found for SKU ${sku}`,
           );
@@ -131,6 +136,8 @@ export class BlingInventoryIntegration implements InventoryIntegration {
             );
 
           const metadata = line.get('metadata') || {};
+
+          if (lancamento.produto.id === -1) continue;
 
           try {
             const response = await this.createInventoryMovement(
