@@ -51,7 +51,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     } catch (error) {
       const parsed = this.service.tryError(uri, error);
 
-      if (error) left(parsed);
+      if (parsed) left(parsed);
 
       return left(
         new BadError('Ops, não foi possível obter o status da empresa'),
@@ -86,7 +86,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     } catch (error) {
       const parsed = this.service.tryError(uri, error);
 
-      if (error) left(parsed);
+      if (parsed) left(parsed);
 
       return left(new BadError('Ops, não foi possível deletar a interrupção'));
     }
@@ -107,7 +107,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     } catch (error) {
       const parsed = this.service.tryError(uri, error);
 
-      if (error) left(parsed);
+      if (parsed) left(parsed);
 
       return left(new BadError('Ops, não foi possível confirmar o pedido'));
     }
@@ -139,7 +139,10 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     } catch (error) {
       const parsed = this.service.tryError(uri, error);
 
-      if (error) left(parsed);
+      // TODO: PRECISA REVISAR, SUBINDO APENAS COMO CORREÇÃO POR CONTA DO PROPRIO IFOOD
+      if (type === 'GROCERY') return right(null);
+
+      if (parsed) left(parsed);
 
       return left(
         new BadError('Ops, não foi possível iniciar a preparação do pedido'),
@@ -171,6 +174,12 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
 
       return right(null);
     } catch (error) {
+      // TODO: PRECISA REVISAR, SUBINDO APENAS COMO CORREÇÃO POR CONTA DO PROPRIO IFOOD
+      if (type === 'GROCERY') {
+        this.service.tryError(uri, error);
+        return right(null);
+      }
+
       if (axios.isAxiosError(error) && error.response) {
         const { data, status } = error.response;
 
@@ -183,7 +192,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
 
       const parsed = this.service.tryError(uri, error);
 
-      if (error) left(parsed);
+      if (parsed) left(parsed);
 
       return left(
         new BadError('Ops, não foi possível marcar o pedido como pronto'),
@@ -221,7 +230,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     } catch (error) {
       const parsed = this.service.tryError(uri, error);
 
-      if (error) left(parsed);
+      if (parsed) left(parsed);
 
       return left(new BadError('Ops, não foi possível despachar o pedido'));
     }
@@ -245,7 +254,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     } catch (error) {
       const parsed = this.service.tryError(uri, error);
 
-      if (error) left(parsed);
+      if (parsed) left(parsed);
 
       return left(
         new BadError('Ops, não foi possível listar os motivos de cancelamento'),
@@ -272,7 +281,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     } catch (error) {
       const parsed = this.service.tryError(uri, error);
 
-      if (error) left(parsed);
+      if (parsed) left(parsed);
 
       return left(new BadError('Ops, não foi possível cancelar o pedido'));
     }
@@ -298,7 +307,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     } catch (error) {
       const parsed = this.service.tryError(uri, error);
 
-      if (error) left(parsed);
+      if (parsed) left(parsed);
 
       return left(new BadError('Ops, não foi possível aceitar o pedido'));
     }
@@ -327,7 +336,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     } catch (error) {
       const parsed = this.service.tryError(uri, error);
 
-      if (error) left(parsed);
+      if (parsed) left(parsed);
 
       return left(new BadError('Ops, não foi possível rejeitar a disputa'));
     }
@@ -355,7 +364,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     } catch (error) {
       const parsed = this.service.tryError(uri, error);
 
-      if (error) left(parsed);
+      if (parsed) left(parsed);
 
       return left(new BadError('Ops, não foi possível fornecer alternativa'));
     }
