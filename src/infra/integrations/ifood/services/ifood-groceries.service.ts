@@ -10,7 +10,7 @@ import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 import axios from 'axios';
 
 import { IFoodService } from '../auth/api.service';
-import { IEventIFood, IOrderBag, IOrderDetails } from '../dtos';
+import { DeliveryBy, IEventIFood, IOrderBag, IOrderDetails } from '../dtos';
 import { IfoodUserService } from './ifood-user.service';
 
 @Injectable()
@@ -217,7 +217,7 @@ export class IfoodGroceries {
       metadata: {
         type: 'GROCERY',
         deliveryType: deliveryType,
-        deliveryBy: delivery?.type || 'MERCHANT',
+        deliveryBy: delivery?.provider || DeliveryBy.MERCHANT,
         isScheduled: !!orderDetails.schedule,
         clientId: customer.id,
         additionalFees: fees.float,

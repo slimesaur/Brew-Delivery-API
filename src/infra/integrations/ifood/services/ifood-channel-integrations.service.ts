@@ -140,7 +140,12 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
       const parsed = this.service.tryError(uri, error);
 
       // TODO: PRECISA REVISAR, SUBINDO APENAS COMO CORREÇÃO POR CONTA DO PROPRIO IFOOD
-      if (type === 'GROCERY') return right(null);
+      if (
+        axios.isAxiosError(error) &&
+        error?.response?.status === 403 &&
+        type === 'GROCERY'
+      )
+        return right(null);
 
       if (parsed) left(parsed);
 
@@ -175,7 +180,11 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
       return right(null);
     } catch (error) {
       // TODO: PRECISA REVISAR, SUBINDO APENAS COMO CORREÇÃO POR CONTA DO PROPRIO IFOOD
-      if (type === 'GROCERY') {
+      if (
+        axios.isAxiosError(error) &&
+        error?.response?.status === 403 &&
+        type === 'GROCERY'
+      ) {
         this.service.tryError(uri, error);
         return right(null);
       }
