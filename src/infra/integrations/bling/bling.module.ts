@@ -11,9 +11,13 @@ import * as Services from './services';
   providers: [...Object.values(Services), ...Object.values(Mappers)],
   exports: [
     Services.BlingOrdersAuthIntegration,
-    Services.BlingInventoryAuthIntegration,
     Services.BlingOrderIntegration,
+
+    Services.BlingInventoryAuthIntegration,
     Services.BlingInventoryIntegration,
+
+    Services.BlingInvoiceAuthIntegration,
+    Services.BlingInvoiceIntegration,
     Mappers.OrderToBlingMapper,
   ],
 })

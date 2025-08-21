@@ -1,23 +1,29 @@
 import { AppError } from '@/core/errors/app-error';
 import {
-  InvoiceIntegration,
-  InvoiceResult,
+  OrderCompletionIntegration,
+  OrderCompletionResult,
+  OrderCompletionFeature,
 } from '@/domain/application/integrations';
 import { MetadataRepository } from '@/domain/application/repositories';
 import { Order } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance } from 'axios';
 
-import { BlingService } from '../auth/bling.service';
-import { METADATA_KEY_ORDERS, METADATA_PROVIDER, Routes } from '../dtos';
-import { BlingAuthenticationError, BlingConfigurationError } from '../errors';
-import { OrderToBlingMapper } from '../mappers';
-import { BlingUserService } from './bling-user.service';
+import { BlingService } from '../../auth/bling.service';
+import { METADATA_KEY_INVOICE, METADATA_PROVIDER } from '../../dtos';
+import {
+  BlingAuthenticationError,
+  BlingConfigurationError,
+} from '../../errors';
+import { OrderToBlingMapper } from '../../mappers';
+import { BlingUserService } from '../bling-user.service';
 
 @Injectable()
-export class BlingOrderIntegration implements InvoiceIntegration {
-  private readonly logger = new Logger(BlingOrderIntegration.name);
+export class BlingInvoiceIntegration implements OrderCompletionIntegration {
+  private readonly logger = new Logger(BlingInvoiceIntegration.name);
   private readonly api: AxiosInstance;
+  readonly features = [OrderCompletionFeature.INVOICE];
+  readonly code = 'bling:invoice';
 
   constructor(
     private blingService: BlingService,
@@ -28,7 +34,17 @@ export class BlingOrderIntegration implements InvoiceIntegration {
     this.api = this.blingService.api;
   }
 
-  async createInvoice(order: Order): Promise<InvoiceResult> {
+  async process(
+    order: Order,
+    feature: OrderCompletionFeature,
+  ): Promise<OrderCompletionResult> {
+    if (!this.features.includes(feature)) {
+      return {
+        success: false,
+        order,
+        message: `Feature ${feature} não suportada por esta integração`,
+      };
+    }
     try {
       const { payment, seller } = await this.getConfigs(
         order.get('companyId').toString(),
@@ -42,11 +58,11 @@ export class BlingOrderIntegration implements InvoiceIntegration {
       );
 
       if (!token.token) {
-        throw new BlingAuthenticationError('orders');
+        throw new BlingAuthenticationError('invoice');
       }
 
       const blingCustomerId =
-        await this.blingUserService.getOrCreateBlingCustomer(order);
+        await this.blingUserService.getOrCreateBlingCustomer(order, this.code);
 
       if (!order.get('invoiceId')) {
         // Fetch Bling product IDs for order lines based on SKU
@@ -57,12 +73,15 @@ export class BlingOrderIntegration implements InvoiceIntegration {
           blingCustomerId,
           payment.id,
           seller.id,
+          this.code,
         );
 
         const displayId = order.get('displayId');
         this.logger.log(`Order ${displayId}: Creating invoice in Bling`);
 
-        const response = await this.api.post(Routes.ORDERS, blingOrder, {
+        const uri = this.blingService.getPath('ORDERS', {});
+
+        const response = await this.api.post(uri, blingOrder, {
           headers: {
             Authorization: `Bearer ${token.token}`,
             'Content-Type': 'application/json',
@@ -79,16 +98,26 @@ export class BlingOrderIntegration implements InvoiceIntegration {
         });
       }
 
-      if (order.get('invoiceStatus') === 'PROCESSING') {
-        const accountsLaunched = await this.launchAccounts(
+      if (
+        order.get('invoiceStatus') === 'PROCESSING' &&
+        feature === OrderCompletionFeature.INVOICE
+      ) {
+        const invoiceLaunched = await this.launchNf(
           Number(order.get('invoiceId')!),
           token.token,
         );
 
-        if (accountsLaunched) {
+        if (invoiceLaunched) {
+          const metadata = order.get('metadata') || {};
+          const result = metadata[this.code] || {};
+
+          result.invoiceId = invoiceLaunched;
+          metadata[this.code] = result;
+
           order.update({
             invoiceStatus: 'ISSUED',
             invoiceIssuedAt: new Date(),
+            metadata,
           });
 
           this.logger.log(
@@ -126,11 +155,15 @@ export class BlingOrderIntegration implements InvoiceIntegration {
 
       const metadata = order.get('metadata') || {};
 
+      const result = metadata[this.code];
+
+      result.error = message;
+
       order.update({
         invoiceStatus: 'ERROR',
         metadata: {
           ...metadata,
-          invoice_error: message,
+          [this.code]: result,
         },
       });
 
@@ -142,7 +175,18 @@ export class BlingOrderIntegration implements InvoiceIntegration {
     }
   }
 
-  async cancelInvoice(order: Order, reason: string): Promise<InvoiceResult> {
+  async cancel(
+    order: Order,
+    feature: OrderCompletionFeature,
+    reason: string,
+  ): Promise<OrderCompletionResult> {
+    if (!this.features.includes(feature)) {
+      return {
+        success: false,
+        order,
+        message: `Feature ${feature} não suportada por esta integração`,
+      };
+    }
     const displayId = order.get('displayId');
 
     try {
@@ -178,20 +222,16 @@ export class BlingOrderIntegration implements InvoiceIntegration {
     }
   }
 
-  private async launchAccounts(
-    blingOrderId: number,
-    token: string,
-  ): Promise<boolean> {
+  private async launchNf(blingOrderId: number, token: string): Promise<string> {
     try {
-      this.logger.log(`Bling order ${blingOrderId}: Launching accounts`);
+      this.logger.log(`Bling order ${blingOrderId}: Launching nf`);
 
-      const launchAccountsRoute = Routes.LAUNCH_ACCOUNTS.replace(
-        '$idPedidoVenda',
-        blingOrderId.toString(),
-      );
+      const uri = this.blingService.getPath('LAUNCH_INVOICE', {
+        idPedidoVenda: blingOrderId,
+      });
 
-      await this.api.post(
-        launchAccountsRoute,
+      const { data } = await this.api.post(
+        uri,
         {},
         {
           headers: {
@@ -205,7 +245,7 @@ export class BlingOrderIntegration implements InvoiceIntegration {
         `Bling order ${blingOrderId}: Accounts launched successfully`,
       );
 
-      return true;
+      return data.idNotaFiscal;
     } catch (error) {
       this.logger.error(
         `Bling order ${blingOrderId}: Error launching accounts: ${error}`,
@@ -218,7 +258,7 @@ export class BlingOrderIntegration implements InvoiceIntegration {
         );
       }
 
-      return false;
+      return '';
     }
   }
 
@@ -251,9 +291,10 @@ export class BlingOrderIntegration implements InvoiceIntegration {
           : undefined;
 
         const metadata = line.get('metadata') || {};
+        const result = metadata[this.code] || {};
 
         if (blingProduct) {
-          metadata.blingId = blingProduct.id;
+          result.blingId = blingProduct.id;
           this.logger.debug(
             `Order ${order.get('displayId')}: Mapped SKU ${sku} to Bling ID ${blingProduct.id}`,
           );
@@ -262,6 +303,8 @@ export class BlingOrderIntegration implements InvoiceIntegration {
             `Order ${order.get('displayId')}: No Bling product found for SKU ${sku}`,
           );
         }
+
+        metadata[this.code] = result;
 
         line.update({ metadata });
       }
@@ -275,7 +318,7 @@ export class BlingOrderIntegration implements InvoiceIntegration {
   private async getConfigs(companyId: string) {
     try {
       const metadatas = await this.metadataRepository.find(
-        METADATA_KEY_ORDERS,
+        METADATA_KEY_INVOICE,
         METADATA_PROVIDER,
         { company: companyId },
       );

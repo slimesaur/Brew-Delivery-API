@@ -28,6 +28,8 @@ export class IFoodAuthIntegrations extends AuthIntegration {
     super();
   }
 
+  name = 'ifood';
+
   async configureCredentials({
     credentials,
     company,

@@ -40,6 +40,10 @@ export interface IntegrationResponse {
 }
 
 export abstract class AuthIntegration {
+  getNames(): string[] {
+    return [];
+  }
+  abstract name: string;
   abstract configureCredentials(data: Credentials): Promise<boolean>;
   abstract generateAuthorizationUrl(data: AuthParams): Promise<string | null>;
   abstract isAuthenticated(data: AuthParams): Promise<boolean>;

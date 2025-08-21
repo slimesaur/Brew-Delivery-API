@@ -24,6 +24,8 @@ export class FoodyDeliveryAuthIntegrations extends AuthIntegration {
     super();
   }
 
+  name = 'foody-delivery';
+
   async configureCredentials({
     credentials,
     company,

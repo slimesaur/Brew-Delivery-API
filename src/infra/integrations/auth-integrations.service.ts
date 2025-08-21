@@ -15,39 +15,43 @@ import { Injectable } from '@nestjs/common';
 import {
   BlingOrdersAuthIntegration,
   BlingInventoryAuthIntegration,
+  BlingInvoiceAuthIntegration,
 } from './bling/services';
 import { FoodyDeliveryAuthIntegrations } from './foody/foody-delivery.service';
 import { IFoodAuthIntegrations } from './ifood/services';
 
 @Injectable()
 export class AuthIntegrationService extends AuthIntegration {
+  private intregrations: Map<string, AuthIntegration> = new Map();
+
   constructor(
     private ifood: IFoodAuthIntegrations,
     private blingOrders: BlingOrdersAuthIntegration,
     private blingInventory: BlingInventoryAuthIntegration,
+    private blingInvoice: BlingInvoiceAuthIntegration,
     private foodyDelivery: FoodyDeliveryAuthIntegrations,
   ) {
     super();
+
+    this.intregrations.set(this.ifood.name, this.ifood);
+    this.intregrations.set(this.blingOrders.name, this.blingOrders);
+    this.intregrations.set(this.blingInventory.name, this.blingInventory);
+    this.intregrations.set(this.blingInvoice.name, this.blingInvoice);
+    this.intregrations.set(this.foodyDelivery.name, this.foodyDelivery);
   }
 
   private getIntegration(name: string): AuthIntegration {
-    switch (name) {
-      case 'ifood':
-        return this.ifood;
-      case 'bling-orders':
-        return this.blingOrders;
-      case 'bling-inventory':
-        return this.blingInventory;
-      case 'foody-delivery':
-        return this.foodyDelivery;
-      default:
-        throw new BadFormattedError(name, [
-          'ifood',
-          'bling-orders',
-          'bling-inventory',
-          'foody-delivery',
-        ]);
-    }
+    const integration = this.intregrations.get(name);
+
+    if (integration) return integration;
+
+    throw new BadFormattedError(name, this.getNames());
+  }
+
+  name = 'manager';
+
+  getNames(): string[] {
+    return Array.from(this.intregrations.keys());
   }
 
   async configureCredentials(data: Credentials): Promise<boolean> {

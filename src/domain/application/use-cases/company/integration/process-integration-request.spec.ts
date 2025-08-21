@@ -13,6 +13,8 @@ class MockAuthIntegration extends AuthIntegration {
   callback = vi.fn();
   getProviderConfigurations = vi.fn();
   request = vi.fn();
+  getNames = vi.fn();
+  name = 'mock';
 }
 
 describe('ProcessIntegrationRequestUseCase', () => {

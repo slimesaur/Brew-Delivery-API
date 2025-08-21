@@ -13,6 +13,7 @@ export class OrderToBlingMapper {
     customerId: number,
     paymentId: number,
     sellerId: number,
+    source: string,
   ): Pedido {
     try {
       const lines = order.get('lines')?.getItems() || [];
@@ -37,7 +38,7 @@ export class OrderToBlingMapper {
           totalICMS: 0, // TODO: calcular impostos se necessário
           totalIPI: 0,
         },
-        itens: lines.map((line) => this.mapOrderLineToItem(line)),
+        itens: lines.map((line) => this.mapOrderLineToItem(line, source)),
         parcelas: [this.createDefaultParcela(order, paymentId)],
       };
 
@@ -83,8 +84,13 @@ export class OrderToBlingMapper {
     return data;
   }
 
-  private mapOrderLineToItem(line: OrderLine): Pedido['itens'][0] {
+  private mapOrderLineToItem(
+    line: OrderLine,
+    source: string,
+  ): Pedido['itens'][0] {
     const metadata = line.get('metadata') || {};
+    const result = metadata[source] || {};
+
     return {
       codigo: line.get('sku') || undefined,
       unidade: 'UN',
@@ -92,7 +98,7 @@ export class OrderToBlingMapper {
       valor: line.get('unitPrice').float,
       descricao: line.get('name') || 'Produto',
       produto: {
-        id: metadata.blingId,
+        id: result.blingId,
       },
     };
   }

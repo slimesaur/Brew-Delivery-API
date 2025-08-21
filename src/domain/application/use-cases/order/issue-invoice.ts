@@ -7,7 +7,10 @@ import {
 import { Order } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { InvoiceIntegration } from '../../integrations';
+import {
+  OrderCompletionIntegration,
+  OrderCompletionFeature,
+} from '../../integrations';
 import { OrdersRepository, UsersRepository } from '../../repositories';
 
 interface IssueInvoiceUseCaseRequest {
@@ -26,7 +29,7 @@ type IssueInvoiceUseCaseResponse = Either<
 export class IssueInvoiceUseCase {
   constructor(
     private ordersRepository: OrdersRepository,
-    private invoiceIntegration: InvoiceIntegration,
+    private orderCompletionIntegration: OrderCompletionIntegration,
     private usersRepository: UsersRepository,
   ) {}
 
@@ -60,7 +63,10 @@ export class IssueInvoiceUseCase {
       );
     }
 
-    const result = await this.invoiceIntegration.createInvoice(order);
+    const result = await this.orderCompletionIntegration.process(order, [
+      OrderCompletionFeature.INVOICE,
+      OrderCompletionFeature.ACCOUNTS,
+    ]);
 
     await this.ordersRepository.save(result.order);
 

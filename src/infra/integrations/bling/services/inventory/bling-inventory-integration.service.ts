@@ -1,6 +1,7 @@
 import {
-  InventoryIntegration,
-  InventoryMovementResult,
+  OrderCompletionIntegration,
+  OrderCompletionResult,
+  OrderCompletionFeature,
 } from '@/domain/application/integrations';
 import {
   MetadataRepository,
@@ -10,21 +11,22 @@ import { Company, Order } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance } from 'axios';
 
-import { BlingService } from '../auth/bling.service';
+import { BlingService } from '../../auth/bling.service';
 import {
   EstoqueOperacao,
   BlingEstoqueResponse,
-  Routes,
   METADATA_KEY_INVENTORY,
   METADATA_PROVIDER,
-} from '../dtos';
-import { BlingIntegrationError } from '../errors';
-import { InventoryToBlingMapper } from '../mappers/inventory-to-bling.mapper';
+} from '../../dtos';
+import { BlingIntegrationError } from '../../errors';
+import { InventoryToBlingMapper } from '../../mappers/inventory-to-bling.mapper';
 
 @Injectable()
-export class BlingInventoryIntegration implements InventoryIntegration {
+export class BlingInventoryIntegration implements OrderCompletionIntegration {
   private readonly logger = new Logger(BlingInventoryIntegration.name);
   private readonly api: AxiosInstance;
+  readonly features = [OrderCompletionFeature.INVENTORY];
+  readonly code = 'bling:inventory';
 
   constructor(
     private blingService: BlingService,
@@ -35,7 +37,17 @@ export class BlingInventoryIntegration implements InventoryIntegration {
     this.api = this.blingService.api;
   }
 
-  async processOrder(order: Order): Promise<InventoryMovementResult> {
+  async process(
+    order: Order,
+    feature: OrderCompletionFeature,
+  ): Promise<OrderCompletionResult> {
+    if (!this.features.includes(feature)) {
+      return {
+        success: false,
+        order,
+        message: `Feature ${feature} não suportada por esta integração`,
+      };
+    }
     try {
       const companyId = order.get('companyId');
       const company = await this.companiesRepository.findById(
@@ -75,9 +87,11 @@ export class BlingInventoryIntegration implements InventoryIntegration {
       }
 
       const lines = (order.get('lines')?.getItems() || []).filter((line) => {
-        const { blingDepositId } = line.get('metadata') || {};
+        const metadata = line.get('metadata') || {};
 
-        return !blingDepositId;
+        const result = metadata[this.code];
+
+        return !result?.depositId;
       });
 
       if (!lines.length) return { success: true, order };
@@ -95,7 +109,9 @@ export class BlingInventoryIntegration implements InventoryIntegration {
       for (const line of lines) {
         const metadata = line.get('metadata') || {};
 
-        if (metadata.blingId) {
+        const result = metadata[this.code] || {};
+
+        if (result?.productId) {
           continue;
         }
 
@@ -105,16 +121,18 @@ export class BlingInventoryIntegration implements InventoryIntegration {
           : undefined;
 
         if (blingProduct) {
-          metadata.blingId = blingProduct.id;
+          result.productId = blingProduct.id;
           this.logger.debug(
             `Order ${order.get('displayId')}: Mapped SKU ${sku} to Bling ID ${blingProduct.id}`,
           );
         } else {
-          metadata.blingError = 'No Bling product found for SKU';
+          result.error = 'No Bling product found for SKU';
           this.logger.warn(
             `Order ${order.get('displayId')}: No Bling product found for SKU ${sku}`,
           );
         }
+
+        metadata[this.code] = result || {};
 
         line.update({ metadata });
       }
@@ -127,15 +145,17 @@ export class BlingInventoryIntegration implements InventoryIntegration {
       let hasError = false;
 
       for await (const line of lines) {
+        const metadata = line.get('metadata') || {};
+        const result = metadata[this.code] || {};
+
         try {
           const lancamento =
             this.inventoryMapper.mapOrderLineToInventoryMovement(
               order,
               line,
               depositId,
+              result?.productId,
             );
-
-          const metadata = line.get('metadata') || {};
 
           if (lancamento.produto.id === -1) continue;
 
@@ -145,11 +165,12 @@ export class BlingInventoryIntegration implements InventoryIntegration {
               lancamento,
               token.token,
             );
-            metadata['blingDepositId'] = response.id;
-            metadata['blingError'] = '';
+
+            result.depositId = response.id;
+            result.error = '';
           } catch (error) {
             hasError = true;
-            metadata['blingError'] =
+            result.error =
               error instanceof Error ? error.message : 'Unknown error';
           }
         } catch (err) {
@@ -158,6 +179,10 @@ export class BlingInventoryIntegration implements InventoryIntegration {
             `Order ${displayId}: Error processing inventory for SKU ${line.get('sku')}: ${err}`,
           );
         }
+
+        metadata[this.code] = result;
+
+        line.update({ metadata });
       }
 
       return {
@@ -177,6 +202,56 @@ export class BlingInventoryIntegration implements InventoryIntegration {
     }
   }
 
+  async cancel(
+    order: Order,
+    feature: OrderCompletionFeature,
+    reason: string,
+  ): Promise<OrderCompletionResult> {
+    if (!this.features.includes(feature)) {
+      return {
+        success: false,
+        order,
+        message: `Feature ${feature} não suportada por esta integração`,
+      };
+    }
+
+    const displayId = order.get('displayId');
+
+    try {
+      this.logger.log(
+        `Order ${displayId}: Cancelling inventory with reason: ${reason}`,
+      );
+
+      const lines = order.get('lines')?.getItems() || [];
+
+      for (const line of lines) {
+        const metadata = line.get('metadata') || {};
+        if (metadata.blingDepositId) {
+          metadata.blingDepositId = null;
+          metadata.blingCancelledAt = new Date().toISOString();
+          metadata.blingCancellationReason = reason;
+          line.update({ metadata });
+        }
+      }
+
+      return {
+        success: true,
+        order,
+        message: 'Movimentação de estoque cancelada',
+      };
+    } catch (error) {
+      this.logger.error(
+        `Order ${displayId}: Error cancelling inventory: ${error}`,
+      );
+
+      return {
+        success: false,
+        order,
+        message: 'Erro ao cancelar movimentação de estoque',
+      };
+    }
+  }
+
   private async createInventoryMovement(
     order: Order,
     movimento: EstoqueOperacao,
@@ -189,7 +264,9 @@ export class BlingInventoryIntegration implements InventoryIntegration {
         `Order ${displayId}: Creating inventory movement for product ${movimento.produto.codigo || movimento.produto.id}`,
       );
 
-      const response = await this.api.post(Routes.STOCK_MOVEMENT, movimento, {
+      const uri = this.blingService.getPath('STOCK_MOVEMENT', {});
+
+      const response = await this.api.post(uri, movimento, {
         headers: {
           Authorization: `Bearer ${token}`,
           'Content-Type': 'application/json',

@@ -11,11 +11,10 @@ export class InventoryToBlingMapper {
     order: Order,
     line: OrderLine,
     depositId: number,
+    blingId = -1,
   ): EstoqueOperacao {
     const sku = line.get('sku');
     const displayId = order.get('displayId');
-    const metadata = line.get('metadata') || {};
-    const blingId = metadata.blingId || -1;
 
     const observationDate = order.get('createdAt') || new Date();
     const observations = `${displayId} - ${observationDate.toISOString().split('T')[0]}`;

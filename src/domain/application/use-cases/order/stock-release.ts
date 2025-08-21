@@ -7,7 +7,10 @@ import {
 import { Order } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-import { InventoryIntegration } from '../../integrations';
+import {
+  OrderCompletionIntegration,
+  OrderCompletionFeature,
+} from '../../integrations';
 import { OrdersRepository, UsersRepository } from '../../repositories';
 
 interface StockReleaseUseCaseRequest {
@@ -26,7 +29,7 @@ type StockReleaseUseCaseResponse = Either<
 export class StockReleaseUseCase {
   constructor(
     private ordersRepository: OrdersRepository,
-    private inventoryIntegration: InventoryIntegration,
+    private orderCompletionIntegration: OrderCompletionIntegration,
     private usersRepository: UsersRepository,
   ) {}
 
@@ -60,7 +63,10 @@ export class StockReleaseUseCase {
       );
     }
 
-    const result = await this.inventoryIntegration.processOrder(order);
+    const result = await this.orderCompletionIntegration.process(
+      order,
+      OrderCompletionFeature.INVENTORY,
+    );
 
     await this.ordersRepository.save(result.order);
 

@@ -14,14 +14,14 @@ import { Metadata } from '@/domain/enterprise/entities';
 import { hideToken } from '@/utils/hide-token';
 import { Injectable, Logger } from '@nestjs/common';
 
-import { BlingService } from '../auth/bling.service';
-import { METADATA_PROVIDER, METADATA_KEY_INVENTORY } from '../dtos';
-import { BlingOauthCallbackService } from './bling-oauth-callback.service';
+import { BlingService } from '../../auth/bling.service';
+import { METADATA_PROVIDER, METADATA_KEY_ORDERS } from '../../dtos';
+import { BlingOauthCallbackService } from '../bling-oauth-callback.service';
 
 @Injectable()
-export class BlingInventoryAuthIntegration extends AuthIntegration {
-  private readonly logger = new Logger(BlingInventoryAuthIntegration.name);
-  private readonly accountType = 'inventory' as const;
+export class BlingOrdersAuthIntegration extends AuthIntegration {
+  private readonly logger = new Logger(BlingOrdersAuthIntegration.name);
+  private readonly accountType = 'orders' as const;
   private readonly blingUrl = 'https://www.bling.com.br';
 
   constructor(
@@ -32,12 +32,14 @@ export class BlingInventoryAuthIntegration extends AuthIntegration {
     super();
   }
 
+  name = 'bling-orders';
+
   async configureCredentials({
     company,
     credentials,
   }: Credentials): Promise<boolean> {
     const metadatas = await this.metadataRepository.find(
-      METADATA_KEY_INVENTORY,
+      METADATA_KEY_ORDERS,
       METADATA_PROVIDER,
       { company: company!.id.toString() },
     );
@@ -56,7 +58,7 @@ export class BlingInventoryAuthIntegration extends AuthIntegration {
     if (isAuthConfig) {
       const metadata = Metadata.create({
         provider: METADATA_PROVIDER,
-        code: METADATA_KEY_INVENTORY,
+        code: METADATA_KEY_ORDERS,
         meta: {
           ...(configs || {}),
           clientId,
@@ -103,7 +105,7 @@ export class BlingInventoryAuthIntegration extends AuthIntegration {
 
   async generateAuthorizationUrl({ company }: AuthParams): Promise<string> {
     const metadata = await this.metadataRepository.find(
-      METADATA_KEY_INVENTORY,
+      METADATA_KEY_ORDERS,
       METADATA_PROVIDER,
       { company: company!.id.toString() },
     );
@@ -135,14 +137,14 @@ export class BlingInventoryAuthIntegration extends AuthIntegration {
     company,
   }: AuthParams): Promise<ProviderConfiguration> {
     const metadatas = await this.metadataRepository.find(
-      METADATA_KEY_INVENTORY,
+      METADATA_KEY_ORDERS,
       METADATA_PROVIDER,
       { company: company!.id.toString() },
     );
 
     if (!metadatas?.length) {
       return {
-        provider: 'bling-inventory',
+        provider: 'bling-orders',
         isConnected: false,
         configuration: {},
         connectionStatus: 'Not configured',
@@ -155,7 +157,7 @@ export class BlingInventoryAuthIntegration extends AuthIntegration {
       metadata.get('meta');
 
     const isConnected = await this.isAuthenticated({
-      provider: 'bling-inventory',
+      provider: 'bling-orders',
       company: company!,
     });
 
@@ -165,7 +167,7 @@ export class BlingInventoryAuthIntegration extends AuthIntegration {
     );
 
     return {
-      provider: 'bling-inventory',
+      provider: 'bling-orders',
       isConnected,
       configuration: {
         ...config,

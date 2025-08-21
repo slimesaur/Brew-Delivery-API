@@ -37,12 +37,7 @@ export class GetCompanyIntegrationsUseCase {
       return left(new ResourceNotFoundError('Company', companyId));
     }
 
-    const providers = [
-      'ifood',
-      'bling-orders',
-      'bling-inventory',
-      'foody-delivery',
-    ];
+    const providers = this.integrationsService.getNames();
 
     const integrations = await Promise.all(
       providers.map(async (provider) => {

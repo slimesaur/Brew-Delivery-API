@@ -40,12 +40,7 @@ export class ProcessIntegrationRequestUseCase {
       return left(new ResourceNotFoundError('Company', companyId));
     }
 
-    const validProviders = [
-      'ifood',
-      'bling-orders',
-      'bling-inventory',
-      'foody-delivery',
-    ];
+    const validProviders = this.integrationsService.getNames();
 
     if (!validProviders.includes(provider)) {
       return left(new BadFormattedError(provider, validProviders));

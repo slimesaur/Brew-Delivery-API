@@ -39,8 +39,12 @@ export class BlingUserService {
     private blingService: BlingService,
   ) {}
 
-  async getOrCreateBlingCustomer(order: Order): Promise<number> {
+  async getOrCreateBlingCustomer(
+    order: Order,
+    source: string,
+  ): Promise<number> {
     try {
+      const type = `${UserIdentifier.TYPES.BLING_CUSTOMER_ID}:${source}`;
       const clientId = order.get('clientId');
 
       if (!clientId) {
@@ -55,8 +59,7 @@ export class BlingUserService {
         });
 
       const blingIdentifier = blingIdentifiers.find(
-        (identifier) =>
-          identifier.type === UserIdentifier.TYPES.BLING_CUSTOMER_ID,
+        (identifier) => identifier.type === type,
       );
 
       if (blingIdentifier) {
@@ -96,6 +99,7 @@ export class BlingUserService {
         user,
         blingCustomerId,
         order.get('companyId'),
+        source,
       );
 
       return blingCustomerId;
@@ -209,11 +213,12 @@ export class BlingUserService {
     user: User,
     blingCustomerId: number,
     companyId: UniqueEntityID,
+    source: string,
   ): Promise<void> {
     try {
       const blingUserIdentifier = UserIdentifier.create({
         value: blingCustomerId.toString(),
-        type: UserIdentifier.TYPES.BLING_CUSTOMER_ID,
+        type: `${UserIdentifier.TYPES.BLING_CUSTOMER_ID}:${source}`,
         userId: user.id,
         companyId,
       });

@@ -138,6 +138,7 @@ export class BlingAuthService {
       refreshToken,
       code,
       expiresAt: metaExpiresAt,
+      ...orthers
     } = meta.get('meta') as BlingAuthClient;
 
     const generateExpiresAt = new Date(metaExpiresAt || 0);
@@ -191,6 +192,7 @@ export class BlingAuthService {
 
       meta.update({
         meta: {
+          ...orthers,
           clientId,
           clientSecret,
           refreshToken: data.refresh_token,
