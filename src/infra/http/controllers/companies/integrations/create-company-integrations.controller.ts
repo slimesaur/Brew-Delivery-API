@@ -5,12 +5,7 @@ import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { z } from 'zod';
 
 const bodySchema = z.object({
-  provider: z.enum([
-    'ifood',
-    'bling-orders',
-    'bling-inventory',
-    'foody-delivery',
-  ]),
+  provider: z.string(),
   configuration: z.record(z.unknown()),
 });
 

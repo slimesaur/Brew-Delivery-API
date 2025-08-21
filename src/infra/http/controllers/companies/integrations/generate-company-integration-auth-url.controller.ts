@@ -6,12 +6,7 @@ import { z } from 'zod';
 
 const paramsSchema = z.object({
   id: z.string().uuid(),
-  provider: z.enum([
-    'ifood',
-    'bling-orders',
-    'bling-inventory',
-    'foody-delivery',
-  ]),
+  provider: z.string(),
 });
 
 const paramsValidationPipe = new ZodValidationPipe(paramsSchema);
