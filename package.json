@@ -35,7 +35,8 @@
     "test:e2e": "vitest run --project=e2e --watch=false",
     "test:e2e:watch": "vitest --project=e2e --watch",
     "test:e2e:cov": "vitest run --project=e2e --coverage --watch=false",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:query": "ts-node prisma/query.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.417.0",
