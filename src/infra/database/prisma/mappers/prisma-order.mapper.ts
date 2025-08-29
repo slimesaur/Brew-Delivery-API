@@ -130,6 +130,7 @@ export class PrismaOrderMapper extends Mapper<
     { domainKey: 'recipientDocument', prismaKey: 'recipient_document' },
     { domainKey: 'observation', prismaKey: 'observation' },
     { domainKey: 'appVersion', prismaKey: 'app_version' },
+    { domainKey: 'localizer', prismaKey: 'localizer' },
     {
       domainKey: 'deliveryFee',
       prismaKey: 'delivery_fee',

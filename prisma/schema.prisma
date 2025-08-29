@@ -398,6 +398,7 @@ model Order {
 
   observation String?
   app_version String?
+  localizer   String?
 
   delivery_fee Int
   discount     Int

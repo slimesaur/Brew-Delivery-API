@@ -114,6 +114,7 @@ export class IfoodFood {
       recipientPhone: orderDetails.customer.phone?.number || '',
       recipientDocument: orderDetails.customer.documentNumber || '',
       appVersion: this.VERSION,
+      localizer: orderDetails.customer.phone?.localizer || null,
       observation: `Pedido ${orderDetails.customer.ordersCountOnMerchant + 1} na loja - ${orderDetails.customer.segmentation}`,
       deliveryFee: new Amount({ amount: orderDetails.total.deliveryFee || 0 }),
       discount: new Amount({ amount: orderDetails.total.benefits || 0 }),

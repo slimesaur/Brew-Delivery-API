@@ -102,6 +102,7 @@ export interface OrderProps {
 
   observation?: string | null;
   appVersion?: string | null;
+  localizer?: string | null;
 
   deliveryFee: Amount;
   discount: Amount;

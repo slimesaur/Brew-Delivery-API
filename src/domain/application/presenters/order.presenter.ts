@@ -51,6 +51,7 @@ class Presenter {
       recipient_document: order.get('recipientDocument'),
       observation: order.get('observation'),
       app_version: order.get('appVersion'),
+      localizer: order.get('localizer'),
       delivery_fee: order.get('deliveryFee').float,
       discount: order.get('discount').float,
       subtotal: order.get('subtotal').float,

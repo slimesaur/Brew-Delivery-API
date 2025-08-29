@@ -144,6 +144,7 @@ export class FoodyDeliveryService implements DeliveryService {
       // paymentMethod: 'money',
       notes: order.get('observation') || '',
       orderTotal: order.get('total').float,
+      ifoodLocalizer: order.get('localizer') || undefined,
       orderDetails: lines
         .map(
           (line) =>
@@ -154,6 +155,7 @@ export class FoodyDeliveryService implements DeliveryService {
         address,
         street: order.get('deliveryAddress'),
         houseNumber: order.get('deliveryNumber'),
+        postalCode: order.get('deliveryPostalCode'),
         city: order.get('deliveryCity'),
         region: order.get('deliveryState'),
         country: order.get('deliveryCountry'),
