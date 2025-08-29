@@ -39,6 +39,14 @@ export class CompanyUserMetrics extends Entity<CompanyUserMetricsProps> {
     return this.props.lastPurchaseDate;
   }
 
+  get createdAt() {
+    return this.props.createdAt;
+  }
+
+  get updatedAt() {
+    return this.props.updatedAt;
+  }
+
   public updateMetrics(orderValue: Amount, orderDate: Date) {
     const newTotalOrders = this.props.totalOrders + 1;
     const newTotalPurchases = new Amount()

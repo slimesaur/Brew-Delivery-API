@@ -66,6 +66,7 @@ export class ApplyDiscount {
 
       // Verificação de uso único
       if (foundCoupon.isSingleUse) {
+        // TODO: need send order.get('clientId')
         const existingOrders = await this.ordersRepository.findMany({
           limit: 2,
           page: 0,

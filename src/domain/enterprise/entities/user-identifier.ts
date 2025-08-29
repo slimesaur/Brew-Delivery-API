@@ -1,6 +1,6 @@
 import { Entity } from '@/core/entities/entity';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { BadError, BadFormattedError } from '@/core/errors';
+import { BadError } from '@/core/errors';
 import { Optional } from '@/core/types/optional';
 
 export interface UserIdentifierProps {
@@ -61,11 +61,6 @@ export class UserIdentifier extends Entity<UserIdentifierProps> {
     props: Optional<UserIdentifierProps, 'createdAt'>,
     id?: UniqueEntityID,
   ): UserIdentifier {
-    const validTypes = Object.values(UserIdentifier.TYPES);
-    if (!validTypes.includes(props.type as any)) {
-      throw new BadFormattedError(props.type, validTypes);
-    }
-
     if (!props.value || props.value.trim().length === 0) {
       throw new BadError('Invalid type', { value: props.value });
     }

@@ -46,14 +46,18 @@ export class PaginationParams<T extends string, Y extends string> {
   static parseSort(
     values: Partial<Record<string, string>>,
   ): Partial<Record<string, Sort>> {
-    const valuesParsed = Object.entries(values).map(([key, value]) => {
-      let parsed: Sort = 'asc';
+    const valuesParsed = Object.entries(values)
+      .map(([key, value]) => {
+        if (!value) return null;
 
-      if (value === 'desc' || value === 'descending') parsed = 'desc';
+        let parsed: Sort = 'asc';
 
-      return [key, parsed];
-    });
+        if (value === 'desc' || value === 'descending') parsed = 'desc';
 
-    return Object.fromEntries(valuesParsed);
+        return [key, parsed];
+      })
+      .filter(Boolean);
+
+    return Object.fromEntries(valuesParsed as string[][]);
   }
 }

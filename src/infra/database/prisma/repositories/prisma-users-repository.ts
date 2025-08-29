@@ -1,10 +1,11 @@
 import { PaginatedResult } from '@/core/repositories/paginated-result';
 import { PaginationParams } from '@/core/repositories/pagination-params';
 import {
+  CompanyUserMetricsRepository,
   PaginatedUserResult,
   PaginationUserParams,
   UsersRepository,
-} from '@/domain/application/repositories/users-repository';
+} from '@/domain/application/repositories';
 import { User } from '@/domain/enterprise/entities/user';
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
@@ -15,7 +16,10 @@ import { applyFilters } from '../utils/apply-filters';
 
 @Injectable()
 export class PrismaUsersRepository implements UsersRepository {
-  constructor(private prisma: PrismaService) {}
+  constructor(
+    private prisma: PrismaService,
+    private companyUserMetricsRepository: CompanyUserMetricsRepository,
+  ) {}
 
   async findByEmail(email: string): Promise<User | null> {
     const user = await this.prisma.user.findUnique({
@@ -52,6 +56,10 @@ export class PrismaUsersRepository implements UsersRepository {
 
     const isCustomer = String(filter?.role)?.match('customer');
 
+    if (isCustomer && company) {
+      return this.findManyCustomersWithMetrics(params);
+    }
+
     const where = await applyFilters<Prisma.UserWhereInput>({
       appliedFiltersInput: {
         name: filter?.name,
@@ -66,6 +74,8 @@ export class PrismaUsersRepository implements UsersRepository {
         document: String(filter?.document).replace(/\D/g, ''),
         company_id: isCustomer ? undefined : company,
         is_blocked: !!filter?.desactive ? true : false,
+        metrics: isCustomer && company,
+        last_purchase_date: sort?.lastPurchaseDate,
       },
       availableFilters: {
         is_blocked: async (is_blocked) => ({
@@ -132,37 +142,35 @@ export class PrismaUsersRepository implements UsersRepository {
             },
           ],
         }),
+        last_purchase_date: async () => ({
+          AND: [
+            {
+              last_purchase_date: { not: null },
+            },
+          ],
+        }),
+        metrics: async () => ({
+          AND: {
+            last_purchase_date: sort?.lastPurchaseDate
+              ? { not: null }
+              : undefined,
+          },
+        }),
       },
     });
-
-    const orderBy: Prisma.UserOrderByWithRelationInput = {
-      name: sort?.name,
-      phone: sort?.phone,
-      email: sort?.email,
-    };
-
-    if (isCustomer) {
-      where.metrics = {
-        some: { company_id: company },
-      };
-    } else {
-      orderBy.total_purchases = sort?.totalPurchases;
-      orderBy.last_purchase_date = sort?.lastPurchaseDate;
-    }
 
     const users = await this.prisma.user.findMany({
       where: where,
       skip: (page - 1) * limit,
-      orderBy,
-      include: company
-        ? {
-            metrics: {
-              where: {
-                company_id: company as string,
-              },
-            },
-          }
-        : undefined,
+      orderBy: {
+        name: sort?.name,
+        phone: sort?.phone,
+        email: sort?.email,
+        total_purchases: sort?.totalPurchases,
+        total_orders: sort?.totalOrders,
+        last_purchase_date: sort?.lastPurchaseDate,
+        average_ticket: sort?.averageTicket,
+      },
       take: limit,
     });
 
@@ -204,6 +212,80 @@ export class PrismaUsersRepository implements UsersRepository {
       where: {
         id: user.id.toString(),
       },
+    });
+  }
+
+  private async findManyCustomersWithMetrics(
+    params: PaginationUserParams,
+  ): Promise<PaginatedUserResult> {
+    const pagination = new PaginationParams(params);
+    const { page, limit, filter, sort, company } = pagination;
+
+    const metrics = await this.companyUserMetricsRepository.findMany({
+      company,
+      page,
+      limit,
+      sort: {
+        averageTicket: sort?.averageTicket,
+        lastPurchaseDate: sort?.lastPurchaseDate,
+        totalOrders: sort?.totalOrders,
+        totalPurchases: sort?.totalPurchases,
+        userEmail: sort?.email,
+        userName: sort?.name,
+        userPhone: sort?.phone,
+      },
+      filter: {
+        userId: undefined,
+        companyId: company,
+        totalOrdersMin: undefined,
+        totalOrdersMax: undefined,
+        totalPurchasesMin: undefined,
+        totalPurchasesMax: undefined,
+        averageTicketMin: undefined,
+        averageTicketMax: undefined,
+        lastPurchaseDateFrom: undefined,
+        lastPurchaseDateTo: undefined,
+        userName: filter?.name,
+        userPhone: filter?.phone,
+        userEmail: filter?.email,
+        userDocument: filter?.document,
+      },
+    });
+
+    const userIds = metrics.data.map((m) => m.userId.toString());
+
+    if (!userIds.length) {
+      return new PaginatedResult({
+        total: 0,
+        data: [],
+        limit,
+        page,
+      });
+    }
+
+    const users = await this.prisma.user.findMany({
+      where: {
+        id: { in: userIds },
+      },
+    });
+
+    const mapper = new PrismaUserMapper();
+
+    const usersWithMetrics = metrics.data.map((metric) => {
+      const user = users.find((u) => u.id === metric.get('userId').toString())!;
+
+      const parsed = mapper.toDomain(user);
+
+      parsed.props.companyMetrics = metric;
+
+      return parsed;
+    });
+
+    return new PaginatedResult({
+      total: metrics.total,
+      data: usersWithMetrics,
+      limit,
+      page,
     });
   }
 }

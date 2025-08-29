@@ -16,6 +16,8 @@ export enum UserSort {
   name = 'name',
   phone = 'phone',
   email = 'email',
+  total_orders = 'totalOrders',
+  average_ticket = 'averageTicket',
   total_purchases = 'totalPurchases',
   last_purchase_date = 'lastPurchaseDate',
 }
