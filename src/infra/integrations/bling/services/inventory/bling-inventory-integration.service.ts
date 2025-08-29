@@ -82,7 +82,7 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
       const lines = (order.get('lines')?.getItems() || []).filter((line) => {
         const metadata = line.get('metadata') || {};
 
-        const result = metadata[this.code];
+        const result = metadata[this.code] || {};
 
         return !result?.depositId;
       });
@@ -173,7 +173,7 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
           );
         }
 
-        metadata[this.code] = result;
+        metadata[this.code] = result || {};
 
         line.update({ metadata });
       }

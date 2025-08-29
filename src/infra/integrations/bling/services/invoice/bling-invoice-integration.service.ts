@@ -149,7 +149,7 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
 
       const metadata = order.get('metadata') || {};
 
-      const result = metadata[this.code];
+      const result = metadata[this.code] || {};
 
       result.error = message;
 

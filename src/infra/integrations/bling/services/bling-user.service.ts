@@ -4,9 +4,11 @@ import {
   UsersRepository,
 } from '@/domain/application/repositories';
 import { UserIdentifier, User, Order } from '@/domain/enterprise/entities';
+import { Email } from '@/domain/enterprise/entities/value-objects/email';
+import { Phone } from '@/domain/enterprise/entities/value-objects/phone';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
-import { cpf } from 'cpf-cnpj-validator';
+import { cpf, cnpj } from 'cpf-cnpj-validator';
 
 import { BlingService } from '../auth/bling.service';
 import { Routes } from '../dtos';
@@ -133,6 +135,65 @@ export class BlingUserService {
     );
   }
 
+  private formatPhoneToBling(phone: string | undefined): string | undefined {
+    if (!phone) return undefined;
+
+    const cleanPhone = phone.replace(/\D/g, '');
+
+    if (cleanPhone.startsWith('55') && cleanPhone.length >= 12) {
+      const phoneWithoutCountry = cleanPhone.substring(2);
+
+      if (phoneWithoutCountry.length === 11) {
+        return `(${phoneWithoutCountry.substring(0, 2)}) ${phoneWithoutCountry.substring(2, 7)}-${phoneWithoutCountry.substring(7)}`;
+      } else if (phoneWithoutCountry.length === 10) {
+        return `(${phoneWithoutCountry.substring(0, 2)}) ${phoneWithoutCountry.substring(2, 6)}-${phoneWithoutCountry.substring(6)}`;
+      }
+    } else if (cleanPhone.length === 11) {
+      return `(${cleanPhone.substring(0, 2)}) ${cleanPhone.substring(2, 7)}-${cleanPhone.substring(7)}`;
+    } else if (cleanPhone.length === 10) {
+      return `(${cleanPhone.substring(0, 2)}) ${cleanPhone.substring(2, 6)}-${cleanPhone.substring(6)}`;
+    }
+    return phone;
+  }
+
+  private async searchBlingContactByDocument(
+    document: string,
+    token: string,
+  ): Promise<number | null> {
+    try {
+      const cleanDocument = document.replace(/\D/g, '');
+
+      this.logger.log(
+        `Searching for existing Bling contact with document: ${cleanDocument}`,
+      );
+
+      const response = await this.blingService.api.get(Routes.CONTACTS, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        params: {
+          numeroDocumento: cleanDocument,
+        },
+      });
+
+      if (response.data?.data && response.data.data.length > 0) {
+        const existingContact = response.data.data[0];
+        this.logger.log(
+          `Found existing Bling contact with ID: ${existingContact.id} for document: ${cleanDocument}`,
+        );
+        return existingContact.id;
+      }
+
+      return null;
+    } catch (error) {
+      this.logger.warn(
+        `Error searching for Bling contact by document ${document}:`,
+        error,
+      );
+      return null;
+    }
+  }
+
   private async createBlingContact(
     customerData: CustomerData,
     companyId: string,
@@ -144,16 +205,47 @@ export class BlingUserService {
         throw new BlingAuthenticationError('orders');
       }
 
+      if (customerData.document) {
+        const existingContactId = await this.searchBlingContactByDocument(
+          customerData.document,
+          token.token,
+        );
+
+        if (existingContactId) {
+          return existingContactId;
+        }
+      }
+
       const contact: Contato = {
         nome: customerData.name,
         situacao: 'A',
-        email: customerData.email,
-        telefone: customerData.phone,
       };
 
-      if (customerData.document && cpf.isValid(customerData.document)) {
-        contact.numeroDocumento = customerData.document;
-        contact.tipo = 'F'; // Pessoa física
+      if (customerData.email && Email.validate(customerData.email)) {
+        contact.email = customerData.email;
+      }
+
+      if (customerData.phone) {
+        if (Phone.validate(customerData.phone)) {
+          contact.telefone = this.formatPhoneToBling(customerData.phone);
+        } else {
+          const formattedPhone = this.formatPhoneToBling(customerData.phone);
+          if (formattedPhone) {
+            contact.telefone = formattedPhone;
+          }
+        }
+      }
+
+      if (customerData.document) {
+        const cleanDocument = customerData.document.replace(/\D/g, '');
+
+        if (cpf.isValid(cleanDocument)) {
+          contact.numeroDocumento = cleanDocument;
+          contact.tipo = 'F';
+        } else if (cnpj.isValid(cleanDocument)) {
+          contact.numeroDocumento = cleanDocument;
+          contact.tipo = 'J';
+        }
       }
 
       if (customerData.address) {
