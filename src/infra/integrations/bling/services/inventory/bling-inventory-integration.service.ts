@@ -62,7 +62,6 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
           code: 'BLING_INVENTORY_CONFIG_ERROR',
           name: 'Bling Configuration Error',
           description: 'Deposit configuration not found',
-          externalId: order.get('companyId').toString(),
           processed: true,
           metadata: {
             depositId: deposit.id,
@@ -89,7 +88,6 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
           name: 'Bling Authentication Error',
           description:
             'Failed to authenticate with Bling for inventory operations',
-          externalId: order.get('companyId').toString(),
           processed: true,
           metadata: {
             timestamp: new Date().toISOString(),
@@ -219,7 +217,6 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
         code: 'BLING_INVENTORY_PROCESS_ERROR',
         name: 'Error processing inventory in Bling',
         description: `Failed to process inventory movements: ${eventMetadata.error}`,
-        externalId: order.get('companyId').toString(),
         processed: true,
         metadata: eventMetadata,
       });
@@ -318,7 +315,6 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
         code: 'BLING_INVENTORY_MOVEMENT_SUCCESS',
         name: 'Inventory movement created in Bling',
         description: `Inventory movement created successfully with ID: ${result.id}`,
-        externalId: result.id?.toString(),
         processed: true,
         metadata: {
           payload: movimento,
@@ -353,7 +349,6 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
           code: 'BLING_INVENTORY_MOVEMENT_ERROR',
           name: 'Error creating inventory movement in Bling',
           description: `Failed to create inventory movement: ${metadata.error}`,
-          externalId: order.get('companyId').toString(),
           processed: true,
           metadata,
         });
@@ -371,7 +366,6 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
           code: 'BLING_INVENTORY_MOVEMENT_ERROR',
           name: 'Error creating inventory movement in Bling',
           description: `Failed to create inventory movement: ${metadata.error}`,
-          externalId: order.get('companyId').toString(),
           processed: true,
           metadata,
         });

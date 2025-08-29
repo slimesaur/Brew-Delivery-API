@@ -49,7 +49,6 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
           code: 'BLING_INVOICE_CONFIG_ERROR',
           name: 'Bling Configuration Error',
           description: 'Invalid payment or seller configuration',
-          externalId: order.get('companyId').toString(),
           processed: true,
           metadata: {
             paymentId: payment.id,
@@ -70,7 +69,6 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
           name: 'Bling Authentication Error',
           description:
             'Failed to authenticate with Bling for invoice operations',
-          externalId: order.get('companyId').toString(),
           processed: true,
           metadata: {
             timestamp: new Date().toISOString(),
@@ -115,7 +113,6 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
           code: 'BLING_INVOICE_CREATE_SUCCESS',
           name: 'Invoice created in Bling',
           description: `Invoice created successfully with ID: ${response.data.id}`,
-          externalId: response.data.id?.toString(),
           processed: true,
           metadata: {
             payload: blingOrder,
@@ -203,7 +200,6 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
           code: 'BLING_INVOICE_CREATE_ERROR',
           name: 'Error creating invoice in Bling',
           description: message,
-          externalId: order.get('companyId').toString(),
           processed: true,
           metadata: eventMetadata,
         });
@@ -309,7 +305,6 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
           code: 'BLING_INVOICE_LAUNCH_SUCCESS',
           name: 'Invoice launched in Bling',
           description: `Invoice launched successfully with ID: ${data.idNotaFiscal}`,
-          externalId: data.idNotaFiscal?.toString(),
           processed: true,
           metadata: {
             payload,
@@ -356,7 +351,6 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
           code: 'BLING_INVOICE_LAUNCH_ERROR',
           name: 'Error launching invoice in Bling',
           description: `Failed to launch invoice: ${metadata.error}`,
-          externalId: blingOrderId.toString(),
           processed: true,
           metadata,
         });

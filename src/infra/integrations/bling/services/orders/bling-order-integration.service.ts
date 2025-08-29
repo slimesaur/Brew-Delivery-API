@@ -48,7 +48,6 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           code: 'BLING_ORDER_CONFIG_ERROR',
           name: 'Bling Configuration Error',
           description: 'Invalid payment or seller configuration',
-          externalId: order.get('companyId').toString(),
           processed: true,
           metadata: {
             paymentId: payment.id,
@@ -68,7 +67,6 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           code: 'BLING_ORDER_AUTH_ERROR',
           name: 'Bling Authentication Error',
           description: 'Failed to authenticate with Bling for order operations',
-          externalId: order.get('companyId').toString(),
           processed: true,
           metadata: {
             timestamp: new Date().toISOString(),
@@ -114,7 +112,6 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           code: 'BLING_ORDER_CREATE_SUCCESS',
           name: 'Order created in Bling',
           description: `Order created successfully with ID: ${response.data.id}`,
-          externalId: response.data.id?.toString(),
           processed: true,
           metadata: {
             payload: blingOrder,
@@ -196,7 +193,6 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           code: 'BLING_ORDER_CREATE_ERROR',
           name: 'Error creating order in Bling',
           description: message,
-          externalId: order.get('companyId').toString(),
           processed: true,
           metadata: eventMetadata,
         });
@@ -302,7 +298,6 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           code: 'BLING_ORDER_ACCOUNTS_SUCCESS',
           name: 'Accounts launched in Bling',
           description: `Accounts launched successfully for order ${blingOrderId}`,
-          externalId: blingOrderId.toString(),
           processed: true,
           metadata: {
             payload,
@@ -349,7 +344,6 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           code: 'BLING_ORDER_ACCOUNTS_ERROR',
           name: 'Error launching accounts in Bling',
           description: `Failed to launch accounts: ${metadata.error}`,
-          externalId: blingOrderId.toString(),
           processed: true,
           metadata,
         });
