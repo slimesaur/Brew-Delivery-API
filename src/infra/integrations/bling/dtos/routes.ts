@@ -11,7 +11,7 @@ export const Routes = {
   STOCK_BALANCE_BY_PRODUCT_AND_DEPOSIT:
     '/Api/v3/estoques/saldos/$productId/$depositId',
   STOCK_MOVEMENT: '/Api/v3/estoque',
-  ORDERS: '/Api/v3/pedidos',
+  ORDERS: '/Api/v3/pedidos/vendas',
   LAUNCH_ACCOUNTS: '/Api/v3/pedidos/vendas/$idPedidoVenda/lancar-contas',
   LAUNCH_INVOICE: '/Api/v3/pedidos/vendas/$idPedidoVenda/gerar-nfce',
   LAUNCH_STOCK: '/Api/v3/pedidos/vendas/$idPedidoVenda/lancar-estoque',
