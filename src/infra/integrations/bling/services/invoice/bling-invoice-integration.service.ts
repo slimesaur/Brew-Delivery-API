@@ -38,13 +38,7 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
     order: Order,
     feature: OrderCompletionFeature,
   ): Promise<OrderCompletionResult> {
-    if (!this.features.includes(feature)) {
-      return {
-        success: false,
-        order,
-        message: `Feature ${feature} não suportada por esta integração`,
-      };
-    }
+    const features = Array.isArray(feature) ? feature : [feature];
     try {
       const { payment, seller } = await this.getConfigs(
         order.get('companyId').toString(),
@@ -100,7 +94,7 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
 
       if (
         order.get('invoiceStatus') === 'PROCESSING' &&
-        feature === OrderCompletionFeature.INVOICE
+        features.includes(OrderCompletionFeature.INVOICE)
       ) {
         const invoiceLaunched = await this.launchNf(
           Number(order.get('invoiceId')!),

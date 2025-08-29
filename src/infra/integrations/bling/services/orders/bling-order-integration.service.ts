@@ -36,15 +36,8 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
 
   async process(
     order: Order,
-    feature: OrderCompletionFeature,
+    _feature: OrderCompletionFeature,
   ): Promise<OrderCompletionResult> {
-    if (!this.features.includes(feature)) {
-      return {
-        success: false,
-        order,
-        message: `Feature ${feature} não suportada por esta integração`,
-      };
-    }
     try {
       const { payment, seller } = await this.getConfigs(
         order.get('companyId').toString(),

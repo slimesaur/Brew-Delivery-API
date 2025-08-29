@@ -39,15 +39,8 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
 
   async process(
     order: Order,
-    feature: OrderCompletionFeature,
+    _feature: OrderCompletionFeature,
   ): Promise<OrderCompletionResult> {
-    if (!this.features.includes(feature)) {
-      return {
-        success: false,
-        order,
-        message: `Feature ${feature} não suportada por esta integração`,
-      };
-    }
     try {
       const companyId = order.get('companyId');
       const company = await this.companiesRepository.findById(
