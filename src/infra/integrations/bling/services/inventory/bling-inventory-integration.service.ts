@@ -58,6 +58,18 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
       const deposit = await this.getDepositId(company);
 
       if (deposit.id === -1) {
+        order.addEvent({
+          code: 'BLING_INVENTORY_CONFIG_ERROR',
+          name: 'Bling Configuration Error',
+          description: 'Deposit configuration not found',
+          externalId: order.get('companyId').toString(),
+          processed: true,
+          metadata: {
+            depositId: deposit.id,
+            depositName: deposit.name,
+            timestamp: new Date().toISOString(),
+          },
+        });
         return {
           success: false,
           order,
@@ -72,6 +84,17 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
       );
 
       if (!token.token) {
+        order.addEvent({
+          code: 'BLING_INVENTORY_AUTH_ERROR',
+          name: 'Bling Authentication Error',
+          description:
+            'Failed to authenticate with Bling for inventory operations',
+          externalId: order.get('companyId').toString(),
+          processed: true,
+          metadata: {
+            timestamp: new Date().toISOString(),
+          },
+        });
         return {
           success: false,
           order,
@@ -187,10 +210,24 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
         `Order ${order.get('displayId')}: Error processing inventory: ${error}`,
       );
 
+      const eventMetadata: Record<string, any> = {
+        timestamp: new Date().toISOString(),
+        error: error instanceof Error ? error.message : 'Unknown error',
+      };
+
+      order.addEvent({
+        code: 'BLING_INVENTORY_PROCESS_ERROR',
+        name: 'Error processing inventory in Bling',
+        description: `Failed to process inventory movements: ${eventMetadata.error}`,
+        externalId: order.get('companyId').toString(),
+        processed: true,
+        metadata: eventMetadata,
+      });
+
       return {
         success: false,
         order,
-        message: `Failed to process inventory movements: ${error instanceof Error ? error.message : 'Unknown error'}`,
+        message: `Failed to process inventory movements: ${eventMetadata.error}`,
       };
     }
   }
@@ -276,17 +313,68 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
         `Order ${displayId}: Inventory movement created with ID: ${result.id}`,
       );
 
+      // Add success event
+      order.addEvent({
+        code: 'BLING_INVENTORY_MOVEMENT_SUCCESS',
+        name: 'Inventory movement created in Bling',
+        description: `Inventory movement created successfully with ID: ${result.id}`,
+        externalId: result.id?.toString(),
+        processed: true,
+        metadata: {
+          payload: movimento,
+          url: uri,
+          movementId: result.id,
+          productId: movimento.produto.id,
+          timestamp: new Date().toISOString(),
+        },
+      });
+
       return result;
     } catch (error) {
       this.logger.error(
         `Order ${displayId}: Error creating inventory movement: ${error}`,
       );
 
+      const metadata: Record<string, any> = {
+        payload: movimento,
+        url: this.blingService.getPath('STOCK_MOVEMENT', {}),
+        productId: movimento.produto.id,
+        timestamp: new Date().toISOString(),
+      };
+
       if (axios.isAxiosError(error)) {
+        const status = error.status || error.response?.status || 500;
+        metadata.data = error.response?.data;
+        metadata.status = status;
+        metadata.error = error.response?.data?.message || error.message;
+
+        // Add error event
+        order.addEvent({
+          code: 'BLING_INVENTORY_MOVEMENT_ERROR',
+          name: 'Error creating inventory movement in Bling',
+          description: `Failed to create inventory movement: ${metadata.error}`,
+          externalId: order.get('companyId').toString(),
+          processed: true,
+          metadata,
+        });
+
         throw new BlingIntegrationError(
           `${error.response?.data?.message || error.message}`,
-          error.response?.status || 500,
+          status,
         );
+      } else {
+        metadata.error =
+          error instanceof Error ? error.message : 'Unknown error';
+
+        // Add error event
+        order.addEvent({
+          code: 'BLING_INVENTORY_MOVEMENT_ERROR',
+          name: 'Error creating inventory movement in Bling',
+          description: `Failed to create inventory movement: ${metadata.error}`,
+          externalId: order.get('companyId').toString(),
+          processed: true,
+          metadata,
+        });
       }
 
       throw new BlingIntegrationError('Failed to create inventory movement');

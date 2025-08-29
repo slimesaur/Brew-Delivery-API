@@ -122,7 +122,7 @@ interface Pedido {
   observacoesInternas?: string;
   desconto?: Desconto;
   categoria?: Categoria;
-  tributacao: Tributacao;
+  tributacao?: Tributacao;
   itens: Item[];
   parcelas: Parcela[];
   transporte?: Transporte;

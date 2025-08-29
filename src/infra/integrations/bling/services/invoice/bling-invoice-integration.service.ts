@@ -44,14 +44,38 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
         order.get('companyId').toString(),
       );
 
-      if (payment.id === -1 || seller.id === -1)
+      if (payment.id === -1 || seller.id === -1) {
+        order.addEvent({
+          code: 'BLING_INVOICE_CONFIG_ERROR',
+          name: 'Bling Configuration Error',
+          description: 'Invalid payment or seller configuration',
+          externalId: order.get('companyId').toString(),
+          processed: true,
+          metadata: {
+            paymentId: payment.id,
+            sellerId: seller.id,
+            timestamp: new Date().toISOString(),
+          },
+        });
         throw new BlingConfigurationError();
+      }
 
       const token = await this.blingService.getOrdersToken(
         order.get('companyId')!.toString(),
       );
 
       if (!token.token) {
+        order.addEvent({
+          code: 'BLING_INVOICE_AUTH_ERROR',
+          name: 'Bling Authentication Error',
+          description:
+            'Failed to authenticate with Bling for invoice operations',
+          externalId: order.get('companyId').toString(),
+          processed: true,
+          metadata: {
+            timestamp: new Date().toISOString(),
+          },
+        });
         throw new BlingAuthenticationError('invoice');
       }
 
@@ -86,6 +110,21 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
           `Order ${order.get('displayId')}: Invoice created in Bling with ID: ${response.data.id}`,
         );
 
+        // Add success event
+        order.addEvent({
+          code: 'BLING_INVOICE_CREATE_SUCCESS',
+          name: 'Invoice created in Bling',
+          description: `Invoice created successfully with ID: ${response.data.id}`,
+          externalId: response.data.id?.toString(),
+          processed: true,
+          metadata: {
+            payload: blingOrder,
+            url: uri,
+            invoiceId: response.data.id,
+            timestamp: new Date().toISOString(),
+          },
+        });
+
         order.update({
           invoiceId: response.data.id,
           invoiceStatus: 'PROCESSING',
@@ -99,6 +138,7 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
         const invoiceLaunched = await this.launchNf(
           Number(order.get('invoiceId')!),
           token.token,
+          order,
         );
 
         if (invoiceLaunched) {
@@ -134,17 +174,39 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
           `Error creating order ${order.get('displayId')} in Bling: ${error}`,
         );
 
+        const eventMetadata: Record<string, any> = {
+          timestamp: new Date().toISOString(),
+        };
+
         if (axios.isAxiosError(error)) {
-          const status = error.status || 500;
+          const status = error.status || error.response?.status || 500;
 
           this.logger.error(
             `${order.get('displayId')}: ${status} - ${JSON.stringify(error.response?.data || {})}`,
           );
 
+          eventMetadata.data = error.response?.data;
+          eventMetadata.status = status;
+          eventMetadata.url = error.config?.url;
+          eventMetadata.payload = error.config?.data
+            ? JSON.parse(error.config.data)
+            : {};
+
           message = `${status}: ${error.response?.data?.message || error.message}`;
         } else {
           message = 'Failed to create order in Bling';
+          eventMetadata.error = message;
         }
+
+        // Add error event
+        order.addEvent({
+          code: 'BLING_INVOICE_CREATE_ERROR',
+          name: 'Error creating invoice in Bling',
+          description: message,
+          externalId: order.get('companyId').toString(),
+          processed: true,
+          metadata: eventMetadata,
+        });
       }
 
       const metadata = order.get('metadata') || {};
@@ -216,7 +278,11 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
     }
   }
 
-  private async launchNf(blingOrderId: number, token: string): Promise<string> {
+  private async launchNf(
+    blingOrderId: number,
+    token: string,
+    order?: Order,
+  ): Promise<string> {
     try {
       this.logger.log(`Bling order ${blingOrderId}: Launching nf`);
 
@@ -224,32 +290,76 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
         idPedidoVenda: blingOrderId,
       });
 
-      const { data } = await this.api.post(
-        uri,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
+      const payload = {};
+
+      const { data } = await this.api.post(uri, payload, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
         },
-      );
+      });
 
       this.logger.log(
-        `Bling order ${blingOrderId}: Accounts launched successfully`,
+        `Bling order ${blingOrderId}: Invoice launched successfully`,
       );
+
+      // Add success event if order is provided
+      if (order) {
+        order.addEvent({
+          code: 'BLING_INVOICE_LAUNCH_SUCCESS',
+          name: 'Invoice launched in Bling',
+          description: `Invoice launched successfully with ID: ${data.idNotaFiscal}`,
+          externalId: data.idNotaFiscal?.toString(),
+          processed: true,
+          metadata: {
+            payload,
+            url: uri,
+            invoiceId: data.idNotaFiscal,
+            blingOrderId,
+            timestamp: new Date().toISOString(),
+          },
+        });
+      }
 
       return data.idNotaFiscal;
     } catch (error) {
       this.logger.error(
-        `Bling order ${blingOrderId}: Error launching accounts: ${error}`,
+        `Bling order ${blingOrderId}: Error launching invoice: ${error}`,
       );
 
+      const metadata: Record<string, any> = {
+        payload: {},
+        url: this.blingService.getPath('LAUNCH_INVOICE', {
+          idPedidoVenda: blingOrderId,
+        }),
+        blingOrderId,
+        timestamp: new Date().toISOString(),
+      };
+
       if (axios.isAxiosError(error)) {
-        const status = error.status || 500;
+        const status = error.status || error.response?.status || 500;
+        metadata.data = error.response?.data;
+        metadata.status = status;
+        metadata.error = error.response?.data?.message || error.message;
+
         this.logger.error(
-          `Bling order ${blingOrderId}: Accounts launch error - Status ${status}: ${JSON.stringify(error.response?.data || {})}`,
+          `Bling order ${blingOrderId}: Invoice launch error - Status ${status}: ${JSON.stringify(error.response?.data || {})}`,
         );
+      } else {
+        metadata.error =
+          error instanceof Error ? error.message : 'Unknown error';
+      }
+
+      // Add error event if order is provided
+      if (order) {
+        order.addEvent({
+          code: 'BLING_INVOICE_LAUNCH_ERROR',
+          name: 'Error launching invoice in Bling',
+          description: `Failed to launch invoice: ${metadata.error}`,
+          externalId: blingOrderId.toString(),
+          processed: true,
+          metadata,
+        });
       }
 
       return '';

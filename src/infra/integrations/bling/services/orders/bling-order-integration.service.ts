@@ -43,14 +43,37 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
         order.get('companyId').toString(),
       );
 
-      if (payment.id === -1 || seller.id === -1)
+      if (payment.id === -1 || seller.id === -1) {
+        order.addEvent({
+          code: 'BLING_ORDER_CONFIG_ERROR',
+          name: 'Bling Configuration Error',
+          description: 'Invalid payment or seller configuration',
+          externalId: order.get('companyId').toString(),
+          processed: true,
+          metadata: {
+            paymentId: payment.id,
+            sellerId: seller.id,
+            timestamp: new Date().toISOString(),
+          },
+        });
         throw new BlingConfigurationError();
+      }
 
       const token = await this.blingService.getOrdersToken(
         order.get('companyId')!.toString(),
       );
 
       if (!token.token) {
+        order.addEvent({
+          code: 'BLING_ORDER_AUTH_ERROR',
+          name: 'Bling Authentication Error',
+          description: 'Failed to authenticate with Bling for order operations',
+          externalId: order.get('companyId').toString(),
+          processed: true,
+          metadata: {
+            timestamp: new Date().toISOString(),
+          },
+        });
         throw new BlingAuthenticationError('orders');
       }
 
@@ -86,6 +109,21 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           `Order ${order.get('displayId')}: Account created in Bling with ID: ${response.data.id}`,
         );
 
+        // Add success event
+        order.addEvent({
+          code: 'BLING_ORDER_CREATE_SUCCESS',
+          name: 'Order created in Bling',
+          description: `Order created successfully with ID: ${response.data.id}`,
+          externalId: response.data.id?.toString(),
+          processed: true,
+          metadata: {
+            payload: blingOrder,
+            url: Routes.ORDERS,
+            orderId: response.data.id,
+            timestamp: new Date().toISOString(),
+          },
+        });
+
         result.id = response.data.id;
         metadata[this.code] = result;
 
@@ -98,6 +136,7 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
         const accountsLaunched = await this.launchAccounts(
           Number(result.id),
           token.token,
+          order,
         );
 
         if (accountsLaunched) {
@@ -128,17 +167,39 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           `Error creating order ${order.get('displayId')} in Bling: ${error}`,
         );
 
+        const eventMetadata: Record<string, any> = {
+          timestamp: new Date().toISOString(),
+        };
+
         if (axios.isAxiosError(error)) {
-          const status = error.status || 500;
+          const status = error.status || error.response?.status || 500;
 
           this.logger.error(
             `${order.get('displayId')}: ${status} - ${JSON.stringify(error.response?.data || {})}`,
           );
 
+          eventMetadata.data = error.response?.data;
+          eventMetadata.status = status;
+          eventMetadata.url = error.config?.url;
+          eventMetadata.payload = error.config?.data
+            ? JSON.parse(error.config.data)
+            : {};
+
           message = `${status}: ${error.response?.data?.message || error.message}`;
         } else {
           message = 'Failed to create order in Bling';
+          eventMetadata.error = message;
         }
+
+        // Add error event
+        order.addEvent({
+          code: 'BLING_ORDER_CREATE_ERROR',
+          name: 'Error creating order in Bling',
+          description: message,
+          externalId: order.get('companyId').toString(),
+          processed: true,
+          metadata: eventMetadata,
+        });
       }
 
       const metadata = order.get('metadata') || {};
@@ -212,6 +273,7 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
   private async launchAccounts(
     blingOrderId: number,
     token: string,
+    order?: Order,
   ): Promise<boolean> {
     try {
       this.logger.log(`Bling order ${blingOrderId}: Launching accounts`);
@@ -221,20 +283,35 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
         blingOrderId.toString(),
       );
 
-      await this.api.post(
-        launchAccountsRoute,
-        {},
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
+      const payload = {};
+
+      await this.api.post(launchAccountsRoute, payload, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
         },
-      );
+      });
 
       this.logger.log(
         `Bling order ${blingOrderId}: Accounts launched successfully`,
       );
+
+      // Add success event if order is provided
+      if (order) {
+        order.addEvent({
+          code: 'BLING_ORDER_ACCOUNTS_SUCCESS',
+          name: 'Accounts launched in Bling',
+          description: `Accounts launched successfully for order ${blingOrderId}`,
+          externalId: blingOrderId.toString(),
+          processed: true,
+          metadata: {
+            payload,
+            url: launchAccountsRoute,
+            blingOrderId,
+            timestamp: new Date().toISOString(),
+          },
+        });
+      }
 
       return true;
     } catch (error) {
@@ -242,11 +319,40 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
         `Bling order ${blingOrderId}: Error launching accounts: ${error}`,
       );
 
+      const metadata: Record<string, any> = {
+        payload: {},
+        url: Routes.LAUNCH_ACCOUNTS.replace(
+          '$idPedidoVenda',
+          blingOrderId.toString(),
+        ),
+        blingOrderId,
+        timestamp: new Date().toISOString(),
+      };
+
       if (axios.isAxiosError(error)) {
-        const status = error.status || 500;
+        const status = error.status || error.response?.status || 500;
+        metadata.data = error.response?.data;
+        metadata.status = status;
+        metadata.error = error.response?.data?.message || error.message;
+
         this.logger.error(
           `Bling order ${blingOrderId}: Accounts launch error - Status ${status}: ${JSON.stringify(error.response?.data || {})}`,
         );
+      } else {
+        metadata.error =
+          error instanceof Error ? error.message : 'Unknown error';
+      }
+
+      // Add error event if order is provided
+      if (order) {
+        order.addEvent({
+          code: 'BLING_ORDER_ACCOUNTS_ERROR',
+          name: 'Error launching accounts in Bling',
+          description: `Failed to launch accounts: ${metadata.error}`,
+          externalId: blingOrderId.toString(),
+          processed: true,
+          metadata,
+        });
       }
 
       return false;

@@ -34,18 +34,10 @@ export class OrderToBlingMapper {
         numeroPedidoCompra: order.get('displayId') || order.id.toString(),
         observacoes: order.get('deliveryInstructions') || undefined,
         observacoesInternas: `Order ID: ${order.id.toString()} | Status: ${order.get('status')}`,
-        tributacao: {
-          totalICMS: 0, // TODO: calcular impostos se necessário
-          totalIPI: 0,
-        },
         itens: lines.map((line) => this.mapOrderLineToItem(line, source)),
         parcelas: [this.createDefaultParcela(order, paymentId)],
+        transporte: this.mapDeliveryToTransporte(order),
       };
-
-      // Adicionar transporte se necessário
-      if (order.get('deliveryStatus')) {
-        blingOrder.transporte = this.mapDeliveryToTransporte(order);
-      }
 
       // Adicionar desconto se houver
       const discount = order.get('total'); // Usando total como placeholder
