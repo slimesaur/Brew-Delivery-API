@@ -37,16 +37,11 @@ export class OrderToBlingMapper {
         itens: lines.map((line) => this.mapOrderLineToItem(line, source)),
         parcelas: [this.createDefaultParcela(order, paymentId)],
         transporte: this.mapDeliveryToTransporte(order),
-      };
-
-      // Adicionar desconto se houver
-      const discount = order.get('total'); // Usando total como placeholder
-      if (discount && discount.float > 0) {
-        blingOrder.desconto = {
-          valor: discount.float,
+        desconto: {
+          valor: order.get('discount').float,
           unidade: 'REAL',
-        };
-      }
+        },
+      };
 
       return blingOrder;
     } catch (error) {
