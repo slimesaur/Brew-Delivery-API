@@ -11,6 +11,7 @@ import axios from 'axios';
 
 import { IFoodService } from '../auth/api.service';
 import { DeliveryBy, IEventIFood, IOrderBag, IOrderDetails } from '../dtos';
+import { IfoodFood } from './ifood-food.service';
 import { IfoodUserService } from './ifood-user.service';
 
 @Injectable()
@@ -23,6 +24,7 @@ export class IfoodGroceries {
     private orderRepository: OrdersRepository,
     private productsRepository: ProductTemplatesRepository,
     private ifoodUserService: IfoodUserService,
+    private foodService: IfoodFood,
   ) {}
 
   public async execute(
@@ -48,6 +50,14 @@ export class IfoodGroceries {
       orderBag = data;
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        if (error?.response?.status === 404) {
+          return this.foodService.execute(
+            event,
+            orderDetails,
+            company,
+            existingOrder,
+          );
+        }
         this.logger.error(`Error fetching ${uri}: ${error.message}`);
         this.logger.error(
           `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
