@@ -57,6 +57,9 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
 
       const deposit = await this.getDepositId(company);
 
+      const { blingId } = await this.getConfigBlingId(company.id.toString());
+      const metadataKey = blingId ? `bling:${blingId}` : this.code;
+
       if (deposit.id === -1) {
         order.addEvent({
           code: 'BLING_INVENTORY_CONFIG_ERROR',
@@ -103,7 +106,7 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
       const lines = (order.get('lines')?.getItems() || []).filter((line) => {
         const metadata = line.get('metadata') || {};
 
-        const result = metadata[this.code] || {};
+        const result = metadata[metadataKey] || {};
 
         return !result?.depositId;
       });
@@ -123,7 +126,7 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
       for (const line of lines) {
         const metadata = line.get('metadata') || {};
 
-        const result = metadata[this.code] || {};
+        const result = metadata[metadataKey] || {};
 
         if (result?.productId) {
           continue;
@@ -146,7 +149,7 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
           );
         }
 
-        metadata[this.code] = result || {};
+        metadata[metadataKey] = result || {};
 
         line.update({ metadata });
       }
@@ -160,7 +163,7 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
 
       for await (const line of lines) {
         const metadata = line.get('metadata') || {};
-        const result = metadata[this.code] || {};
+        const result = metadata[metadataKey] || {};
 
         try {
           const lancamento =
@@ -194,7 +197,7 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
           );
         }
 
-        metadata[this.code] = result || {};
+        metadata[metadataKey] = result || {};
 
         line.update({ metadata });
       }
@@ -372,6 +375,28 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
       }
 
       throw new BlingIntegrationError('Failed to create inventory movement');
+    }
+  }
+
+  private async getConfigBlingId(companyId: string) {
+    try {
+      const metadatas = await this.metadataRepository.find(
+        METADATA_KEY_INVENTORY,
+        METADATA_PROVIDER,
+        { company: companyId },
+      );
+
+      if (!metadatas.length) return { blingId: null };
+
+      const metadata = metadatas[0];
+      const meta = metadata.get('meta') || {};
+
+      return {
+        blingId: meta?.clientId || meta?.blingId || null,
+      };
+    } catch (error) {
+      this.logger.error(`Error getting config: ${error}`);
+      return { blingId: null };
     }
   }
 

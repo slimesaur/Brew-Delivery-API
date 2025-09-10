@@ -39,9 +39,12 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
     _feature: OrderCompletionFeature,
   ): Promise<OrderCompletionResult> {
     try {
-      const { payment, seller } = await this.getConfigs(
+      const { payment, seller, blingId } = await this.getConfigs(
         order.get('companyId').toString(),
       );
+
+      // Use Bling ID from config as the metadata key
+      const metadataKey = blingId ? `bling:${blingId}` : this.code;
 
       if (payment.id === -1 || seller.id === -1) {
         order.addEvent({
@@ -76,10 +79,13 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
       }
 
       const blingCustomerId =
-        await this.blingUserService.getOrCreateBlingCustomer(order, this.code);
+        await this.blingUserService.getOrCreateBlingCustomer(
+          order,
+          metadataKey,
+        );
 
       const metadata = order.get('metadata') || {};
-      const result = metadata[this.code] || {};
+      const result = metadata[metadataKey] || {};
 
       if (!result.id) {
         // Fetch Bling product IDs for order lines based on SKU
@@ -90,7 +96,7 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           blingCustomerId,
           payment.id,
           seller.id,
-          this.code,
+          metadataKey,
         );
 
         const displayId = order.get('displayId');
@@ -122,7 +128,7 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
         });
 
         result.id = response.data.id;
-        metadata[this.code] = result;
+        metadata[metadataKey] = result;
 
         order.update({
           metadata,
@@ -138,7 +144,7 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
 
         if (accountsLaunched) {
           result.account = true;
-          metadata[this.code] = result;
+          metadata[metadataKey] = result;
 
           order.update({
             metadata,
@@ -200,14 +206,20 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
 
       const metadata = order.get('metadata') || {};
 
-      const result = metadata[this.code] || {};
+      // Use the same metadata key as in the try block
+      const { blingId } = await this.getConfigs(
+        order.get('companyId').toString(),
+      );
+      const metadataKey = blingId ? `bling:${blingId}` : this.code;
+
+      const result = metadata[metadataKey] || {};
 
       result.error = message;
 
       order.update({
         metadata: {
           ...metadata,
-          [this.code]: result,
+          [metadataKey]: result,
         },
       });
 
@@ -358,6 +370,10 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
       const lines = order.get('lines')?.getItems() || [];
       const companyId = order.get('companyId').toString();
 
+      // Get the metadata key from config
+      const { blingId } = await this.getConfigs(companyId);
+      const metadataKey = blingId ? `bling:${blingId}` : this.code;
+
       const skus = lines
         .map((line) => line.get('sku'))
         .filter((sku): sku is string => !!sku);
@@ -382,7 +398,7 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           : undefined;
 
         const metadata = line.get('metadata') || {};
-        const result = metadata[this.code] || {};
+        const result = metadata[metadataKey] || {};
 
         if (blingProduct) {
           result.blingId = blingProduct.id;
@@ -395,7 +411,7 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           );
         }
 
-        metadata[this.code] = result;
+        metadata[metadataKey] = result;
 
         line.update({ metadata });
       }
@@ -429,12 +445,14 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           id: meta?.paymentId || -1,
           name: meta?.paymentName || '',
         },
+        blingId: meta?.clientId || meta?.blingId || null,
       };
     } catch (error) {
       this.logger.error(`Error getting configs: ${error}`);
       return {
         seller: { id: -1, name: '' },
         payment: { id: -1, name: '' },
+        blingId: null,
       };
     }
   }
