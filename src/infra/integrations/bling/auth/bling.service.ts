@@ -5,6 +5,7 @@ import axios from 'axios';
 
 import { BlingAccountType, RouteKeys, Routes, RouteValues } from '../dtos';
 import { BlingAuthService } from './auth.service';
+import { AppError } from '@/core/errors/app-error';
 
 @Injectable()
 export class BlingService {
@@ -56,6 +57,43 @@ export class BlingService {
 
   getInventoryToken(companyId: string) {
     return this.auth.getInventoryToken(companyId);
+  }
+
+  tryError(error: unknown) {
+    let message: string;
+    const eventMetadata: Record<string, any> = {
+      timestamp: new Date().toISOString(),
+    };
+
+    if (error instanceof AppError) {
+      message = error.message;
+      eventMetadata.error = error.toJSON();
+    } else {
+      if (axios.isAxiosError(error)) {
+        const status = error.status || error.response?.status || 500;
+
+        eventMetadata.data = error.response?.data;
+        eventMetadata.status = status;
+        eventMetadata.url = error.config?.url;
+        eventMetadata.payload = error.config?.data
+          ? JSON.parse(error.config.data)
+          : {};
+
+        message = `${status}: ${error.response?.data?.message || error.message}`;
+      } else {
+        message = 'Failed to create order in Bling';
+        eventMetadata.error = error;
+      }
+    }
+
+    return {
+      message,
+      event: {
+        description: message,
+        processed: true,
+        metadata: eventMetadata,
+      },
+    };
   }
 
   async action(

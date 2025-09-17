@@ -386,17 +386,17 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
         { company: companyId },
       );
 
-      if (!metadatas.length) return { blingId: null };
+      if (!metadatas.length) return { blingId: this.code };
 
       const metadata = metadatas[0];
       const meta = metadata.get('meta') || {};
 
       return {
-        blingId: meta?.clientId || meta?.blingId || null,
+        blingId: meta?.blingId || this.code,
       };
     } catch (error) {
       this.logger.error(`Error getting config: ${error}`);
-      return { blingId: null };
+      return { blingId: this.code };
     }
   }
 
