@@ -90,7 +90,7 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
       const result = metadata[metadataKey] || {};
 
       if (result.id && !order.get('invoiceId')) {
-        order.update({ invoiceId: result.id });
+        order.update({ invoiceId: String(result.id) });
       }
 
       if (!order.get('invoiceId')) {
@@ -138,11 +138,11 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
           },
         });
 
-        result.id = response.data.id;
+        result.id = response.data.data.id;
         metadata[metadataKey] = result;
 
         order.update({
-          invoiceId: response.data.id,
+          invoiceId: String(response.data.data.id),
           invoiceStatus: 'PROCESSING',
           metadata: metadata,
         });
