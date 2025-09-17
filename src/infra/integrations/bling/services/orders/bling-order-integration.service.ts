@@ -109,15 +109,15 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           },
         });
 
-        this.logger.log(
-          `Order ${order.get('displayId')}: Account created in Bling with ID: ${response.data.id}`,
+        this.logger.warn(
+          `Order ${order.get('displayId')}: Account created in Bling with ID: ${response.data.data.id}`,
         );
 
         // Add success event
         order.addEvent({
           code: 'BLING_ORDER_CREATE_SUCCESS',
           name: 'Order created in Bling',
-          description: `Order created successfully with ID: ${response.data.id}`,
+          description: `Order created successfully with ID: ${response.data.data.id}`,
           processed: true,
           metadata: {
             payload: blingOrder,

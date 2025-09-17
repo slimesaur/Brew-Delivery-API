@@ -86,8 +86,16 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
           metadataKey,
         );
 
+      const metadata = order.get('metadata') || {};
+      const result = metadata[metadataKey] || {};
+
+      if (result.id && !order.get('invoiceId')) {
+        order.update({ invoiceId: result.id });
+      }
+
       if (!order.get('invoiceId')) {
         // Fetch Bling product IDs for order lines based on SKU
+
         await this.fetchAndSetBlingProductIds(order);
 
         const blingOrder = this.orderMapper.mapOrderToPedido(
@@ -111,14 +119,16 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
         });
 
         this.logger.log(
-          `Order ${order.get('displayId')}: Invoice created in Bling with ID: ${response.data.id}`,
+          `Order ${order.get('displayId')}: Invoice created in Bling with ID: ${response.data.data.id}`,
         );
+
+        result.id = response.data.data.id;
 
         // Add success event
         order.addEvent({
           code: 'BLING_INVOICE_CREATE_SUCCESS',
           name: 'Invoice created in Bling',
-          description: `Invoice created successfully with ID: ${response.data.id}`,
+          description: `Invoice created successfully with ID: ${response.data.data.id}`,
           processed: true,
           metadata: {
             payload: blingOrder,
@@ -128,9 +138,13 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
           },
         });
 
+        result.id = response.data.id;
+        metadata[metadataKey] = result;
+
         order.update({
           invoiceId: response.data.id,
           invoiceStatus: 'PROCESSING',
+          metadata: metadata,
         });
       }
 
