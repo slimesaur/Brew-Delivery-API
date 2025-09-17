@@ -82,7 +82,7 @@ export class BlingService {
         message = `${status}: ${error.response?.data?.message || error.message}`;
       } else {
         message = 'Failed to create order in Bling';
-        eventMetadata.error = error;
+        eventMetadata.error = String(error);
       }
     }
 

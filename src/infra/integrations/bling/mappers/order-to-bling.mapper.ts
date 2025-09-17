@@ -51,8 +51,9 @@ export class OrderToBlingMapper {
 
       return blingOrder;
     } catch (error) {
+      this.logger.error(error);
       this.logger.error(`Error mapping order to Bling format: ${error}`);
-      throw new Error(`Failed to map order to Bling format: ${error}`);
+      throw error;
     }
   }
 
