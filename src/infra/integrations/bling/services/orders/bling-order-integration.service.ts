@@ -338,7 +338,7 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
 
         if (blingProduct) {
           result.blingId = blingProduct.id;
-          this.logger.debug(
+          this.logger.warn(
             `Order ${order.get('displayId')}: Mapped SKU ${sku} to Bling ID ${blingProduct.id}`,
           );
         } else {
