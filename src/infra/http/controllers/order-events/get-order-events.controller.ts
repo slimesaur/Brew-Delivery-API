@@ -1,4 +1,7 @@
-import { OrderFilters, OrderSort } from '@/domain/application/repositories';
+import {
+  OrderEventFilters,
+  OrderEventSort,
+} from '@/domain/application/repositories';
 import { GetOrderEventsUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
 import { CurrentUser, UserPayload } from '@/infra/http/decorators';
@@ -14,8 +17,8 @@ export class GetOrderEventsController {
   async handle(
     @CurrentUser() user: UserPayload,
     @SearchParams({
-      filterKeys: OrderFilters,
-      sortKeys: OrderSort,
+      filterKeys: OrderEventFilters,
+      sortKeys: OrderEventSort,
     })
     {
       limit,
@@ -23,7 +26,7 @@ export class GetOrderEventsController {
       search,
       filter,
       sort,
-    }: SearchParamsType<OrderFilters, OrderSort>,
+    }: SearchParamsType<OrderEventFilters, OrderEventSort>,
   ) {
     const orders = await this.useCase.execute({
       limit,

@@ -5,6 +5,7 @@ import { OrderEvent } from '../../enterprise/entities';
 
 export enum OrderEventFilters {
   pending_events = 'pendingEvents',
+  order_id = 'orderId',
 }
 
 export enum OrderEventSort {

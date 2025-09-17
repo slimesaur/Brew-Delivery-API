@@ -23,12 +23,20 @@ export class PrismaOrderEventsRepository implements OrderEventsRepository {
       appliedFiltersInput: {
         processed: !filter?.pendingEvents,
         order: company ? { company_id: company } : undefined,
+        order_id: filter?.orderId,
       },
       availableFilters: {
         order: async (order) => ({
           AND: [
             {
               order: order.filter as Prisma.OrderWhereInput,
+            },
+          ],
+        }),
+        order_id: async (order) => ({
+          AND: [
+            {
+              order_id: order.filter as string,
             },
           ],
         }),
