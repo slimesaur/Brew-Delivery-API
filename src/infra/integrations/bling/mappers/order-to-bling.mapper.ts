@@ -149,23 +149,21 @@ export class OrderToBlingMapper {
 
     const discount = new Amount();
 
-    if (type === 'GROCERY') {
-      (benefits as Array<any>).map((b) => {
+    (benefits as Array<any>).map((b) => {
+      if ('sponsorships' in b) {
         return b.sponsorships.map((s) => {
           if (s.liability === 'PARTNER') {
             discount.add({ amount: s.amount.amount });
           }
         });
-      });
-    } else {
-      (benefits as Array<any>).map((b) => {
+      } else if ('sponsorshipValues' in b) {
         return b.sponsorshipValues.map((s) => {
           if (s.name === 'MERCHANT') {
             discount.add({ amount: s.value });
           }
         });
-      });
-    }
+      }
+    });
 
     return discount;
   }
