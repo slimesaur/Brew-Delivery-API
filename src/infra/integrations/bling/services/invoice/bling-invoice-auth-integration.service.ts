@@ -21,7 +21,7 @@ import { BlingOauthCallbackService } from '../bling-oauth-callback.service';
 @Injectable()
 export class BlingInvoiceAuthIntegration extends AuthIntegration {
   private readonly logger = new Logger(BlingInvoiceAuthIntegration.name);
-  private readonly accountType = 'orders' as const;
+  private readonly accountType = 'invoice' as const;
   private readonly blingUrl = 'https://www.bling.com.br';
 
   constructor(

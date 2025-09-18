@@ -14,6 +14,8 @@ import {
   Routes,
   BlingAccountType,
   BlingAuthClient,
+  METADATA_KEY_INVOICE,
+  METADATA_KEY_TOKEN_INVOICE,
 } from '../dtos';
 
 interface AuthRequest {
@@ -32,8 +34,10 @@ interface AuthResponse {
 @Injectable()
 export class BlingAuthService {
   private readonly METADATA_KEY_ORDERS = METADATA_KEY_ORDERS;
+  private readonly METADATA_KEY_INVOICE = METADATA_KEY_INVOICE;
   private readonly METADATA_KEY_INVENTORY = METADATA_KEY_INVENTORY;
   private readonly METADATA_KEY_TOKEN_ORDERS = METADATA_KEY_TOKEN_ORDERS;
+  private readonly METADATA_KEY_TOKEN_INVOICE = METADATA_KEY_TOKEN_INVOICE;
   private readonly METADATA_KEY_TOKEN_INVENTORY = METADATA_KEY_TOKEN_INVENTORY;
   private readonly METADATA_PROVIDER = METADATA_PROVIDER;
   private readonly logger = new Logger(BlingAuthService.name);
@@ -54,6 +58,11 @@ export class BlingAuthService {
         return {
           authKey: this.METADATA_KEY_ORDERS,
           tokenKey: this.METADATA_KEY_TOKEN_ORDERS,
+        };
+      case 'invoice':
+        return {
+          authKey: this.METADATA_KEY_INVOICE,
+          tokenKey: this.METADATA_KEY_TOKEN_INVOICE,
         };
       case 'inventory':
         return {
@@ -241,6 +250,10 @@ export class BlingAuthService {
   // Métodos de conveniência para diferentes tipos de conta
   async getOrdersToken(companyId: string) {
     return this.execute(companyId, 'orders');
+  }
+
+  async getInvoiceToken(companyId: string) {
+    return this.execute(companyId, 'invoice');
   }
 
   async getInventoryToken(companyId: string) {

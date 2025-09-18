@@ -55,6 +55,10 @@ export class BlingService {
     return this.auth.getOrdersToken(companyId);
   }
 
+  getInvoiceToken(companyId: string) {
+    return this.auth.getInvoiceToken(companyId);
+  }
+
   getInventoryToken(companyId: string) {
     return this.auth.getInventoryToken(companyId);
   }

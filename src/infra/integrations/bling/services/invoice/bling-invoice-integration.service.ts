@@ -62,7 +62,7 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
         throw new BlingConfigurationError();
       }
 
-      const token = await this.blingService.getOrdersToken(
+      const token = await this.blingService.getInvoiceToken(
         order.get('companyId')!.toString(),
       );
 
