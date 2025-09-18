@@ -36,9 +36,8 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
 
   async process(
     order: Order,
-    feature: OrderCompletionFeature,
+    _feature: OrderCompletionFeature,
   ): Promise<OrderCompletionResult> {
-    const features = Array.isArray(feature) ? feature : [feature];
     try {
       const { payment, seller, blingId } = await this.getConfigs(
         order.get('companyId').toString(),
@@ -111,18 +110,20 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
 
         const uri = this.blingService.getPath('ORDERS', {});
 
-        const response = await this.api.post(uri, blingOrder, {
-          headers: {
-            Authorization: `Bearer ${token.token}`,
-            'Content-Type': 'application/json',
+        const response = await this.api.post<{ data: { id: number } }>(
+          uri,
+          blingOrder,
+          {
+            headers: {
+              Authorization: `Bearer ${token.token}`,
+              'Content-Type': 'application/json',
+            },
           },
-        });
+        );
 
         this.logger.log(
           `Order ${order.get('displayId')}: Invoice created in Bling with ID: ${response.data.data.id}`,
         );
-
-        result.id = response.data.data.id;
 
         // Add success event
         order.addEvent({
@@ -133,7 +134,7 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
           metadata: {
             payload: blingOrder,
             url: uri,
-            invoiceId: response.data.id,
+            data: response.data.data,
             timestamp: new Date().toISOString(),
           },
         });
@@ -142,15 +143,16 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
         metadata[metadataKey] = result;
 
         order.update({
-          invoiceId: String(response.data.data.id),
+          invoiceId: String(result.id),
           invoiceStatus: 'PROCESSING',
           metadata: metadata,
         });
       }
 
       if (
-        order.get('invoiceStatus') === 'PROCESSING' &&
-        features.includes(OrderCompletionFeature.INVOICE)
+        order.get('invoiceId') &&
+        order.get('invoiceStatus') !== 'CANCELLED' &&
+        order.get('invoiceStatus') !== 'ISSUED'
       ) {
         const invoiceLaunched = await this.launchNf(
           Number(order.get('invoiceId')!),
@@ -300,7 +302,7 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
         metadata: {
           payload,
           url: uri,
-          invoiceId: data.idNotaFiscal,
+          data: data,
           blingOrderId,
           timestamp: new Date().toISOString(),
         },
@@ -359,7 +361,7 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
 
         if (blingProduct) {
           result.blingId = blingProduct.id;
-          this.logger.debug(
+          this.logger.log(
             `Order ${order.get('displayId')}: Mapped SKU ${sku} to Bling ID ${blingProduct.id}`,
           );
         } else {

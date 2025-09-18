@@ -102,14 +102,18 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
         const displayId = order.get('displayId');
         this.logger.log(`Order ${displayId}: Creating Account in Bling`);
 
-        const response = await this.api.post(Routes.ORDERS, blingOrder, {
-          headers: {
-            Authorization: `Bearer ${token.token}`,
-            'Content-Type': 'application/json',
+        const response = await this.api.post<{ data: { id: number } }>(
+          Routes.ORDERS,
+          blingOrder,
+          {
+            headers: {
+              Authorization: `Bearer ${token.token}`,
+              'Content-Type': 'application/json',
+            },
           },
-        });
+        );
 
-        this.logger.warn(
+        this.logger.log(
           `Order ${order.get('displayId')}: Account created in Bling with ID: ${response.data.data.id}`,
         );
 
@@ -122,12 +126,12 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           metadata: {
             payload: blingOrder,
             url: Routes.ORDERS,
-            orderId: response.data.id,
+            data: response.data.data,
             timestamp: new Date().toISOString(),
           },
         });
 
-        result.id = response.data.id;
+        result.id = response.data.data.id;
         metadata[metadataKey] = result;
 
         order.update({
@@ -214,7 +218,7 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
     const displayId = order.get('displayId');
 
     try {
-      // TODO: Implementar cancelamento de nota fiscal no Bling
+      // TODO: Implementar cancelamento de pedido no Bling
       this.logger.log(
         `Order ${displayId}: Cancelling Account with reason: ${reason}`,
       );
@@ -338,7 +342,7 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
 
         if (blingProduct) {
           result.blingId = blingProduct.id;
-          this.logger.warn(
+          this.logger.log(
             `Order ${order.get('displayId')}: Mapped SKU ${sku} to Bling ID ${blingProduct.id}`,
           );
         } else {

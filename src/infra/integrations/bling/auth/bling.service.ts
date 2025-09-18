@@ -268,7 +268,7 @@ export class BlingService {
 
     // Converter array de SKUs para string separada por vírgula
     if (params?.sku && Array.isArray(params.sku)) {
-      processedParams.codigos = params.sku.join(',');
+      processedParams.codigos = params.sku;
       delete processedParams.sku;
     }
 
