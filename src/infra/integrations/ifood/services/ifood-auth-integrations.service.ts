@@ -88,31 +88,7 @@ export class IFoodAuthIntegrations extends AuthIntegration {
 
     if (!ifoodId || !storeType) return false;
 
-    const uri = this.service.getPath('MERCHANT_STATUS', {
-      merchantId: ifoodId,
-    });
-
-    try {
-      const api = this.service.api(storeType);
-
-      await api.get(uri);
-
-      return true;
-    } catch (error) {
-      if (axios.isAxiosError(error)) {
-        this.logger.error(`Error fetching ${uri}: ${error.message}`);
-        this.logger.error(
-          `Error fetching ${uri}: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(`Error fetching ${uri}: ${error.response?.status}`);
-      } else {
-        this.logger.error(`Error fetching ${uri}`);
-
-        this.logger.error(error);
-      }
-
-      return false;
-    }
+    return true;
   }
 
   async authenticate({ company }: AuthParams): Promise<AuthResponse> {

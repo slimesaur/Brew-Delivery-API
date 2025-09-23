@@ -1,3 +1,4 @@
+import { AppError } from '@/core/errors/app-error';
 import { IntegrationResponse } from '@/domain/application/integrations';
 import { EnvService } from '@/infra/env/env.service';
 import { Injectable, Logger } from '@nestjs/common';
@@ -5,7 +6,6 @@ import axios from 'axios';
 
 import { BlingAccountType, RouteKeys, Routes, RouteValues } from '../dtos';
 import { BlingAuthService } from './auth.service';
-import { AppError } from '@/core/errors/app-error';
 
 @Injectable()
 export class BlingService {
