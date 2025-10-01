@@ -1,5 +1,6 @@
 export * from './bling-oauth-callback.service';
 export * from './bling-user.service';
+export * from './bling-order.service';
 
 //orders
 export * from './orders/bling-orders-auth-integration.service';

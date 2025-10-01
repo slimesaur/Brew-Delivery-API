@@ -1,4 +1,3 @@
-import { AppError } from '@/core/errors/app-error';
 import {
   OrderCompletionIntegration,
   OrderCompletionResult,
@@ -7,16 +6,11 @@ import {
 import { MetadataRepository } from '@/domain/application/repositories';
 import { Order } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
-import axios, { AxiosInstance } from 'axios';
+import { AxiosInstance } from 'axios';
 
 import { BlingService } from '../../auth/bling.service';
 import { METADATA_KEY_ORDERS, METADATA_PROVIDER, Routes } from '../../dtos';
-import {
-  BlingAuthenticationError,
-  BlingConfigurationError,
-} from '../../errors';
-import { OrderToBlingMapper } from '../../mappers';
-import { BlingUserService } from '../bling-user.service';
+import { BlingOrderService } from '../bling-order.service';
 
 @Injectable()
 export class BlingOrderIntegration implements OrderCompletionIntegration {
@@ -27,9 +21,8 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
 
   constructor(
     private blingService: BlingService,
-    private orderMapper: OrderToBlingMapper,
     private metadataRepository: MetadataRepository,
-    private blingUserService: BlingUserService,
+    private blingOrderService: BlingOrderService,
   ) {
     this.api = this.blingService.api;
   }
@@ -38,150 +31,80 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
     order: Order,
     _feature: OrderCompletionFeature,
   ): Promise<OrderCompletionResult> {
+    const { payment, seller, blingId } = await this.getConfigs(
+      order.get('companyId').toString(),
+    );
+
     try {
-      const { payment, seller, blingId } = await this.getConfigs(
-        order.get('companyId').toString(),
-      );
-
-      // Use Bling ID from config as the metadata key
       const metadataKey = blingId ? `bling:${blingId}` : this.code;
-
-      if (payment.id === -1 || seller.id === -1) {
-        order.addEvent({
-          code: 'BLING_ORDER_CONFIG_ERROR',
-          name: 'Bling Configuration Error',
-          description: 'Invalid payment or seller configuration',
-          processed: true,
-          metadata: {
-            paymentId: payment.id,
-            sellerId: seller.id,
-            timestamp: new Date().toISOString(),
-          },
-        });
-        throw new BlingConfigurationError();
-      }
 
       const token = await this.blingService.getOrdersToken(
         order.get('companyId')!.toString(),
       );
 
-      if (!token.token) {
-        order.addEvent({
-          code: 'BLING_ORDER_AUTH_ERROR',
-          name: 'Bling Authentication Error',
-          description: 'Failed to authenticate with Bling for order operations',
-          processed: true,
-          metadata: {
-            timestamp: new Date().toISOString(),
-          },
-        });
-        throw new BlingAuthenticationError('orders');
+      // Get or create order in Bling
+      const result = await this.blingOrderService.getOrCreateBlingOrder(
+        order,
+        { payment, seller, blingId },
+        metadataKey,
+        token.token,
+        'orders',
+      );
+
+      const updatedOrder = result.value;
+
+      if (result.isLeft()) {
+        return {
+          success: false,
+          order: updatedOrder,
+          message: 'Erro na criação do pedido no bling',
+        };
       }
 
-      const blingCustomerId =
-        await this.blingUserService.getOrCreateBlingCustomer(
-          order,
-          metadataKey,
-        );
+      const metadata = updatedOrder.get('metadata') || {};
+      const metadataResult = metadata[metadataKey] || {};
 
-      const metadata = order.get('metadata') || {};
-      const result = metadata[metadataKey] || {};
+      let accountsLaunched = metadataResult.account || false;
 
-      if (!result.id) {
-        // Fetch Bling product IDs for order lines based on SKU
-        await this.fetchAndSetBlingProductIds(order);
-
-        const blingOrder = this.orderMapper.mapOrderToPedido(
-          order,
-          blingCustomerId,
-          payment.id,
-          seller.id,
-          metadataKey,
-        );
-
-        const displayId = order.get('displayId');
-        this.logger.log(`Order ${displayId}: Creating Account in Bling`);
-
-        const response = await this.api.post<{ data: { id: number } }>(
-          Routes.ORDERS,
-          blingOrder,
-          {
-            headers: {
-              Authorization: `Bearer ${token.token}`,
-              'Content-Type': 'application/json',
-            },
-          },
-        );
-
-        this.logger.log(
-          `Order ${order.get('displayId')}: Account created in Bling with ID: ${response.data.data.id}`,
-        );
-
-        // Add success event
-        order.addEvent({
-          code: 'BLING_ORDER_CREATE_SUCCESS',
-          name: 'Order created in Bling',
-          description: `Order created successfully with ID: ${response.data.data.id}`,
-          processed: true,
-          metadata: {
-            payload: blingOrder,
-            url: Routes.ORDERS,
-            data: response.data.data,
-            timestamp: new Date().toISOString(),
-          },
-        });
-
-        result.id = response.data.data.id;
-        metadata[metadataKey] = result;
-
-        order.update({
-          metadata,
-        });
-      }
-
-      if (!result.account) {
-        const accountsLaunched = await this.launchAccounts(
-          Number(result.id),
+      if (!metadataResult.account && metadataResult.id) {
+        accountsLaunched = await this.launchAccounts(
+          metadataResult.id,
           token.token,
-          order,
+          updatedOrder,
+          blingId,
         );
 
         if (accountsLaunched) {
-          result.account = true;
-          metadata[metadataKey] = result;
+          metadataResult.account = true;
+          metadata[metadataKey] = metadataResult;
 
-          order.update({
+          updatedOrder.update({
             metadata,
           });
 
           this.logger.log(
-            `Order ${order.get('displayId')}: Account status updated to ISSUED (Bling ID: ${result.id})`,
+            `Order ${updatedOrder.get('displayId')}: Account status updated to ISSUED (Bling ID: ${metadataResult.id})`,
           );
         }
       }
 
       return {
-        success: true,
-        order,
+        success: accountsLaunched,
+        order: updatedOrder,
         message: 'Nota fiscal emitida com sucesso',
       };
     } catch (error) {
       const { event, message } = this.blingService.tryError(error);
 
-      if (event) {
+      if (event)
         order.addEvent({
           ...event,
           name: 'Error creating order in Bling',
           code: 'BLING_ORDER_CREATE_ERROR',
         });
-      }
 
       const metadata = order.get('metadata') || {};
 
-      // Use the same metadata key as in the try block
-      const { blingId } = await this.getConfigs(
-        order.get('companyId').toString(),
-      );
       const metadataKey = blingId ? `bling:${blingId}` : this.code;
 
       const result = metadata[metadataKey] || {};
@@ -189,6 +112,7 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
       result.error = message;
 
       order.update({
+        invoiceStatus: 'ERROR',
         metadata: {
           ...metadata,
           [metadataKey]: result,
@@ -254,6 +178,7 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
     blingOrderId: number,
     token: string,
     order: Order,
+    blingId: string,
   ): Promise<boolean> {
     try {
       this.logger.log(`Bling order ${blingOrderId}: Launching accounts`);
@@ -282,6 +207,7 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
         description: `Accounts launched successfully for order ${blingOrderId}`,
         processed: true,
         metadata: {
+          blingId,
           payload,
           url: launchAccountsRoute,
           blingOrderId,
@@ -298,77 +224,14 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
           ...event,
           name: 'Error launching accounts in Bling',
           code: 'BLING_ORDER_ACCOUNTS_ERROR',
+          metadata: {
+            ...event.metadata,
+            blingId,
+          },
         });
       }
 
       return false;
-    }
-  }
-
-  private async fetchAndSetBlingProductIds(order: Order): Promise<void> {
-    try {
-      const lines = order.get('lines')?.getItems() || [];
-      const companyId = order.get('companyId').toString();
-
-      // Get the metadata key from config
-      const { blingId } = await this.getConfigs(companyId);
-      const metadataKey = blingId ? `bling:${blingId}` : this.code;
-
-      const skus = lines
-        .map((line) => line.get('sku'))
-        .filter((sku): sku is string => !!sku);
-
-      if (!skus.length) {
-        this.logger.warn(
-          `Order ${order.get('displayId')}: No SKUs found in order lines`,
-        );
-        return;
-      }
-
-      const productsResponse = await this.blingService.getProducts(
-        companyId,
-        'orders',
-        { sku: skus },
-      );
-
-      for (const line of lines) {
-        const sku = line.get('sku');
-        const blingProduct = sku
-          ? productsResponse.find((p) => p.sku === sku || p.name === sku)
-          : undefined;
-
-        const metadata = line.get('metadata') || {};
-        const result = metadata[metadataKey] || {};
-
-        if (blingProduct) {
-          result.blingId = blingProduct.id;
-          this.logger.log(
-            `Order ${order.get('displayId')}: Mapped SKU ${sku} to Bling ID ${blingProduct.id}`,
-          );
-        } else {
-          this.logger.warn(
-            `Order ${order.get('displayId')}: No Bling product found for SKU ${sku}`,
-          );
-        }
-
-        metadata[metadataKey] = result;
-
-        line.update({ metadata });
-      }
-    } catch (error) {
-      const { event, message } = this.blingService.tryError(error);
-
-      if (event) {
-        order.addEvent({
-          ...event,
-          name: 'Error fetching products in Bling',
-          code: 'BLING_ORDER_FETCHING_PRODUCTS_ERROR',
-        });
-      }
-
-      this.logger.error(
-        `Order ${order.get('displayId')}: Error fetching Bling product IDs: ${message}`,
-      );
     }
   }
 
