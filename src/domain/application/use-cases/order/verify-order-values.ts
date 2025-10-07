@@ -30,13 +30,15 @@ export class VerifyOrderValues {
   }: VerifyOrderValuesRequest): Promise<VerifyOrderValuesResponse> {
     const listLines = order.get('lines');
 
-    const lines = listLines.getNewItems();
+    const lines = listLines.getItems();
 
     const { data: products } = await this.productsRepository.findMany({
       limit: lines.length,
       company: order.get('companyId').toString(),
       filter: {
-        id: lines.map((l) => l.get('productId')!.toString()),
+        id: lines
+          .map((l) => l.get('productId')?.toString())
+          .filter(Boolean) as string[],
       },
       page: 0,
     });
@@ -44,7 +46,7 @@ export class VerifyOrderValues {
     const hasErrors = lines
       .map((line) => {
         const product = products.find((p) =>
-          line.get('productId')!.equals(p.get('productTemplateId')),
+          line.get('productId')?.equals(p.get('productTemplateId')),
         );
 
         if (!product) {

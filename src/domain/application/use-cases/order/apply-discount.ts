@@ -39,7 +39,7 @@ export class ApplyDiscount {
     const { data: products } = await this.productsRepository.findMany({
       limit: lines.length,
       company: order.get('companyId')?.toString(),
-      filter: { id: lines.map((l) => l.id.toString()) },
+      filter: { id: lines.map((l) => l.get('productId')?.toString()).filter(Boolean) as string[] },
       page: 0,
     });
 
@@ -47,7 +47,7 @@ export class ApplyDiscount {
       limit: coupons.length,
       page: 0,
       company: order.get('companyId')?.toString(),
-      filter: { id: coupons.map((c) => c.id.toString()) },
+      filter: { id: coupons.map((c) => c.get('couponId')?.toString()).filter(Boolean) as string[] },
     });
 
     const userId = order.get('clientId')?.toString();
@@ -66,11 +66,13 @@ export class ApplyDiscount {
 
       // Verificação de uso único
       if (foundCoupon.isSingleUse) {
-        // TODO: need send order.get('clientId')
         const existingOrders = await this.ordersRepository.findMany({
           limit: 2,
           page: 0,
-          filter: { coupon: foundCoupon.couponId.toString() },
+          filter: {
+            coupon: foundCoupon.couponId.toString(),
+            clientId: order.get('clientId')?.toString()
+          },
         });
 
         if (existingOrders.total) {
@@ -146,7 +148,7 @@ export class ApplyDiscount {
       }
 
       const applicableProducts = products.filter((p) =>
-        productsAvailable.some((id) => p.get('id').equals(id)),
+        productsAvailable.some((id) => p.get('productTemplateId').equals(id)),
       );
 
       if (!applicableProducts.length) {

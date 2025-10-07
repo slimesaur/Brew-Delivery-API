@@ -59,6 +59,7 @@ const bodySchema = z.object({
   recipient_name: z.string(),
   recipient_phone: z.string(),
   recipient_document: z.string(),
+  company_id: z.string().optional(),
   delivery_fee: z.number().optional(),
   discount: z.number().optional(),
   subtotal: z.number().optional(),
@@ -87,7 +88,7 @@ export class RegisterOrderController {
     const result = await this.registerOrderUseCase.execute({
       ...order,
       createdBy: user.sub,
-      companyId: user.company_id as string,
+      companyId: order.company_id || user.company_id,
       latitude: order.latitude,
       longitude: order.longitude,
       provider: order.provider,

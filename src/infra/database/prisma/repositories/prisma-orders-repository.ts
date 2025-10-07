@@ -92,6 +92,7 @@ export class PrismaOrdersRepository implements OrdersRepository {
         display_id: filter?.displayId,
         company: company,
         client_name: filter?.clientName,
+        client_id: filter?.clientId,
         id: filter?.id,
         invoice: filter?.invoice,
         status: filter?.status,
@@ -143,6 +144,13 @@ export class PrismaOrdersRepository implements OrdersRepository {
                 contains: clientName.filter as string,
                 mode: 'insensitive',
               },
+            },
+          ],
+        }),
+        client_id: async (clientId) => ({
+          AND: [
+            {
+              client_id: clientId.filter as string,
             },
           ],
         }),

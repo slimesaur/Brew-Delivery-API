@@ -7,6 +7,7 @@ export enum OrderFilters {
   coupon = 'coupon',
   display_id = 'displayId',
   client_name = 'clientName',
+  client_id = 'clientId',
   pending_events = 'pendingEvents',
   id = 'id',
   invoice = 'invoice',

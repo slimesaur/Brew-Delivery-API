@@ -36,7 +36,7 @@ interface RegisterOrderUseCaseRequest {
     | 'DELIVERY_CENTER'
     | 'OTHER';
   createdBy: string;
-  companyId: string;
+  companyId?: string;
   latitude: number;
   longitude: number;
   deliveryAddress: string;
@@ -73,6 +73,11 @@ interface RegisterOrderUseCaseRequest {
     couponId: string;
     type: CouponType;
     total: number;
+  }[];
+  payments?: {
+    method: 'CREDIT_CARD' | 'PIX' | 'ON_DELIVERY';
+    amount: number;
+    metadata?: Record<string, any>;
   }[];
 }
 
@@ -121,11 +126,23 @@ export class RegisterOrderUseCase {
     total,
     lines,
     coupons,
+    payments = [],
   }: RegisterOrderUseCaseRequest): Promise<RegisterOrderUseCaseResponse> {
-    const company = await this.companiesRepository.findById(companyId);
+    const user = await this.usersRepository.findById(createdBy);
+
+    if (!user) {
+      return left(new ResourceNotFoundError('created_by', createdBy));
+    }
+
+    const currentCompany = companyId || user.get('companyId')?.toString();
+
+    if (!currentCompany)
+      return left(new ResourceNotFoundError('company_id', ''));
+
+    const company = await this.companiesRepository.findById(currentCompany);
 
     if (!company) {
-      return left(new ResourceNotFoundError('company_id', companyId));
+      return left(new ResourceNotFoundError('company_id', currentCompany));
     }
 
     if (!company.get('isOpen')) {
@@ -135,15 +152,9 @@ export class RegisterOrderUseCase {
     const customer = await this.usersRepository.findById(clientId);
 
     if (!customer)
-      return left(new ResourceNotFoundError('client_id', createdBy));
+      return left(new ResourceNotFoundError('client_id', clientId));
 
     if (customer.get('isBlocked')) return left(new UserBlockedError());
-
-    const user = await this.usersRepository.findById(createdBy);
-
-    if (!user) {
-      return left(new ResourceNotFoundError('created_by', createdBy));
-    }
 
     if (!user.isAdmin && !user.companyId?.equals(company.id)) {
       return left(new UserWithoutPermissionError());
@@ -208,6 +219,15 @@ export class RegisterOrderUseCase {
         }),
       ),
     );
+
+    payments.forEach((payment) => {
+      order.addPayment({
+        status: 'PENDING',
+        method: payment.method,
+        amount: new Amount({ amount: payment.amount }),
+        metadata: payment.metadata ?? {},
+      });
+    });
 
     const valuesVerify = await this.verifyOrderValues.execute({ order });
 
