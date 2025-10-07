@@ -15,7 +15,7 @@ export * from './prisma-product-product.mapper';
 export * from './prisma-product-detail.mapper';
 export * from './prisma-product-template.mapper';
 export * from './prisma-user.mapper';
-export * from './prisma-user-identifier.mapper';
+export * from './prisma-entity-identifier.mapper';
 export * from './prisma-order-event.mapper';
 export * from './prisma-order-coupon.mapper';
 export * from './prisma-metadata.mapper';

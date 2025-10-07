@@ -16,4 +16,4 @@ export * from './order-events-repository';
 export * from './sequences-repository';
 export * from './coupons-repository';
 export * from './company-user-metrics-repository';
-export * from './user-identifiers-repository';
+export * from './entity-identifiers-repository';

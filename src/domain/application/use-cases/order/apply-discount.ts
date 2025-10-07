@@ -39,7 +39,11 @@ export class ApplyDiscount {
     const { data: products } = await this.productsRepository.findMany({
       limit: lines.length,
       company: order.get('companyId')?.toString(),
-      filter: { id: lines.map((l) => l.get('productId')?.toString()).filter(Boolean) as string[] },
+      filter: {
+        id: lines
+          .map((l) => l.get('productId')?.toString())
+          .filter(Boolean) as string[],
+      },
       page: 0,
     });
 
@@ -47,7 +51,11 @@ export class ApplyDiscount {
       limit: coupons.length,
       page: 0,
       company: order.get('companyId')?.toString(),
-      filter: { id: coupons.map((c) => c.get('couponId')?.toString()).filter(Boolean) as string[] },
+      filter: {
+        id: coupons
+          .map((c) => c.get('couponId')?.toString())
+          .filter(Boolean) as string[],
+      },
     });
 
     const userId = order.get('clientId')?.toString();
@@ -71,7 +79,7 @@ export class ApplyDiscount {
           page: 0,
           filter: {
             coupon: foundCoupon.couponId.toString(),
-            clientId: order.get('clientId')?.toString()
+            clientId: order.get('clientId')?.toString(),
           },
         });
 

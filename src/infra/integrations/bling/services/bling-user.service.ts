@@ -1,9 +1,9 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
-  UserIdentifiersRepository,
+  EntityIdentifiersRepository,
   UsersRepository,
 } from '@/domain/application/repositories';
-import { UserIdentifier, User, Order } from '@/domain/enterprise/entities';
+import { EntityIdentifier, User, Order } from '@/domain/enterprise/entities';
 import { Email } from '@/domain/enterprise/entities/value-objects/email';
 import { Phone } from '@/domain/enterprise/entities/value-objects/phone';
 import { Injectable, Logger } from '@nestjs/common';
@@ -37,7 +37,7 @@ export class BlingUserService {
 
   constructor(
     private usersRepository: UsersRepository,
-    private userIdentifiersRepository: UserIdentifiersRepository,
+    private entityIdentifiersRepository: EntityIdentifiersRepository,
     private blingService: BlingService,
   ) {}
 
@@ -46,7 +46,7 @@ export class BlingUserService {
     source: string,
   ): Promise<number> {
     try {
-      const type = `${UserIdentifier.TYPES.BLING_CUSTOMER_ID}:${source}`;
+      const type = `${EntityIdentifier.TYPES.BLING_CUSTOMER_ID}:${source}`;
       const clientId = order.get('clientId');
 
       if (!clientId) {
@@ -55,7 +55,7 @@ export class BlingUserService {
 
       // Try to find existing Bling customer ID for this user
       const blingIdentifiers =
-        await this.userIdentifiersRepository.findByUserId({
+        await this.entityIdentifiersRepository.findByUserId({
           userId: clientId,
           companyId: order.get('companyId'),
         });
@@ -97,7 +97,7 @@ export class BlingUserService {
       );
 
       // Store the mapping
-      await this.createUserIdentifier(
+      await this.createEntityIdentifier(
         user,
         blingCustomerId,
         order.get('companyId'),
@@ -301,21 +301,21 @@ export class BlingUserService {
     }
   }
 
-  private async createUserIdentifier(
+  private async createEntityIdentifier(
     user: User,
     blingCustomerId: number,
     companyId: UniqueEntityID,
     source: string,
   ): Promise<void> {
     try {
-      const blingUserIdentifier = UserIdentifier.create({
+      const blingEntityIdentifier = EntityIdentifier.create({
         value: blingCustomerId.toString(),
-        type: `${UserIdentifier.TYPES.BLING_CUSTOMER_ID}:${source}`,
+        type: `${EntityIdentifier.TYPES.BLING_CUSTOMER_ID}:${source}`,
         userId: user.id,
         companyId,
       });
 
-      await this.userIdentifiersRepository.create(blingUserIdentifier);
+      await this.entityIdentifiersRepository.create(blingEntityIdentifier);
 
       this.logger.log(
         `Created Bling identifier mapping: User ${user.id} -> Bling Customer ${blingCustomerId}`,

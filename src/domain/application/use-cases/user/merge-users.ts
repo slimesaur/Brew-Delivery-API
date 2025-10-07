@@ -6,7 +6,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import {
   UsersRepository,
-  UserIdentifiersRepository,
+  EntityIdentifiersRepository,
   OrdersRepository,
   NotificationsRepository,
   CompanyUserMetricsRepository,
@@ -33,7 +33,7 @@ export class MergeUsersUseCase {
 
   constructor(
     private usersRepository: UsersRepository,
-    private userIdentifiersRepository: UserIdentifiersRepository,
+    private entityIdentifiersRepository: EntityIdentifiersRepository,
     private ordersRepository: OrdersRepository,
     private notificationsRepository: NotificationsRepository,
     private companyUserMetricsRepository: CompanyUserMetricsRepository,
@@ -61,17 +61,17 @@ export class MergeUsersUseCase {
     try {
       this.logger.log(`Starting user merge: ${oldUserId} -> ${newUserId}`);
 
-      // 1. Transfer all user identifiers from old user to new user
-      const oldUserIdentifiers =
-        await this.userIdentifiersRepository.findByUserId({
+      // 1. Transfer all entity identifiers from old user to new user
+      const oldEntityIdentifiers =
+        await this.entityIdentifiersRepository.findByUserId({
           userId: oldUser.id,
         });
 
-      for (const identifier of oldUserIdentifiers) {
+      for (const identifier of oldEntityIdentifiers) {
         identifier.update({ userId: newUser.id });
-        await this.userIdentifiersRepository.save(identifier);
+        await this.entityIdentifiersRepository.save(identifier);
       }
-      this.logger.log(`Transferred ${oldUserIdentifiers.length} identifiers`);
+      this.logger.log(`Transferred ${oldEntityIdentifiers.length} identifiers`);
 
       // 2. Update order references (client, created_by, approved_by, etc.)
       await this.ordersRepository.updateUserReferences(oldUserId, newUserId);

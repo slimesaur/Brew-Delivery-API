@@ -54,7 +54,7 @@ export class GetIntegrationsByProviderUseCase {
 
     if (!user) return left(new ResourceNotFoundError('user_id', userId));
 
-    let companies: Company[] = [];
+    const companies: Company[] = [];
 
     if (user.companyId) {
       const company = await this.companiesRepository.findById(

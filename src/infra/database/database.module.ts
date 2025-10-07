@@ -35,8 +35,8 @@ const providers: ClassProvider[] = [
     useClass: P.PrismaCompanyUserMetricsRepository,
   },
   {
-    provide: R.UserIdentifiersRepository,
-    useClass: P.PrismaUserIdentifiersRepository,
+    provide: R.EntityIdentifiersRepository,
+    useClass: P.PrismaEntityIdentifiersRepository,
   },
 ];
 

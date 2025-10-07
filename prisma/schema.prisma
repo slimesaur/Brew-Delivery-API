@@ -44,30 +44,36 @@ model User {
   bans            Ban[]
   OrderCoupon     OrderCoupon[]
   metrics         CompanyUserMetrics[]
-  identifiers     UserIdentifier[]
+  identifiers     EntityIdentifier[]
 
   @@index([phone])
   @@index([company_id])
   @@map("users")
 }
 
-model UserIdentifier {
-  id         String   @id @default(uuid())
-  value      String // The identifier value (e.g., iFood customer ID, CPF, email, phone)
-  type       String // The identifier type (e.g., "IFOOD_CUSTOMER_ID", "CPF", "EMAIL", "PHONE")
-  user_id    String
-  company_id String?
-  created_at DateTime @default(now())
-  updated_at DateTime @default(now()) @updatedAt
+model EntityIdentifier {
+  id                  String   @id @default(uuid())
+  value               String // The identifier value (e.g., iFood customer ID, CPF, email, phone, external product ID, external category ID)
+  type                String // The identifier type (e.g., "IFOOD_CUSTOMER_ID", "CPF", "EMAIL", "PHONE", "IFOOD_PRODUCT_ID", "BLING_PRODUCT_ID", etc.)
+  user_id             String?
+  product_template_id String?
+  category_id         String?
+  company_id          String?
+  created_at          DateTime @default(now())
+  updated_at          DateTime @default(now()) @updatedAt
 
-  user    User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  company Company? @relation(fields: [company_id], references: [id], onDelete: Cascade)
+  user            User?            @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  productTemplate ProductTemplate? @relation(fields: [product_template_id], references: [id], onDelete: Cascade)
+  category        Category?        @relation(fields: [category_id], references: [id], onDelete: Cascade)
+  company         Company?         @relation(fields: [company_id], references: [id], onDelete: Cascade)
 
   @@unique([value, type, company_id])
   @@index([user_id])
+  @@index([product_template_id])
+  @@index([category_id])
   @@index([company_id])
   @@index([type, value])
-  @@map("user_identifiers")
+  @@map("entity_identifiers")
 }
 
 model Company {
@@ -105,7 +111,7 @@ model Company {
   metadatas   Metadata[]
   sequences   Sequence[]
   metrics     CompanyUserMetrics[]
-  identifiers UserIdentifier[]
+  identifiers EntityIdentifier[]
 
   @@index([city, state, country])
   @@index([latitude, longitude])
@@ -210,11 +216,12 @@ model Category {
   selected_image        Attachment?       @relation("SelectedImageToAttachment", fields: [selected_image_id], references: [id])
   parent                Category?         @relation("CategoryToSubcategory", fields: [parent_id], references: [id])
   subcategories         Category[]        @relation("CategoryToSubcategory")
-  banners_categories    Banner[]          @relation("CategoryToBanner")
-  banners_subcategories Banner[]          @relation("SubcategoryToBanner")
-  product_categories    ProductTemplate[] @relation("ProductToCategory")
-  product_subcategories ProductTemplate[] @relation("ProductToSubcategory")
+  banners_categories    Banner[]           @relation("CategoryToBanner")
+  banners_subcategories Banner[]           @relation("SubcategoryToBanner")
+  product_categories    ProductTemplate[]  @relation("ProductToCategory")
+  product_subcategories ProductTemplate[]  @relation("ProductToSubcategory")
   coupons               Coupon[]
+  identifiers           EntityIdentifier[]
 
   @@index([parent_id])
   @@index([image_id])
@@ -256,12 +263,13 @@ model ProductTemplate {
 
   meta Json?
 
-  attachment  Attachment?      @relation(fields: [attachment_id], references: [id])
-  category    Category?        @relation("ProductToCategory", fields: [category_id], references: [id])
-  subcategory Category?        @relation("ProductToSubcategory", fields: [subcategory_id], references: [id])
+  attachment  Attachment?        @relation(fields: [attachment_id], references: [id])
+  category    Category?          @relation("ProductToCategory", fields: [category_id], references: [id])
+  subcategory Category?          @relation("ProductToSubcategory", fields: [subcategory_id], references: [id])
   products    ProductProduct[]
   coupons     Coupon[]
   lines       OrderLine[]
+  identifiers EntityIdentifier[]
 
   @@map("product_templates")
 }

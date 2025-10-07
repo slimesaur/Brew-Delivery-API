@@ -1,9 +1,9 @@
 import { HashGenerator } from '@/domain/application/cryptography/hash-generator';
 import {
-  UserIdentifiersRepository,
+  EntityIdentifiersRepository,
   UsersRepository,
 } from '@/domain/application/repositories';
-import { UserIdentifier, User } from '@/domain/enterprise/entities';
+import { EntityIdentifier, User } from '@/domain/enterprise/entities';
 import { UserMergedEvent } from '@/domain/enterprise/events';
 import { Injectable, Logger } from '@nestjs/common';
 import { randomBytes } from 'crypto';
@@ -22,34 +22,38 @@ export class IfoodUserService {
 
   constructor(
     private usersRepository: UsersRepository,
-    private userIdentifiersRepository: UserIdentifiersRepository,
+    private entityIdentifiersRepository: EntityIdentifiersRepository,
     private hashGenerator: HashGenerator,
   ) {}
 
   async getUser(customerData: CustomerData): Promise<User | null> {
     try {
       let user: User | null = null;
-      let ifoodIdentifier: UserIdentifier | null = null;
-      let cpfIdentifier: UserIdentifier | null = null;
+      let ifoodIdentifier: EntityIdentifier | null = null;
+      let cpfIdentifier: EntityIdentifier | null = null;
 
-      ifoodIdentifier = await this.userIdentifiersRepository.findByIdentifier({
-        value: customerData.id,
-        type: UserIdentifier.TYPES.IFOOD_CUSTOMER_ID,
-      });
+      ifoodIdentifier = await this.entityIdentifiersRepository.findByIdentifier(
+        {
+          value: customerData.id,
+          type: EntityIdentifier.TYPES.IFOOD_CUSTOMER_ID,
+        },
+      );
 
-      if (ifoodIdentifier) {
+      if (ifoodIdentifier && ifoodIdentifier.userId) {
         user = await this.usersRepository.findById(
           ifoodIdentifier.userId.toString(),
         );
       }
 
       if (!user && customerData.document) {
-        cpfIdentifier = await this.userIdentifiersRepository.findByIdentifier({
-          value: customerData.document,
-          type: UserIdentifier.TYPES.CPF,
-        });
+        cpfIdentifier = await this.entityIdentifiersRepository.findByIdentifier(
+          {
+            value: customerData.document,
+            type: EntityIdentifier.TYPES.CPF,
+          },
+        );
 
-        if (cpfIdentifier) {
+        if (cpfIdentifier && cpfIdentifier.userId) {
           user = await this.usersRepository.findById(
             cpfIdentifier.userId.toString(),
           );
@@ -125,12 +129,12 @@ export class IfoodUserService {
     document?: string,
   ): Promise<void> {
     try {
-      const ifoodUserIdentifier = UserIdentifier.create({
+      const ifoodEntityIdentifier = EntityIdentifier.create({
         value: customerId,
-        type: UserIdentifier.TYPES.IFOOD_CUSTOMER_ID,
+        type: EntityIdentifier.TYPES.IFOOD_CUSTOMER_ID,
         userId: user.id,
       });
-      await this.userIdentifiersRepository.create(ifoodUserIdentifier);
+      await this.entityIdentifiersRepository.create(ifoodEntityIdentifier);
     } catch (error) {
       this.logger.warn(
         `Failed to create iFood identifier for user ${user.id}:`,
@@ -140,12 +144,12 @@ export class IfoodUserService {
 
     if (document) {
       try {
-        const cpfUserIdentifier = UserIdentifier.create({
+        const cpfEntityIdentifier = EntityIdentifier.create({
           value: document,
-          type: UserIdentifier.TYPES.CPF,
+          type: EntityIdentifier.TYPES.CPF,
           userId: user.id,
         });
-        await this.userIdentifiersRepository.create(cpfUserIdentifier);
+        await this.entityIdentifiersRepository.create(cpfEntityIdentifier);
       } catch (error) {
         this.logger.warn(
           `Failed to create CPF identifier for user ${user.id}:`,

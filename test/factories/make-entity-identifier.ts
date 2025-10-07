@@ -1,24 +1,26 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
-  UserIdentifier,
-  UserIdentifierProps,
+  EntityIdentifier,
+  EntityIdentifierProps,
 } from '@/domain/enterprise/entities';
 import { faker } from '@faker-js/faker';
 
-export function makeUserIdentifier(
-  override: Partial<UserIdentifierProps> = {},
+export function makeEntityIdentifier(
+  override: Partial<EntityIdentifierProps> = {},
   id?: UniqueEntityID,
 ) {
-  const userIdentifier = UserIdentifier.create(
+  const entityIdentifier = EntityIdentifier.create(
     {
       value: faker.internet.email(),
-      type: UserIdentifier.TYPES.EMAIL,
+      type: EntityIdentifier.TYPES.EMAIL,
       userId: new UniqueEntityID(),
+      productTemplateId: null,
+      categoryId: null,
       companyId: null,
       ...override,
     },
     id,
   );
 
-  return userIdentifier;
+  return entityIdentifier;
 }

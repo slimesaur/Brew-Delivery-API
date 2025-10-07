@@ -3,20 +3,20 @@ import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { ResourceNotFoundError } from '@/core/errors';
 import { makeCompanyUserMetrics } from 'test/factories/make-company-user-metrics';
 import { makeUser } from 'test/factories/make-user';
-import { makeUserIdentifier } from 'test/factories/make-user-identifier';
+import { makeEntityIdentifier } from 'test/factories/make-entity-identifier';
 import { InMemoryBansRepository } from 'test/repositories/in-memory-bans-repository';
 import { InMemoryCompanyUserMetricsRepository } from 'test/repositories/in-memory-company-user-metrics-repository';
 import { InMemoryCouponsRepository } from 'test/repositories/in-memory-coupons-repository';
 import { InMemoryNotificationsRepository } from 'test/repositories/in-memory-notifications-repository';
 import { InMemoryOrdersRepository } from 'test/repositories/in-memory-orders-repository';
-import { InMemoryUserIdentifiersRepository } from 'test/repositories/in-memory-user-identifiers-repository';
+import { InMemoryEntityIdentifiersRepository } from 'test/repositories/in-memory-entity-identifiers-repository';
 import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository';
 
 import { MergeCompanyUserMetricsUseCase } from './merge-company-user-metrics';
 import { MergeUsersUseCase } from './merge-users';
 
 let inMemoryUsersRepository: InMemoryUsersRepository;
-let inMemoryUserIdentifiersRepository: InMemoryUserIdentifiersRepository;
+let inMemoryEntityIdentifiersRepository: InMemoryEntityIdentifiersRepository;
 let inMemoryOrdersRepository: InMemoryOrdersRepository;
 let inMemoryNotificationsRepository: InMemoryNotificationsRepository;
 let inMemoryCompanyUserMetricsRepository: InMemoryCompanyUserMetricsRepository;
@@ -29,7 +29,8 @@ let sut: MergeUsersUseCase;
 describe('Merge Users Use Case', () => {
   beforeEach(async () => {
     inMemoryUsersRepository = new InMemoryUsersRepository();
-    inMemoryUserIdentifiersRepository = new InMemoryUserIdentifiersRepository();
+    inMemoryEntityIdentifiersRepository =
+      new InMemoryEntityIdentifiersRepository();
     inMemoryOrdersRepository = new InMemoryOrdersRepository();
     inMemoryNotificationsRepository = new InMemoryNotificationsRepository();
     inMemoryCompanyUserMetricsRepository =
@@ -42,7 +43,7 @@ describe('Merge Users Use Case', () => {
 
     sut = new MergeUsersUseCase(
       inMemoryUsersRepository,
-      inMemoryUserIdentifiersRepository,
+      inMemoryEntityIdentifiersRepository,
       inMemoryOrdersRepository,
       inMemoryNotificationsRepository,
       inMemoryCompanyUserMetricsRepository,
@@ -60,19 +61,19 @@ describe('Merge Users Use Case', () => {
     await inMemoryUsersRepository.create(newUser);
 
     // Create some user identifiers for the old user
-    const userIdentifier1 = makeUserIdentifier({
+    const entityIdentifier1 = makeEntityIdentifier({
       userId: oldUser.id,
       type: 'IFOOD_CUSTOMER_ID',
       value: 'ifood-123',
     });
-    const userIdentifier2 = makeUserIdentifier({
+    const entityIdentifier2 = makeEntityIdentifier({
       userId: oldUser.id,
       type: 'CPF',
       value: '12345678901',
     });
 
-    await inMemoryUserIdentifiersRepository.create(userIdentifier1);
-    await inMemoryUserIdentifiersRepository.create(userIdentifier2);
+    await inMemoryEntityIdentifiersRepository.create(entityIdentifier1);
+    await inMemoryEntityIdentifiersRepository.create(entityIdentifier2);
 
     const result = await sut.execute({
       oldUserId: oldUser.id.toString(),
@@ -86,7 +87,7 @@ describe('Merge Users Use Case', () => {
 
     // Check that identifiers were transferred
     const transferredIdentifiers =
-      await inMemoryUserIdentifiersRepository.findByUserId({
+      await inMemoryEntityIdentifiersRepository.findByUserId({
         userId: newUser.id,
       });
     expect(transferredIdentifiers).toHaveLength(2);
@@ -212,17 +213,17 @@ describe('Merge Users Use Case', () => {
 
     // Create multiple identifiers for old user
     const identifiers = [
-      makeUserIdentifier({
+      makeEntityIdentifier({
         userId: oldUser.id,
         type: 'IFOOD_CUSTOMER_ID',
         value: 'ifood-123',
       }),
-      makeUserIdentifier({
+      makeEntityIdentifier({
         userId: oldUser.id,
         type: 'CPF',
         value: '12345678901',
       }),
-      makeUserIdentifier({
+      makeEntityIdentifier({
         userId: oldUser.id,
         type: 'EMAIL',
         value: 'old@example.com',
@@ -230,7 +231,7 @@ describe('Merge Users Use Case', () => {
     ];
 
     for (const identifier of identifiers) {
-      await inMemoryUserIdentifiersRepository.create(identifier);
+      await inMemoryEntityIdentifiersRepository.create(identifier);
     }
 
     const result = await sut.execute({
@@ -242,14 +243,14 @@ describe('Merge Users Use Case', () => {
 
     // Verify all identifiers were transferred
     const transferredIdentifiers =
-      await inMemoryUserIdentifiersRepository.findByUserId({
+      await inMemoryEntityIdentifiersRepository.findByUserId({
         userId: newUser.id,
       });
     expect(transferredIdentifiers).toHaveLength(3);
 
     // Verify no identifiers remain for old user
     const remainingOldIdentifiers =
-      await inMemoryUserIdentifiersRepository.findByUserId({
+      await inMemoryEntityIdentifiersRepository.findByUserId({
         userId: oldUser.id,
       });
     expect(remainingOldIdentifiers).toHaveLength(0);
@@ -274,7 +275,7 @@ describe('Merge Users Use Case', () => {
 
     // Should still transfer no identifiers without error
     const transferredIdentifiers =
-      await inMemoryUserIdentifiersRepository.findByUserId({
+      await inMemoryEntityIdentifiersRepository.findByUserId({
         userId: newUser.id,
       });
     expect(transferredIdentifiers).toHaveLength(0);
@@ -386,12 +387,12 @@ describe('Merge Users Use Case', () => {
     await inMemoryUsersRepository.create(newUser);
 
     // Create an identifier for the old user
-    const identifier = makeUserIdentifier({
+    const identifier = makeEntityIdentifier({
       userId: oldUser.id,
       type: 'CPF',
       value: '12345678901',
     });
-    await inMemoryUserIdentifiersRepository.create(identifier);
+    await inMemoryEntityIdentifiersRepository.create(identifier);
 
     // Create company metrics
     const metrics = makeCompanyUserMetrics({
@@ -444,7 +445,7 @@ describe('Merge Users Use Case', () => {
 
     // Verify identifier was transferred
     const transferredIdentifiers =
-      await inMemoryUserIdentifiersRepository.findByUserId({
+      await inMemoryEntityIdentifiersRepository.findByUserId({
         userId: newUser.id,
       });
     expect(transferredIdentifiers).toHaveLength(1);
