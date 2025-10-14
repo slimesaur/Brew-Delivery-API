@@ -9,6 +9,7 @@ export enum ProductProductFilters {
   id = 'id',
   desactive = 'desactive',
   category_id = 'category_id',
+  company_id = 'company_id',
 }
 
 export enum ProductProductSort {

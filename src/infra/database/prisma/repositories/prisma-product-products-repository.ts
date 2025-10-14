@@ -42,6 +42,8 @@ export class PrismaProductProductsRepository
       Array.isArray(filter?.sku) ? filter.sku : [filter?.sku]
     ).filter(Boolean) as string[];
 
+    const company_id = String(company || filter?.company_id || '');
+
     const where = await applyFilters<Prisma.ProductTemplateWhereInput>({
       appliedFiltersInput: {
         name: filter?.name,
@@ -118,7 +120,7 @@ export class PrismaProductProductsRepository
         attachment: true,
         products: {
           where: {
-            company_id: company,
+            company_id: company_id || undefined,
           },
           take: 1,
         },
