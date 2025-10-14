@@ -7,6 +7,7 @@ export * from './get-orders.controller';
 export * from './issue-invoice.controller';
 export * from './list-cancellation-reasons.controller';
 export * from './mark-order-ready.controller';
+export * from './quote-order.controller';
 export * from './reject-dispute.controller';
 export * from './reject-order.controller';
 export * from './request-order-cancellation.controller';

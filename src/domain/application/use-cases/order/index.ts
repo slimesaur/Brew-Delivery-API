@@ -8,6 +8,7 @@ export { GetOrdersUseCase } from './get-orders';
 export { IssueInvoiceUseCase } from './issue-invoice';
 export { ListCancellationReasonsUseCase } from './list-cancellation-reasons';
 export { MarkOrderReadyUseCase } from './mark-order-ready';
+export { QuoteOrderUseCase } from './quote-order';
 export { RegisterOrderUseCase } from './register-order';
 export { RejectDisputeUseCase } from './reject-dispute';
 export { RejectOrderUseCase } from './reject-order';

@@ -1,7 +1,7 @@
 import { Either, left, right } from '@/core/either';
 import { Amount } from '@/core/entities/amount';
 import { BadError, ResourceNotFoundError } from '@/core/errors';
-import { Order } from '@/domain/enterprise/entities';
+import { Order, User } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
 import { ProductProductsRepository } from '../../repositories';
@@ -9,6 +9,9 @@ import { FreightQuotationRequestUseCase } from './freight-quotation-request';
 
 interface VerifyOrderValuesRequest {
   order: Order;
+  user?: User;
+  useCustomDeliveryFee?: number | null;
+  isQuotation?: boolean;
 }
 
 type VerifyOrderValuesResponse = Either<
@@ -27,6 +30,9 @@ export class VerifyOrderValues {
 
   async execute({
     order,
+    user,
+    useCustomDeliveryFee,
+    isQuotation = false,
   }: VerifyOrderValuesRequest): Promise<VerifyOrderValuesResponse> {
     const listLines = order.get('lines');
 
@@ -63,11 +69,20 @@ export class VerifyOrderValues {
           );
         }
 
+        const currentUnitPrice = line.get('unitPrice');
+        const systemUnitPrice =
+          product.get('price') ||
+          product.get('standardPrice') ||
+          line.get('unitPrice');
+        const shouldUseSystemPrice =
+          !user?.isEmployee ||
+          (user?.isEmployee && currentUnitPrice.float === 0);
+
         line.update({
           productId: product.get('productTemplateId'),
           sku: product.get('sku') || '',
           name: product.get('name'),
-          unitPrice: product.get('price'),
+          unitPrice: shouldUseSystemPrice ? systemUnitPrice : currentUnitPrice,
         });
 
         return null;
@@ -76,27 +91,41 @@ export class VerifyOrderValues {
 
     if (hasErrors.length) return left(hasErrors[0]);
 
-    const freight = await this.freightQuotationRequest.execute({
-      companyId: order.get('companyId').toString(),
-      latitude: order.get('latitude'),
-      longitude: order.get('longitude'),
-      deliveryAddress: order.get('deliveryAddress'),
-      deliveryNumber: order.get('deliveryNumber'),
-      deliveryNeighborhood: order.get('deliveryNeighborhood'),
-      deliveryCity: order.get('deliveryCity'),
-      deliveryState: order.get('deliveryState'),
-      deliveryCountry: order.get('deliveryCountry'),
-      deliveryPostalCode: order.get('deliveryPostalCode'),
-      deliveryComplement: order.get('deliveryComplement'),
-      deliveryInstructions: order.get('deliveryInstructions'),
-    });
+    let fee: Amount;
 
-    if (freight.isLeft()) return freight;
+    if (user?.isEmployee && useCustomDeliveryFee) {
+      fee = new Amount(order.get('deliveryFee')).abs();
+    } else {
+      const freight = await this.freightQuotationRequest.execute({
+        companyId: order.get('companyId').toString(),
+        latitude: order.get('latitude'),
+        longitude: order.get('longitude'),
+        deliveryAddress: order.get('deliveryAddress'),
+        deliveryNumber: order.get('deliveryNumber'),
+        deliveryNeighborhood: order.get('deliveryNeighborhood'),
+        deliveryCity: order.get('deliveryCity'),
+        deliveryState: order.get('deliveryState'),
+        deliveryCountry: order.get('deliveryCountry'),
+        deliveryPostalCode: order.get('deliveryPostalCode'),
+        deliveryComplement: order.get('deliveryComplement'),
+        deliveryInstructions: order.get('deliveryInstructions'),
+      });
 
-    const fee = new Amount(freight.value.order.get('deliveryFee'));
+      if (isQuotation) {
+        if (freight.isRight()) {
+          fee = new Amount(freight.value.order.get('deliveryFee')).abs();
+        } else {
+          fee = new Amount();
+        }
+      } else {
+        if (freight.isLeft()) return freight;
 
-    if (fee.float < 0)
-      return left(new BadError('Localiação fora do raio de entrega'));
+        fee = new Amount(freight.value.order.get('deliveryFee'));
+
+        if (fee.float < 0)
+          return left(new BadError('Localiação fora do raio de entrega'));
+      }
+    }
 
     const subtotal = listLines
       .getItems()

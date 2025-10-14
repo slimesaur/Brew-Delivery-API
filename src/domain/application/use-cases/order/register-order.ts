@@ -53,6 +53,7 @@ interface RegisterOrderUseCaseRequest {
   recipientPhone: string;
   recipientDocument: string;
   deliveryFee: number;
+  useCustomDeliveryFee?: number | null;
   discount: number;
   subtotal: number;
   total: number;
@@ -121,6 +122,7 @@ export class RegisterOrderUseCase {
     recipientPhone,
     recipientDocument,
     deliveryFee,
+    useCustomDeliveryFee,
     discount,
     subtotal,
     total,
@@ -220,16 +222,22 @@ export class RegisterOrderUseCase {
       ),
     );
 
-    payments.forEach((payment) => {
-      order.addPayment({
-        status: 'PENDING',
-        method: payment.method,
-        amount: new Amount({ amount: payment.amount }),
-        metadata: payment.metadata ?? {},
+    if (user.isEmployee) {
+      payments.forEach((payment) => {
+        order.addPayment({
+          status: 'PENDING',
+          method: payment.method,
+          amount: new Amount({ amount: payment.amount }),
+          metadata: payment.metadata ?? {},
+        });
       });
-    });
+    }
 
-    const valuesVerify = await this.verifyOrderValues.execute({ order });
+    const valuesVerify = await this.verifyOrderValues.execute({
+      order,
+      user,
+      useCustomDeliveryFee,
+    });
 
     if (valuesVerify.isLeft()) return valuesVerify;
 

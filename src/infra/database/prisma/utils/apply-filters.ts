@@ -42,6 +42,9 @@ export async function applyFilters<T extends {}>(
       if (Array.isArray(value) && (key === 'OR' || key === 'AND')) {
         if (!whereBuilder[key]) whereBuilder[key] = [];
 
+        if (!Array.isArray(whereBuilder[key]))
+          whereBuilder[key] = [whereBuilder[key]];
+
         whereBuilder[key].push(...value);
       } else Object.assign(whereBuilder, where);
     });

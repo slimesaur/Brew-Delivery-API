@@ -32,6 +32,12 @@ const couponSchema = z.object({
   total: z.number().min(0),
 });
 
+const paymentSchema = z.object({
+  method: z.enum(['CREDIT_CARD', 'PIX', 'ON_DELIVERY']),
+  amount: z.number().min(0),
+  metadata: z.record(z.any()).optional(),
+});
+
 const bodySchema = z.object({
   provider: z
     .enum([
@@ -61,11 +67,13 @@ const bodySchema = z.object({
   recipient_document: z.string(),
   company_id: z.string().optional(),
   delivery_fee: z.number().optional(),
+  use_custom_delivery_fee: z.number().nullable().optional(),
   discount: z.number().optional(),
   subtotal: z.number().optional(),
   total: z.number().optional(),
   lines: z.array(lineSchema),
   coupons: z.array(couponSchema),
+  payments: z.array(paymentSchema).optional(),
 });
 
 const bodyValidationPipe = new ZodValidationPipe(bodySchema);
@@ -83,7 +91,7 @@ export class RegisterOrderController {
     @Body(bodyValidationPipe) body: BodySchema,
     @CurrentUser() user: UserPayload,
   ) {
-    const { lines, coupons, ...order } = body;
+    const { lines, coupons, payments, ...order } = body;
 
     const result = await this.registerOrderUseCase.execute({
       ...order,
@@ -106,6 +114,7 @@ export class RegisterOrderController {
       recipientPhone: order.recipient_phone,
       recipientDocument: order.recipient_document,
       deliveryFee: order.delivery_fee || 0,
+      useCustomDeliveryFee: order.use_custom_delivery_fee,
       discount: order.discount || 0,
       subtotal: order.subtotal || 0,
       total: order.total || 0,
@@ -126,6 +135,11 @@ export class RegisterOrderController {
         couponId: c.coupon_id,
         total: c.total,
         type: c.type as CouponType,
+      })),
+      payments: payments?.map((p) => ({
+        method: p.method,
+        amount: p.amount,
+        metadata: p.metadata,
       })),
     });
 
