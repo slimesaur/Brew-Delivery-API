@@ -7,10 +7,14 @@ import { Company, Order } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
 import { IFoodChannelIntegrations } from './ifood/services/ifood-channel-integrations.service';
+import { LocalChannelIntegration } from './local/local-channel-integration.service';
 
 @Injectable()
 export class IntegrationsService extends OrderChannelIntegration {
-  constructor(private ifood: IFoodChannelIntegrations) {
+  constructor(
+    private ifood: IFoodChannelIntegrations,
+    private local: LocalChannelIntegration,
+  ) {
     super();
   }
 
@@ -19,8 +23,12 @@ export class IntegrationsService extends OrderChannelIntegration {
       case 'IFOOD':
         return this.ifood;
 
+      case 'APP':
+      case 'BACKOFFICE':
+        return this.local;
+
       default:
-        throw new BadFormattedError(name, ['IFOOD']);
+        throw new BadFormattedError(name, ['IFOOD', 'APP', 'BACKOFFICE']);
     }
   }
 
