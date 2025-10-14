@@ -2,6 +2,7 @@ export { AcceptDisputeUseCase } from './accept-dispute';
 export { AcceptOrderUseCase } from './accept-order';
 export { AlternativeDisputeUseCase } from './alternative-dispute';
 export { ApplyDiscount } from './apply-discount';
+export { CompleteOrderUseCase } from './complete-order';
 export { DispatchOrderUseCase } from './dispatch-order';
 export { FreightQuotationRequestUseCase } from './freight-quotation-request';
 export { GetOrdersUseCase } from './get-orders';

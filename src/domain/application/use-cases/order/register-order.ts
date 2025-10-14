@@ -53,7 +53,7 @@ interface RegisterOrderUseCaseRequest {
   recipientPhone: string;
   recipientDocument: string;
   deliveryFee: number;
-  useCustomDeliveryFee?: number | null;
+  useCustomDeliveryFee?: boolean | null;
   discount: number;
   subtotal: number;
   total: number;
@@ -162,8 +162,19 @@ export class RegisterOrderUseCase {
       return left(new UserWithoutPermissionError());
     }
 
+    const uid: string[] = [];
+
+    if (company.get('shortName')) {
+      uid.push(company.get('shortName') || '');
+      uid.push('#');
+    }
+
+    if (displayId) {
+      uid.push(displayId);
+    }
+
     let order = Order.create({
-      displayId,
+      displayId: displayId ? uid.join('') : undefined,
       externalId,
       provider,
       status: 'DRAFT',
@@ -250,12 +261,15 @@ export class RegisterOrderUseCase {
     order = applyDiscount.value.order;
 
     if (!order.get('displayId')) {
-      const displayId = await this.sequencesRepository.getSequence(
+      const sequence = await this.sequencesRepository.getSequence(
         'order',
         order.get('companyId').toString(),
       );
+
+      uid.push(sequence.toString());
+
       order.update({
-        displayId: displayId.toString(),
+        displayId: uid.join(''),
       });
     }
 

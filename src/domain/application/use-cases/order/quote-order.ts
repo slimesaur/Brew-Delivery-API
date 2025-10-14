@@ -30,8 +30,9 @@ interface QuoteOrderUseCaseRequest {
   deliveryState?: string;
   deliveryCountry?: string;
   deliveryPostalCode?: string;
+  deliveryFee?: number;
   clientId?: string;
-  useCustomDeliveryFee?: number | null;
+  useCustomDeliveryFee?: boolean | null;
   lines: {
     productId: string;
     couponId?: string | null;
@@ -81,6 +82,7 @@ export class QuoteOrderUseCase {
     deliveryCountry = '',
     deliveryPostalCode = '',
     clientId,
+    deliveryFee,
     useCustomDeliveryFee,
     lines,
     coupons = [],
@@ -136,7 +138,7 @@ export class QuoteOrderUseCase {
       recipientName: customer?.get('name') || '',
       recipientPhone: customer?.get('phone') || '',
       recipientDocument: customer?.get('document') || '',
-      deliveryFee: new Amount({ amount: 0 }),
+      deliveryFee: new Amount({ amount: deliveryFee || 0 }),
       discount: new Amount({ amount: 0 }),
       subtotal: new Amount({ amount: 0 }),
       total: new Amount({ amount: 0 }),

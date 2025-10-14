@@ -39,11 +39,11 @@ export class User extends Entity<UserProps> {
   get roles() {
     const roles = [User.ROLES.USER];
 
-    if (this.props.isAdmin) {
+    if (this.isAdmin) {
       roles.push(User.ROLES.ADMIN);
     }
 
-    if (this.props.isEmployee) {
+    if (this.isEmployee) {
       roles.push(User.ROLES.EMPLOYEE);
     }
 
@@ -68,7 +68,7 @@ export class User extends Entity<UserProps> {
   }
 
   get isEmployee() {
-    return Boolean(this.props.isEmployee || this.companyId);
+    return this.isAdmin || Boolean(this.props.isEmployee || this.companyId);
   }
 
   get totalPurchases() {

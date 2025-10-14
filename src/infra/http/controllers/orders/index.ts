@@ -1,6 +1,7 @@
 export * from './accept-dispute.controller';
 export * from './accept-order.controller';
 export * from './alternative-dispute.controller';
+export * from './complete-order.controller';
 export * from './create-order.controller';
 export * from './dispatch-order.controller';
 export * from './get-orders.controller';

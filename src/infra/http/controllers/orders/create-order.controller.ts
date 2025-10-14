@@ -67,7 +67,7 @@ const bodySchema = z.object({
   recipient_document: z.string(),
   company_id: z.string().optional(),
   delivery_fee: z.number().optional(),
-  use_custom_delivery_fee: z.number().nullable().optional(),
+  use_custom_delivery_fee: z.boolean().nullable().optional(),
   discount: z.number().optional(),
   subtotal: z.number().optional(),
   total: z.number().optional(),

@@ -42,9 +42,10 @@ const bodySchema = z.object({
   delivery_state: z.string().optional(),
   delivery_country: z.string().optional(),
   delivery_postal_code: z.string().optional(),
+  delivery_fee: z.number().optional(),
   client_id: z.string().optional(),
   company_id: z.string().optional(),
-  use_custom_delivery_fee: z.number().nullable().optional(),
+  use_custom_delivery_fee: z.boolean().nullable().optional(),
   lines: z.array(lineSchema).min(1),
   coupons: z.array(couponSchema).optional(),
 });
@@ -78,6 +79,7 @@ export class QuoteOrderController {
       deliveryCountry: order.delivery_country,
       deliveryPostalCode: order.delivery_postal_code,
       clientId: order.client_id,
+      deliveryFee: order.delivery_fee,
       useCustomDeliveryFee: order.use_custom_delivery_fee,
       lines: lines.map((l) => ({
         productId: l.product_id,

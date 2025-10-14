@@ -10,7 +10,7 @@ import { FreightQuotationRequestUseCase } from './freight-quotation-request';
 interface VerifyOrderValuesRequest {
   order: Order;
   user?: User;
-  useCustomDeliveryFee?: number | null;
+  useCustomDeliveryFee?: boolean | null;
   isQuotation?: boolean;
 }
 
