@@ -20,6 +20,7 @@ export class PrismaSequenceMapper extends Mapper<
     { domainKey: 'name', prismaKey: 'name', defaultDomain: undefined },
     { domainKey: 'prefix', prismaKey: 'prefix', defaultDomain: undefined },
     { domainKey: 'suffix', prismaKey: 'suffix', defaultDomain: undefined },
+    { domainKey: 'padding', prismaKey: 'padding', defaultDomain: undefined },
   ];
 
   toDomain(raw: PrismaSequence): Sequence {

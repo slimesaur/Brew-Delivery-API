@@ -125,6 +125,7 @@ model Sequence {
   prefix     String?
   suffix     String?
   value      Int     @default(1)
+  padding    Int?
   company_id String
   company    Company @relation(fields: [company_id], references: [id])
 
