@@ -111,20 +111,12 @@ export class VerifyOrderValues {
         deliveryInstructions: order.get('deliveryInstructions'),
       });
 
-      if (isQuotation) {
-        if (freight.isRight()) {
-          fee = new Amount(freight.value.order.get('deliveryFee')).abs();
-        } else {
-          fee = new Amount();
-        }
-      } else {
-        if (freight.isLeft()) return freight;
+      if (freight.isLeft()) return freight;
 
-        fee = new Amount(freight.value.order.get('deliveryFee'));
+      fee = new Amount(freight.value.order.get('deliveryFee'));
 
-        if (fee.float < 0)
-          return left(new BadError('Localiação fora do raio de entrega'));
-      }
+      if (fee.float < 0 && order.get('longitude') && order.get('latitude'))
+        return left(new BadError('Localiação fora do raio de entrega'));
     }
 
     const subtotal = listLines
