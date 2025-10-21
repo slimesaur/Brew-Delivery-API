@@ -14,3 +14,4 @@ export * from './product-product';
 export * from './order';
 export * from './order-event';
 export * from './order-line';
+export * from './coupon';

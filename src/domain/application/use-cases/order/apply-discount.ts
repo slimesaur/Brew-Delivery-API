@@ -50,11 +50,11 @@ export class ApplyDiscount {
     const { data: couponsData } = await this.couponRepositories.findMany({
       limit: coupons.length,
       page: 0,
-      company: order.get('companyId')?.toString(),
       filter: {
         id: coupons
           .map((c) => c.get('couponId')?.toString())
           .filter(Boolean) as string[],
+        companyId: order.get('companyId')?.toString(),
       },
     });
 
@@ -70,6 +70,13 @@ export class ApplyDiscount {
         return left(
           new BadError('Cupom desativado! Por favor tente outro cupom'),
         );
+      }
+
+      if (
+        foundCoupon.companyId &&
+        !foundCoupon.companyId.equals(order.get('companyId'))
+      ) {
+        return left(new BadError('Cupom não disponível para essa empresa!'));
       }
 
       // Verificação de uso único

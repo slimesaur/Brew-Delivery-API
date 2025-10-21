@@ -13,6 +13,7 @@ interface RawCouponDetails extends Coupon {
   products: ProductTemplate[];
   categories: Category[];
   users: { id: string; name: string }[];
+  company: { id: string; name: string } | null;
 }
 
 export class PrismaCouponDetailMapper extends Mapper<
@@ -54,6 +55,11 @@ export class PrismaCouponDetailMapper extends Mapper<
       parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
     },
     { domainKey: 'expiresAt', prismaKey: 'expires_at' },
+    {
+      domainKey: 'companyId',
+      prismaKey: 'company_id',
+      parserDomain: (value) => (value ? new UniqueEntityID(value) : null),
+    },
     { domainKey: 'createdAt', prismaKey: 'created_at' },
     { domainKey: 'updatedAt', prismaKey: 'updated_at' },
     { domainKey: 'deletedAt', prismaKey: 'deleted_at' },
@@ -86,6 +92,13 @@ export class PrismaCouponDetailMapper extends Mapper<
         name: p.name,
       }),
     );
+
+    props.company = raw.company
+      ? ModelName.create({
+          id: new UniqueEntityID(raw.company.id),
+          name: raw.company.name,
+        })
+      : null;
 
     return CouponDetails.create(props);
   }

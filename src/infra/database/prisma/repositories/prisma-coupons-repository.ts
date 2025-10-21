@@ -30,17 +30,66 @@ export class PrismaCouponsRepository implements CouponsRepository {
     return new PrismaCouponMapper().toDomain(coupon);
   }
 
+  async findByIdWithRelations(id: string) {
+    const coupon = await this.prisma.coupon.findUnique({
+      where: {
+        id,
+      },
+      include: {
+        categories: true,
+        products: true,
+        users: {
+          select: { id: true, name: true },
+        },
+        company: {
+          select: { id: true, name: true },
+        },
+      },
+    });
+
+    if (!coupon) {
+      return null;
+    }
+
+    return new PrismaCouponDetailMapper().toDomain(coupon);
+  }
+
   async findMany(params: PaginationCouponParams) {
-    const { limit, page, filter, sort } = new PaginationParams(params);
+    const { limit, page, filter, sort, company } = new PaginationParams(params);
 
     const where = await applyFilters<Prisma.CouponWhereInput>({
       appliedFiltersInput: {
         name: filter?.name,
         id: filter?.id,
+        company_id: filter?.companyId || company,
+        active: filter?.active,
+        deleted_at: filter?.desactive,
+        code: filter?.code,
+        type: filter?.type,
       },
       availableFilters: {
         name: async (name) => ({
           OR: [{ name: { contains: name.filter as string } }],
+        }),
+        code: async (code) => ({
+          OR: [{ code: { contains: String(code.filter).toUpperCase() } }],
+        }),
+        type: async (type) => ({
+          OR: [{ type: type.filter as Prisma.EnumCouponTypeFilter }],
+        }),
+        active: async (active) => ({
+          active: Boolean(active.filter),
+        }),
+        deleted_at: async (deletedAt) => ({
+          AND: [
+            {
+              deleted_at: deletedAt.filter
+                ? {
+                    not: null,
+                  }
+                : null,
+            },
+          ],
         }),
         id: async (id) => ({
           AND: [
@@ -50,6 +99,9 @@ export class PrismaCouponsRepository implements CouponsRepository {
                 : (id.filter as string),
             },
           ],
+        }),
+        company_id: async (company) => ({
+          OR: [{ company_id: company.filter as string }, { company_id: null }],
         }),
       },
     });
@@ -63,6 +115,9 @@ export class PrismaCouponsRepository implements CouponsRepository {
         categories: true,
         products: true,
         users: {
+          select: { id: true, name: true },
+        },
+        company: {
           select: { id: true, name: true },
         },
       },

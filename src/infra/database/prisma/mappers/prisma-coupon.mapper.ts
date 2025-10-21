@@ -39,6 +39,11 @@ export class PrismaCouponMapper extends Mapper<
       parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
     },
     { domainKey: 'expiresAt', prismaKey: 'expires_at' },
+    {
+      domainKey: 'companyId',
+      prismaKey: 'company_id',
+      parserDomain: (value) => (value ? new UniqueEntityID(value) : null),
+    },
     { domainKey: 'createdAt', prismaKey: 'created_at' },
     { domainKey: 'updatedAt', prismaKey: 'updated_at' },
     { domainKey: 'deletedAt', prismaKey: 'deleted_at' },

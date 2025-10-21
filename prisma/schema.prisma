@@ -112,6 +112,7 @@ model Company {
   sequences   Sequence[]
   metrics     CompanyUserMetrics[]
   identifiers EntityIdentifier[]
+  coupons     Coupon[]
 
   @@index([city, state, country])
   @@index([latitude, longitude])
@@ -321,11 +322,13 @@ model Coupon {
   minimum_order_value Int
   minimum_orders      Int
   max_discount        Int
+  company_id          String?
   created_at          DateTime   @default(now())
   updated_at          DateTime   @default(now()) @updatedAt
   deleted_at          DateTime?
   expires_at          DateTime
 
+  company     Company?          @relation(fields: [company_id], references: [id], onDelete: SetNull, onUpdate: Cascade)
   products    ProductTemplate[]
   categories  Category[]
   users       User[]
@@ -333,6 +336,7 @@ model Coupon {
   OrderCoupon OrderCoupon[]
 
   @@index([expires_at])
+  @@index([company_id])
   @@map("coupons")
 }
 

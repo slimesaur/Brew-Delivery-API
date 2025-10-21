@@ -23,6 +23,8 @@ export interface CouponDetailsProps {
   minimumOrders: number;
   maxDiscount: Amount;
   expiresAt: Date;
+  companyId?: UniqueEntityID | null;
+  company?: ModelName | null;
   createdAt: Date;
   updatedAt?: Date;
   deletedAt?: Date | null;
@@ -110,6 +112,14 @@ export class CouponDetails extends ValueObject<CouponDetailsProps> {
 
   get deletedAt() {
     return this.props.deletedAt;
+  }
+
+  get companyId() {
+    return this.props.companyId;
+  }
+
+  get company() {
+    return this.props.company;
   }
 
   get users() {

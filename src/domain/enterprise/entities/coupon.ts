@@ -31,6 +31,7 @@ export interface CouponProps {
   minimumOrders: number;
   maxDiscount: Amount;
   expiresAt: Date;
+  companyId?: UniqueEntityID | null;
   createdAt: Date;
   updatedAt?: Date;
   deletedAt?: Date | null;
@@ -40,6 +41,19 @@ export interface CouponProps {
 }
 
 export class Coupon extends AggregateRoot<CouponProps> {
+  get code(): string {
+    return this.props.code.toUpperCase();
+  }
+
+  set code(value: string) {
+    this.props.code = value.toUpperCase();
+  }
+
+  public toggle() {
+    this.props.deletedAt = this.props.deletedAt ? null : new Date();
+    this.touch();
+  }
+
   static create(
     props: Optional<
       CouponProps,
@@ -50,6 +64,7 @@ export class Coupon extends AggregateRoot<CouponProps> {
     const coupon = new Coupon(
       {
         ...props,
+        code: props.code.toUpperCase(),
         createdAt: props.createdAt ?? new Date(),
         users: props.users ?? new CouponUserList(),
         categories: props.categories ?? new CouponCategoryList(),
