@@ -413,10 +413,11 @@ model Order {
   app_version String?
   localizer   String?
 
-  delivery_fee Int
-  discount     Int
-  subtotal     Int
-  total        Int
+  delivery_fee  Int
+  delivery_type String? @default("DELIVERY")
+  discount      Int
+  subtotal      Int
+  total         Int
 
   // jsonb used to store additional user data.
   // For example, the user ids of external systems.

@@ -96,7 +96,7 @@ export class CreateCouponUseCase {
     const coupon = Coupon.create({
       name,
       code: code.toUpperCase(),
-      active,
+      active: true,
       type,
       description,
       fixedValue: new Amount({ amount: fixedValue, isInteger: true }),
@@ -114,7 +114,7 @@ export class CreateCouponUseCase {
       maxDiscount: new Amount({ amount: maxDiscount, isInteger: true }),
       expiresAt,
       companyId: resolveValue(
-        companyId,
+        companyId || undefined,
         undefined,
         (value) => new UniqueEntityID(value),
       ),

@@ -137,6 +137,11 @@ export class PrismaOrderMapper extends Mapper<
       parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
     },
     {
+      domainKey: 'deliveryType',
+      prismaKey: 'delivery_type',
+      defaultDomain: 'DELIVERY',
+    },
+    {
       domainKey: 'discount',
       prismaKey: 'discount',
       parserDomain: (value) => new Amount({ amount: value, isInteger: true }),

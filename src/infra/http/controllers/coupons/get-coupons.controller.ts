@@ -1,8 +1,8 @@
-import { GetCouponsUseCase } from '@/domain/application/use-cases';
 import {
   CouponFilters,
   CouponSort,
 } from '@/domain/application/repositories/coupons-repository';
+import { GetCouponsUseCase } from '@/domain/application/use-cases';
 import { Roles } from '@/infra/auth/roles';
 import {
   CurrentUser,

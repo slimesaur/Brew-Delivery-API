@@ -29,7 +29,7 @@ const couponSchema = z.object({
     'PERCENT_SHIPPING',
     'FIXED_SHIPPING',
   ]),
-  total: z.number().min(0),
+  total: z.number().min(0).optional(),
 });
 
 const paymentSchema = z.object({
@@ -67,6 +67,10 @@ const bodySchema = z.object({
   recipient_document: z.string(),
   company_id: z.string().optional(),
   delivery_fee: z.number().optional(),
+  delivery_type: z
+    .enum(['DELIVERY', 'TAKEOUT', 'DINE_IN', 'INDOOR'])
+    .default('DELIVERY')
+    .optional(),
   use_custom_delivery_fee: z.boolean().nullable().optional(),
   discount: z.number().optional(),
   subtotal: z.number().optional(),
@@ -114,6 +118,7 @@ export class RegisterOrderController {
       recipientPhone: order.recipient_phone,
       recipientDocument: order.recipient_document,
       deliveryFee: order.delivery_fee || 0,
+      deliveryType: order.delivery_type,
       useCustomDeliveryFee: order.use_custom_delivery_fee,
       discount: order.discount || 0,
       subtotal: order.subtotal || 0,
@@ -133,7 +138,7 @@ export class RegisterOrderController {
       })),
       coupons: coupons.map((c) => ({
         couponId: c.coupon_id,
-        total: c.total,
+        total: c.total || 0,
         type: c.type as CouponType,
       })),
       payments: payments?.map((p) => ({

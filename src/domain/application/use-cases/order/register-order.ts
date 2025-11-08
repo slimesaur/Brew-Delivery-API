@@ -9,9 +9,11 @@ import {
 } from '@/core/errors';
 import {
   CouponType,
+  DeliveryType,
   Order,
   OrderCoupon,
   OrderLine,
+  OrderStatus,
 } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
@@ -53,6 +55,7 @@ interface RegisterOrderUseCaseRequest {
   recipientPhone: string;
   recipientDocument: string;
   deliveryFee: number;
+  deliveryType?: DeliveryType;
   useCustomDeliveryFee?: boolean | null;
   discount: number;
   subtotal: number;
@@ -122,6 +125,7 @@ export class RegisterOrderUseCase {
     recipientPhone,
     recipientDocument,
     deliveryFee,
+    deliveryType,
     useCustomDeliveryFee,
     discount,
     subtotal,
@@ -151,12 +155,14 @@ export class RegisterOrderUseCase {
       return left(new StoreClosedError());
     }
 
-    const customer = await this.usersRepository.findById(clientId);
+    if (clientId) {
+      const customer = await this.usersRepository.findById(clientId);
 
-    if (!customer)
-      return left(new ResourceNotFoundError('client_id', clientId));
+      if (!customer)
+        return left(new ResourceNotFoundError('client_id', clientId));
 
-    if (customer.get('isBlocked')) return left(new UserBlockedError());
+      if (customer.get('isBlocked')) return left(new UserBlockedError());
+    }
 
     if (!user.isAdmin && !user.companyId?.equals(company.id)) {
       return left(new UserWithoutPermissionError());
@@ -173,15 +179,21 @@ export class RegisterOrderUseCase {
       uid.push(displayId);
     }
 
+    let status: OrderStatus = 'DRAFT';
+
+    if (user.isEmployee && deliveryType && deliveryType !== 'DELIVERY') {
+      status = 'APPROVED';
+    }
+
     let order = Order.create({
       displayId: displayId ? uid.join('') : undefined,
       externalId,
       provider,
-      status: 'DRAFT',
+      status: status,
       createdAt: new Date(),
       createdBy: new UniqueEntityID(createdBy),
       companyId: new UniqueEntityID(companyId),
-      clientId: new UniqueEntityID(clientId),
+      clientId: clientId ? new UniqueEntityID(clientId) : null,
       latitude,
       longitude,
       deliveryAddress,
@@ -197,6 +209,7 @@ export class RegisterOrderUseCase {
       recipientPhone,
       recipientDocument,
       deliveryFee: new Amount({ amount: deliveryFee }),
+      deliveryType,
       discount: new Amount({ amount: discount }),
       subtotal: new Amount({ amount: subtotal }),
       total: new Amount({ amount: total }),

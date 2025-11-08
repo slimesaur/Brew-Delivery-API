@@ -29,7 +29,7 @@ const couponSchema = z.object({
     'PERCENT_SHIPPING',
     'FIXED_SHIPPING',
   ]),
-  total: z.number().min(0),
+  total: z.number().min(0).optional(),
 });
 
 const bodySchema = z.object({
@@ -43,6 +43,10 @@ const bodySchema = z.object({
   delivery_country: z.string().optional(),
   delivery_postal_code: z.string().optional(),
   delivery_fee: z.number().optional(),
+  delivery_type: z
+    .enum(['DELIVERY', 'TAKEOUT', 'DINE_IN', 'INDOOR'])
+    .default('DELIVERY')
+    .optional(),
   client_id: z.string().optional(),
   company_id: z.string().optional(),
   use_custom_delivery_fee: z.boolean().nullable().optional(),
@@ -80,6 +84,7 @@ export class QuoteOrderController {
       deliveryPostalCode: order.delivery_postal_code,
       clientId: order.client_id,
       deliveryFee: order.delivery_fee,
+      deliveryType: order.delivery_type,
       useCustomDeliveryFee: order.use_custom_delivery_fee,
       lines: lines.map((l) => ({
         productId: l.product_id,
@@ -96,7 +101,7 @@ export class QuoteOrderController {
       })),
       coupons: coupons?.map((c) => ({
         couponId: c.coupon_id,
-        total: c.total,
+        total: c.total || 0,
         type: c.type as CouponType,
       })),
     });

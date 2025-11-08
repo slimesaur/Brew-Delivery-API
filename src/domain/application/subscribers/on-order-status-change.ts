@@ -27,6 +27,19 @@ export class OnOrderStatusChange implements EventHandler {
 
   private async sendNewOrderNotification({ order }: OrderChangeEvent) {
     if (['APPROVED', 'DELIVERING'].includes(order.get('status'))) {
+      const deliveryType = order.get('deliveryType');
+      const isNonDeliveryOrder =
+        deliveryType === 'TAKEOUT' ||
+        deliveryType === 'DINE_IN' ||
+        deliveryType === 'INDOOR';
+
+      if (isNonDeliveryOrder) {
+        this.logger.log(
+          `Skipping delivery request for ${deliveryType} order: ${order.id.toString()}`,
+        );
+        return;
+      }
+
       const company = await this.companiesRepository.findById(
         order.get('companyId').toString(),
       );

@@ -25,7 +25,12 @@ const providers: ClassProvider[] = [
 ];
 
 @Module({
-  imports: [IFoodModule, BlingModule, FoodyDeliveryInterationModule, LocalModule],
+  imports: [
+    IFoodModule,
+    BlingModule,
+    FoodyDeliveryInterationModule,
+    LocalModule,
+  ],
   providers: providers,
   exports: providers.map((provider) => provider.provide),
 })

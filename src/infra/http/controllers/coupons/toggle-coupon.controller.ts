@@ -9,10 +9,7 @@ export class ToggleCouponController {
   constructor(private toggleCoupon: ToggleCouponUseCase) {}
 
   @Post()
-  async handle(
-    @Param('id') id: string,
-    @CurrentUser() user: UserPayload,
-  ) {
+  async handle(@Param('id') id: string, @CurrentUser() user: UserPayload) {
     const result = await this.toggleCoupon.execute({
       id,
       userId: user.sub,

@@ -66,7 +66,7 @@ export class ApplyDiscount {
         c.couponId.equals(coupon.get('couponId')),
       );
 
-      if (!foundCoupon || foundCoupon.deletedAt || !foundCoupon.active) {
+      if (!foundCoupon || !foundCoupon.active) {
         return left(
           new BadError('Cupom desativado! Por favor tente outro cupom'),
         );

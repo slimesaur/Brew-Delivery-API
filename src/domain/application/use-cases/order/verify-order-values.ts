@@ -93,7 +93,15 @@ export class VerifyOrderValues {
 
     let fee: Amount;
 
-    if (user?.isEmployee && useCustomDeliveryFee) {
+    const deliveryType = order.get('deliveryType');
+    const isNonDeliveryOrder =
+      deliveryType === 'TAKEOUT' ||
+      deliveryType === 'DINE_IN' ||
+      deliveryType === 'INDOOR';
+
+    if (isNonDeliveryOrder) {
+      fee = new Amount({ amount: 0 });
+    } else if (user?.isEmployee && useCustomDeliveryFee) {
       fee = new Amount(order.get('deliveryFee')).abs();
     } else {
       const freight = await this.freightQuotationRequest.execute({

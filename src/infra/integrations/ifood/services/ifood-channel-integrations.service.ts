@@ -12,7 +12,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
 import { IFoodService } from '../auth/api.service';
-import { Events } from '../dtos';
+import { Events, OrderType } from '../dtos';
 import { IFoodProccessEvent } from './ifood-proccess-event.service';
 import { IFoodWebhookService } from './ifood-webhook.service';
 
@@ -215,13 +215,14 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     const metadata = order.get('metadata') || {};
 
     const type = metadata.type || 'FOOD';
-    const deliveryType = metadata.deliveryType || 'DELIVERY';
+    const deliveryType =
+      order.get('deliveryType') || metadata.deliveryType || OrderType.DELIVERY;
     const deliveryBy = metadata.deliveryBy || 'MERCHANT';
 
     if (
       type !== 'FOOD_SELF_SERVICE' &&
       deliveryBy === 'MERCHANT' &&
-      deliveryType === 'DELIVERY'
+      deliveryType === OrderType.DELIVERY
     )
       uri = this.service.getPath('DISPATCH_ORDER', {
         orderId: order.get('externalId') || order.id.toString(),

@@ -2,14 +2,14 @@ import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { ResourceNotFoundError } from '@/core/errors';
 import { makeCompanyUserMetrics } from 'test/factories/make-company-user-metrics';
-import { makeUser } from 'test/factories/make-user';
 import { makeEntityIdentifier } from 'test/factories/make-entity-identifier';
+import { makeUser } from 'test/factories/make-user';
 import { InMemoryBansRepository } from 'test/repositories/in-memory-bans-repository';
 import { InMemoryCompanyUserMetricsRepository } from 'test/repositories/in-memory-company-user-metrics-repository';
 import { InMemoryCouponsRepository } from 'test/repositories/in-memory-coupons-repository';
+import { InMemoryEntityIdentifiersRepository } from 'test/repositories/in-memory-entity-identifiers-repository';
 import { InMemoryNotificationsRepository } from 'test/repositories/in-memory-notifications-repository';
 import { InMemoryOrdersRepository } from 'test/repositories/in-memory-orders-repository';
-import { InMemoryEntityIdentifiersRepository } from 'test/repositories/in-memory-entity-identifiers-repository';
 import { InMemoryUsersRepository } from 'test/repositories/in-memory-users-repository';
 
 import { MergeCompanyUserMetricsUseCase } from './merge-company-user-metrics';

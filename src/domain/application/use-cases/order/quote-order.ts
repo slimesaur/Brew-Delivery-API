@@ -7,6 +7,7 @@ import {
 } from '@/core/errors';
 import {
   CouponType,
+  DeliveryType,
   Order,
   OrderCoupon,
   OrderLine,
@@ -31,6 +32,7 @@ interface QuoteOrderUseCaseRequest {
   deliveryCountry?: string;
   deliveryPostalCode?: string;
   deliveryFee?: number;
+  deliveryType?: DeliveryType;
   clientId?: string;
   useCustomDeliveryFee?: boolean | null;
   lines: {
@@ -83,6 +85,7 @@ export class QuoteOrderUseCase {
     deliveryPostalCode = '',
     clientId,
     deliveryFee,
+    deliveryType,
     useCustomDeliveryFee,
     lines,
     coupons = [],
@@ -139,6 +142,7 @@ export class QuoteOrderUseCase {
       recipientPhone: customer?.get('phone') || '',
       recipientDocument: customer?.get('document') || '',
       deliveryFee: new Amount({ amount: deliveryFee || 0 }),
+      deliveryType,
       discount: new Amount({ amount: 0 }),
       subtotal: new Amount({ amount: 0 }),
       total: new Amount({ amount: 0 }),

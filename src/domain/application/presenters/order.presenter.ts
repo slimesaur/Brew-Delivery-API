@@ -30,6 +30,7 @@ class Presenter {
       cancelled_by: order.get('cancelledBy')?.toString(),
       latitude: order.get('latitude'),
       longitude: order.get('longitude'),
+      delivery_type: order.get('deliveryType'),
       delivery_address: order.get('deliveryAddress'),
       delivery_number: order.get('deliveryNumber'),
       delivery_postal_code: order.get('deliveryPostalCode'),

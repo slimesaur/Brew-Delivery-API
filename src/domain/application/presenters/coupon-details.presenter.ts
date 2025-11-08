@@ -39,4 +39,4 @@ class Presenter {
   }
 }
 
-export const CouponPresenter = { Presenter, Model: CouponDetails };
+export const CouponDetailsPresenter = { Presenter, Model: CouponDetails };

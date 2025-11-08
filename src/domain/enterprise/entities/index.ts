@@ -13,6 +13,7 @@ export * from './coupon-category-list';
 export * from './coupon-product';
 export * from './coupon-product-list';
 export * from './coupon';
+export * from './delivery-type';
 export * from './notification';
 export * from './order-coupon-list';
 export * from './order-coupon';

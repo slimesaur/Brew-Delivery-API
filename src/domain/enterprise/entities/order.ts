@@ -9,6 +9,7 @@ import {
   OrderEventPendingEvent,
   OrderStatusChangeEvent,
 } from '../events';
+import { DeliveryType } from './delivery-type';
 import { OrderCouponList } from './order-coupon-list';
 import { OrderEvent, OrderEventProps } from './order-event';
 import { OrderEventList } from './order-event-list';
@@ -109,6 +110,8 @@ export interface OrderProps {
   subtotal: Amount;
   total: Amount;
 
+  deliveryType?: DeliveryType;
+
   metadata?: Record<string, any>;
 
   events: OrderEventList;
@@ -129,6 +132,7 @@ export class Order extends AggregateRoot<OrderProps> {
       {
         ...props,
         provider: props.provider ?? 'BACKOFFICE',
+        deliveryType: props.deliveryType ?? 'DELIVERY',
         createdAt: props.createdAt ?? new Date(),
         lines: props.lines ?? new OrderLineList(),
         coupons: props.coupons ?? new OrderCouponList(),
@@ -189,6 +193,14 @@ export class Order extends AggregateRoot<OrderProps> {
     );
 
     return order;
+  }
+
+  get deliveryType(): DeliveryType {
+    return (
+      this.props.deliveryType ||
+      this.props?.metadata?.deliveryType ||
+      'DELIVERY'
+    );
   }
 
   addEvent(

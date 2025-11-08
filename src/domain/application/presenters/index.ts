@@ -6,6 +6,7 @@ export * from './category.presenter';
 export * from './category-details.presenter';
 export * from './company.presenter';
 export * from './coupon.presenter';
+export * from './coupon-details.presenter';
 export * from './notification.presenter';
 export * from './order-line.presenter';
 export * from './order.presenter';

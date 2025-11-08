@@ -9,10 +9,7 @@ export class GetCouponByIdController {
   constructor(private getCouponById: GetCouponByIdUseCase) {}
 
   @Get()
-  async handle(
-    @Param('id') id: string,
-    @CurrentUser() user: UserPayload,
-  ) {
+  async handle(@Param('id') id: string, @CurrentUser() user: UserPayload) {
     const result = await this.getCouponById.execute({
       id,
       userId: user.sub,

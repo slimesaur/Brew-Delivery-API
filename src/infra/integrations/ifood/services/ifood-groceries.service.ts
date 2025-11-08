@@ -10,7 +10,13 @@ import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 import axios from 'axios';
 
 import { IFoodService } from '../auth/api.service';
-import { DeliveryBy, IEventIFood, IOrderBag, IOrderDetails } from '../dtos';
+import {
+  DeliveryBy,
+  IEventIFood,
+  IOrderBag,
+  IOrderDetails,
+  OrderType,
+} from '../dtos';
 import { IfoodFood } from './ifood-food.service';
 import { IfoodUserService } from './ifood-user.service';
 
@@ -91,10 +97,10 @@ export class IfoodGroceries {
       this.logger.warn(`Products with eans ${ean} not found in the database`);
     }
 
-    let deliveryType = 'DELIVERY';
+    let deliveryType: string = OrderType.DELIVERY;
 
     if (orderBag.operationMode.takeout) {
-      deliveryType = 'TAKEOUT';
+      deliveryType = OrderType.TAKEOUT;
     }
 
     const delivery = orderBag.operationMode.delivery;
@@ -222,6 +228,7 @@ export class IfoodGroceries {
       localizer: customer.localizer?.code || null,
       observation: `Pedido ${orderDetails.customer.ordersCountOnMerchant + 1} na loja - ${orderDetails.customer.segmentation}`,
       deliveryFee: deliveryFee,
+      deliveryType: deliveryType as any,
       discount: discount,
       subtotal: subtotal,
       total: total,

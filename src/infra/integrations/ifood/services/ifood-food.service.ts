@@ -7,7 +7,7 @@ import { Company, Order } from '@/domain/enterprise/entities';
 import { OrderCreatedEvent } from '@/domain/enterprise/events';
 import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 
-import { DeliveryBy, IEventIFood, IOrderDetails } from '../dtos';
+import { DeliveryBy, IEventIFood, IOrderDetails, OrderType } from '../dtos';
 import { IfoodUserService } from './ifood-user.service';
 
 @Injectable()
@@ -46,12 +46,14 @@ export class IfoodFood {
       this.logger.warn(`Products with skus ${sku} not found in the database`);
     }
 
-    let deliveryType = 'DELIVERY';
+    let deliveryType: string = OrderType.DELIVERY;
 
     if (orderDetails.takeout) {
-      deliveryType = 'TAKEOUT';
+      deliveryType = OrderType.TAKEOUT;
     } else if (orderDetails.dineIn) {
-      deliveryType = 'DINE_IN';
+      deliveryType = OrderType.DINE_IN;
+    } else if (orderDetails.indoor) {
+      deliveryType = OrderType.INDOOR;
     }
 
     const delivery = orderDetails.delivery;
@@ -117,6 +119,7 @@ export class IfoodFood {
       localizer: orderDetails.customer.phone?.localizer || null,
       observation: `Pedido ${orderDetails.customer.ordersCountOnMerchant + 1} na loja - ${orderDetails.customer.segmentation}`,
       deliveryFee: new Amount({ amount: orderDetails.total.deliveryFee || 0 }),
+      deliveryType: deliveryType as any,
       discount: new Amount({ amount: orderDetails.total.benefits || 0 }),
       subtotal: new Amount({ amount: orderDetails.total.subTotal || 0 }),
       total: new Amount({ amount: orderDetails.total.orderAmount || 0 }),
