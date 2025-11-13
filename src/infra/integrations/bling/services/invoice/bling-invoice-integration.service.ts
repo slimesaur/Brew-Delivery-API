@@ -228,6 +228,8 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
         },
       });
 
+      await this.fetchNfceDetails(order, data.idNotaFiscal, blingId, token);
+
       return data.idNotaFiscal;
     } catch (error) {
       const { event } = this.blingService.tryError(error);
@@ -245,6 +247,90 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
       }
 
       return '';
+    }
+  }
+
+  private async fetchNfceDetails(
+    order: Order,
+    nfceId: string,
+    blingId: string,
+    token: string,
+  ): Promise<void> {
+    try {
+      this.logger.log(`Fetching NFCe details for ID: ${nfceId}`);
+
+      const uri = this.blingService.getPath('GET_NFCE', {
+        nfceId,
+      });
+
+      const { data } = await this.api.get(uri, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const nfceData = data?.data;
+
+      if (!nfceData) {
+        this.logger.warn(
+          `Order ${order.get('displayId')}: NFCe details response missing data field`,
+        );
+        return;
+      }
+
+      const linkPDF = nfceData.linkPDF;
+
+      if (linkPDF) {
+        const metadata = order.get('metadata') || {};
+        const metadataKey = blingId ? `bling:${blingId}` : this.code;
+        const metadataResult = metadata[metadataKey] || {};
+
+        metadataResult.invoice_pdf = linkPDF;
+        metadata[metadataKey] = metadataResult;
+        metadata.invoice_pdf = linkPDF;
+
+        order.update({ metadata });
+
+        this.logger.log(
+          `Order ${order.get('displayId')}: NFCe PDF link saved to metadata`,
+        );
+      }
+
+      order.addEvent({
+        code: 'BLING_NFCE_DETAILS_RETRIEVED',
+        name: 'NFCe details retrieved from Bling',
+        description: `NFCe details including PDF link retrieved successfully`,
+        processed: true,
+        metadata: {
+          blingId,
+          nfceId,
+          linkPDF: linkPDF || null,
+          data: nfceData,
+          timestamp: new Date().toISOString(),
+        },
+      });
+
+      this.logger.log(
+        `Order ${order.get('displayId')}: NFCe details retrieved successfully`,
+      );
+    } catch (error) {
+      this.logger.error(
+        `Order ${order.get('displayId')}: Error fetching NFCe details: ${error instanceof Error ? error.message : String(error)}`,
+      );
+
+      order.addEvent({
+        code: 'BLING_NFCE_DETAILS_ERROR',
+        name: 'Error fetching NFCe details from Bling',
+        description: `Failed to retrieve NFCe details: ${error instanceof Error ? error.message : String(error)}`,
+        processed: true,
+        metadata: {
+          blingId,
+          nfceId,
+          error: error instanceof Error ? error.message : String(error),
+          timestamp: new Date().toISOString(),
+        },
+      });
     }
   }
 
