@@ -121,7 +121,10 @@ export class PrismaOrdersRepository implements OrdersRepository {
             {
               coupons: {
                 some: {
-                  coupon_id: coupon.filter as string,
+                  contains: {
+                    coupon_code: coupon.filter as string,
+                    mode: 'insensitive',
+                  },
                 },
               },
             },
