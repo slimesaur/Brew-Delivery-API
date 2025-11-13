@@ -53,6 +53,8 @@ interface IMetadata extends Record<IEventKeys, unknown> {
     total: { subtotal: IChanged };
     payments: Payments;
   };
+  HANDSHAKE_DISPUTE: { disputeId: string };
+  HANDSHAKE_SETTLEMENT: { disputeId: string };
 }
 
 interface IEventIFood<T extends IEventKeys = 'PLACED'> {

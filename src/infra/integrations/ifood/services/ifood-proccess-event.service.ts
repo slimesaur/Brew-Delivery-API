@@ -222,12 +222,18 @@ export class IFoodProccessEvent {
     }
 
     if (event.code === Events.HANDSHAKE_SETTLEMENT) {
+      const settlementDisputeId = (event.metadata as { disputeId: string })
+        ?.disputeId;
+
       order
         .get('events')
         .getItems()
-        .forEach((event) => {
-          if (event.get('code') === Events.HANDSHAKE_DISPUTE) {
-            event.update({ processed: true });
+        .forEach((orderEvent) => {
+          if (
+            orderEvent.get('code') === Events.HANDSHAKE_DISPUTE &&
+            orderEvent.get('metadata')?.disputeId === settlementDisputeId
+          ) {
+            orderEvent.update({ processed: true });
           }
         });
     }
