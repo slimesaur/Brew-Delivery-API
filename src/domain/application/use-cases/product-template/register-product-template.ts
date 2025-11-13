@@ -15,6 +15,7 @@ import { UploadAttachmentUseCase } from '../attachment';
 interface RegisterProductTemplateUseCaseRequest {
   name: string;
   sku?: string;
+  ean?: string;
   description?: string | null;
   sequence?: number;
   attachmentId?: string;
@@ -57,6 +58,7 @@ export class RegisterProductTemplateUseCase {
     metadata,
     sequence,
     sku,
+    ean,
     subCategoryId,
     subCategoryName,
   }: RegisterProductTemplateUseCaseRequest): Promise<RegisterProductTemplateUseCaseResponse> {
@@ -101,6 +103,7 @@ export class RegisterProductTemplateUseCase {
     const productTemplate = ProductTemplate.create({
       name,
       sku,
+      ean,
       description,
       metadata: metadata || {},
       sequence,

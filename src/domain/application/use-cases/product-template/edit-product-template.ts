@@ -19,6 +19,7 @@ interface EditProductTemplateUseCaseRequest {
   productTemplateId: string;
   name?: string;
   sku?: string;
+  ean?: string;
   description?: string | null;
   sequence?: number;
   standardPrice?: number;
@@ -62,6 +63,7 @@ export class EditProductTemplateUseCase {
     description,
     metadata,
     sku,
+    ean,
     standardPrice,
     subCategoryId,
     subCategoryName,
@@ -144,6 +146,7 @@ export class EditProductTemplateUseCase {
     productTemplate.update({
       name,
       sku,
+      ean,
       description,
       metadata: metadata || {},
       sequence,

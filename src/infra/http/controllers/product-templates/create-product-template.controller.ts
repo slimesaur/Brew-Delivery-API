@@ -11,6 +11,7 @@ const bodySchema = z.object({
   sequence: z.coerce.number(),
   standard_price: z.coerce.number(),
   sku: z.string().optional(),
+  ean: z.string().optional(),
   attachment_id: z.string().optional(),
   category_id: z.string().optional(),
   category_name: z.string().optional(),
@@ -52,11 +53,13 @@ export class CreateProductTemplateController {
       description,
       metadata,
       sku,
+      ean,
     } = body;
 
     const result = await this.registerProductTemplate.execute({
       name,
       sku,
+      ean,
       sequence,
       subCategoryId: sub_category_id,
       subCategoryName: sub_category_name,

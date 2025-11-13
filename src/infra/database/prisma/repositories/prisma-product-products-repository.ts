@@ -15,6 +15,11 @@ import {
 import { PrismaService } from '../prisma.service';
 import { applyFilters } from '../utils/apply-filters';
 
+interface CustomProductTemplateWhereInput
+  extends Prisma.ProductTemplateWhereInput {
+  search?: any;
+}
+
 @Injectable()
 export class PrismaProductProductsRepository
   implements ProductProductsRepository
@@ -36,7 +41,7 @@ export class PrismaProductProductsRepository
   }
 
   async findMany(params: PaginationProductProductParams) {
-    const { limit, page, filter, sort, company } = new PaginationParams(params);
+    const { limit, page, search, filter, sort, company } = new PaginationParams(params);
 
     const sku = (
       Array.isArray(filter?.sku) ? filter.sku : [filter?.sku]
@@ -44,8 +49,9 @@ export class PrismaProductProductsRepository
 
     const company_id = String(company || filter?.company_id || '');
 
-    const where = await applyFilters<Prisma.ProductTemplateWhereInput>({
+    const where = await applyFilters<CustomProductTemplateWhereInput>({
       appliedFiltersInput: {
+        search: search,
         name: filter?.name,
         id: filter?.id,
         category_id: filter?.category_id,
@@ -65,6 +71,28 @@ export class PrismaProductProductsRepository
         }),
       },
       availableFilters: {
+        search: async (searchParam) => ({
+          OR: [
+            {
+              name: {
+                contains: searchParam.filter as string,
+                mode: 'insensitive',
+              },
+            },
+            {
+              sku: {
+                contains: searchParam.filter as string,
+                mode: 'insensitive',
+              },
+            },
+            {
+              ean: {
+                contains: searchParam.filter as string,
+                mode: 'insensitive',
+              },
+            },
+          ],
+        }),
         id: async (id) => ({
           AND: [
             {
@@ -79,6 +107,7 @@ export class PrismaProductProductsRepository
             {
               name: {
                 contains: name.filter as string,
+                mode: 'insensitive',
               },
             },
           ],

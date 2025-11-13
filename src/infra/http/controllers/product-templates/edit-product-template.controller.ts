@@ -16,6 +16,7 @@ import { z } from 'zod';
 const bodySchema = z.object({
   name: z.string().optional(),
   sku: z.string().optional(),
+  ean: z.string().optional(),
   sequence: z.coerce.number().optional(),
   attachment_id: z.string().nullable().optional(),
   category_id: z.string().nullable().optional(),
@@ -59,12 +60,14 @@ export class EditProductTemplateController {
       description,
       metadata,
       sku,
+      ean,
     } = body;
 
     const response = await this.useCase.execute({
       productTemplateId: id,
       name,
       sku,
+      ean,
       sequence,
       subCategoryId: sub_category_id,
       subCategoryName: sub_category_name,

@@ -12,6 +12,11 @@ import { PrismaProductTemplateMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
 import { applyFilters } from '../utils/apply-filters';
 
+interface CustomProductTemplateWhereInput
+  extends Prisma.ProductTemplateWhereInput {
+  search?: any;
+}
+
 @Injectable()
 export class PrismaProductTemplatesRepository
   implements ProductTemplatesRepository
@@ -36,7 +41,7 @@ export class PrismaProductTemplatesRepository
   }
 
   async findMany(params: PaginationProductTemplateParams) {
-    const { limit, page, filter, sort } = new PaginationParams(params);
+    const { limit, page, search, filter, sort } = new PaginationParams(params);
 
     const sku = (
       Array.isArray(filter?.sku) ? filter.sku : [filter?.sku]
@@ -45,8 +50,9 @@ export class PrismaProductTemplatesRepository
       Array.isArray(filter?.ean) ? filter.ean : [filter?.ean]
     ).filter(Boolean) as string[];
 
-    const where = await applyFilters<Prisma.ProductTemplateWhereInput>({
+    const where = await applyFilters<CustomProductTemplateWhereInput>({
       appliedFiltersInput: {
+        search: search,
         name: filter?.name,
         id: filter?.id,
         category_id: filter?.category_id,
@@ -55,6 +61,28 @@ export class PrismaProductTemplatesRepository
         deleted_at: filter?.desactive ? new Date() : null,
       },
       availableFilters: {
+        search: async (searchParam) => ({
+          OR: [
+            {
+              name: {
+                contains: searchParam.filter as string,
+                mode: 'insensitive',
+              },
+            },
+            {
+              sku: {
+                contains: searchParam.filter as string,
+                mode: 'insensitive',
+              },
+            },
+            {
+              ean: {
+                contains: searchParam.filter as string,
+                mode: 'insensitive',
+              },
+            },
+          ],
+        }),
         deleted_at: async (active) => ({
           AND: [{ deleted_at: active.filter === null ? null : { not: null } }],
         }),
@@ -70,6 +98,7 @@ export class PrismaProductTemplatesRepository
             {
               name: {
                 contains: name.filter as string,
+                mode: 'insensitive',
               },
             },
           ],

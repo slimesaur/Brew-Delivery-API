@@ -14,6 +14,11 @@ import { PrismaUserMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
 import { applyFilters } from '../utils/apply-filters';
 
+interface CustomUserWhereInput extends Prisma.UserWhereInput {
+  search?: any;
+  metrics?: any;
+}
+
 @Injectable()
 export class PrismaUsersRepository implements UsersRepository {
   constructor(
@@ -52,7 +57,7 @@ export class PrismaUsersRepository implements UsersRepository {
   async findMany(params: PaginationUserParams): Promise<PaginatedUserResult> {
     const pagination = new PaginationParams(params);
 
-    const { page, limit, filter, sort, company } = pagination;
+    const { page, limit, search, filter, sort, company } = pagination;
 
     const isCustomer = String(filter?.role)?.match('customer');
 
@@ -60,8 +65,9 @@ export class PrismaUsersRepository implements UsersRepository {
       return this.findManyCustomersWithMetrics(params);
     }
 
-    const where = await applyFilters<Prisma.UserWhereInput>({
+    const where = await applyFilters<CustomUserWhereInput>({
       appliedFiltersInput: {
+        search: search,
         name: filter?.name,
         email: filter?.email,
         phone: filter?.phone,
@@ -80,6 +86,33 @@ export class PrismaUsersRepository implements UsersRepository {
         last_purchase_date: sort?.lastPurchaseDate,
       },
       availableFilters: {
+        search: async (searchParam) => ({
+          OR: [
+            {
+              name: {
+                contains: searchParam.filter as string,
+                mode: 'insensitive',
+              },
+            },
+            {
+              email: {
+                contains: searchParam.filter as string,
+                mode: 'insensitive',
+              },
+            },
+            {
+              phone: {
+                contains: searchParam.filter as string,
+                mode: 'insensitive',
+              },
+            },
+            {
+              document: {
+                contains: searchParam.filter as string,
+              },
+            },
+          ],
+        }),
         is_blocked: async (is_blocked) => ({
           AND: [
             {
@@ -101,6 +134,7 @@ export class PrismaUsersRepository implements UsersRepository {
             {
               name: {
                 contains: name.filter as string,
+                mode: 'insensitive',
               },
             },
           ],
@@ -110,6 +144,7 @@ export class PrismaUsersRepository implements UsersRepository {
             {
               email: {
                 contains: email.filter as string,
+                mode: 'insensitive',
               },
             },
           ],
@@ -119,6 +154,7 @@ export class PrismaUsersRepository implements UsersRepository {
             {
               phone: {
                 contains: phone.filter as string,
+                mode: 'insensitive',
               },
             },
           ],
