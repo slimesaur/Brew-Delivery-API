@@ -20,7 +20,10 @@ export const SearchParams = createParamDecorator(
     ctx: ExecutionContext,
   ): SearchParamsType<T, Y> => {
     const request = ctx.switchToHttp().getRequest();
-    const { limit, page, search } = request.query;
+    let { limit, page, search } = request.query;
+
+    if (!search && request?.query?.filter?.search)
+      search = request?.query?.filter?.search;
 
     const defaultParams = {
       limit: Number(limit) || 40,
