@@ -18,6 +18,8 @@ const redis = new Redis({
   db: env.REDIS_DB,
 });
 
+const schemaId = randomUUID();
+
 function generateUniqueDatabaseURL(schemaId: string) {
   if (!env.DATABASE_HOST) {
     throw new Error('Please provide a DATABASE_HOST environment variable.');
@@ -42,8 +44,6 @@ function generateUniqueDatabaseURL(schemaId: string) {
   return `postgresql://${env.DATABASE_USER}:${env.DATABASE_PASS}@${env.DATABASE_HOST}:${env.DATABASE_PORT}/${schemaId}`;
 }
 
-const schemaId = randomUUID();
-
 beforeAll(async () => {
   const databaseURL = generateUniqueDatabaseURL(schemaId);
 
@@ -51,12 +51,28 @@ beforeAll(async () => {
 
   DomainEvents.shouldRun = false;
 
-  await redis.flushdb();
+  await prisma.$disconnect();
 
   execSync('yarn prisma migrate deploy');
+
+  await redis.flushdb();
 });
 
 afterAll(async () => {
-  await prisma.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schemaId}" CASCADE`);
-  await prisma.$disconnect();
+  await redis.flushdb();
+
+  try {
+    await prisma.$executeRawUnsafe(`
+       SELECT pg_terminate_backend(pg_stat_activity.pid)
+       FROM pg_stat_activity
+       WHERE pg_stat_activity.datname = '${schemaId}'
+         AND pid <> pg_backend_pid()
+     `);
+    await prisma.$executeRawUnsafe(`DROP DATABASE IF EXISTS "${schemaId}";`);
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('Failed to cleanup test database:', err);
+  } finally {
+    await prisma.$disconnect();
+  }
 });
