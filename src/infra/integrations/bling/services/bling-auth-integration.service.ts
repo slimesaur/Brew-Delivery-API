@@ -25,6 +25,15 @@ export interface BlingCredentials {
   refreshToken?: string;
   expiresAt?: Date;
   modules: BlingModule[];
+  // Configuration values
+  sellerId?: number;
+  sellerName?: string;
+  paymentId?: number;
+  paymentName?: string;
+  depositId?: number;
+  depositName?: string;
+  customerId?: number;
+  blingId?: string;
   [key: string]: any;
 }
 
@@ -322,7 +331,7 @@ export class BlingAuthIntegration extends AuthIntegration {
 
     for (const integration of integrations) {
       const { modules } = integration.credentials<BlingCredentials>();
-      if (modules?.includes(module)) {
+      if (modules?.includes(module) && integration.status === 'ACTIVE') {
         return integration;
       }
     }

@@ -1,6 +1,7 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
   EntityIdentifiersRepository,
+  IntegrationRepository,
   UsersRepository,
 } from '@/domain/application/repositories';
 import { EntityIdentifier, User, Order } from '@/domain/enterprise/entities';
@@ -14,6 +15,7 @@ import { BlingService } from '../auth/bling.service';
 import { Routes } from '../dtos';
 import { Contato } from '../dtos/contato';
 import { BlingAuthenticationError } from '../errors';
+import { BlingCredentials } from './bling-auth-integration.service';
 
 interface CustomerData {
   name: string;
@@ -38,6 +40,7 @@ export class BlingUserService {
   constructor(
     private usersRepository: UsersRepository,
     private entityIdentifiersRepository: EntityIdentifiersRepository,
+    private integrationRepository: IntegrationRepository,
     private blingService: BlingService,
   ) {}
 
@@ -110,8 +113,33 @@ export class BlingUserService {
       this.logger.error(
         `Error getting/creating Bling customer for order ${order.get('displayId')}: ${error}`,
       );
+
+      const fallbackCustomerId =
+        await this.getFallbackCustomerId(integrationId);
+
+      if (fallbackCustomerId) {
+        this.logger.warn(
+          `Using fallback customerId ${fallbackCustomerId} for order ${order.get('displayId')}`,
+        );
+        return fallbackCustomerId;
+      }
+
       throw error;
     }
+  }
+
+  private async getFallbackCustomerId(
+    integrationId?: string,
+  ): Promise<number | null> {
+    if (!integrationId) return null;
+
+    const integration =
+      await this.integrationRepository.findById(integrationId);
+
+    if (!integration) return null;
+
+    const credentials = integration.credentials<BlingCredentials>();
+    return credentials?.customerId || null;
   }
 
   private async createAnonymousBlingContact(
