@@ -1,26 +1,27 @@
 import { Either, left, right } from '@/core/either';
 import { ResourceNotFoundError } from '@/core/errors';
 import { IntegrationRepository } from '@/domain/application/repositories';
+import { Integration } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
-interface DeleteCompanyIntegrationUseCaseRequest {
+interface ToggleCompanyIntegrationUseCaseRequest {
   integrationId: string;
   companyId?: string;
 }
 
-type DeleteCompanyIntegrationUseCaseResult = Either<
+type ToggleCompanyIntegrationUseCaseResult = Either<
   ResourceNotFoundError,
-  null
+  { integration: Integration }
 >;
 
 @Injectable()
-export class DeleteCompanyIntegrationUseCase {
+export class ToggleCompanyIntegrationUseCase {
   constructor(private integrationRepository: IntegrationRepository) {}
 
   async execute({
     integrationId,
     companyId,
-  }: DeleteCompanyIntegrationUseCaseRequest): Promise<DeleteCompanyIntegrationUseCaseResult> {
+  }: ToggleCompanyIntegrationUseCaseRequest): Promise<ToggleCompanyIntegrationUseCaseResult> {
     const integration =
       await this.integrationRepository.findById(integrationId);
 
@@ -32,8 +33,10 @@ export class DeleteCompanyIntegrationUseCase {
       return left(new ResourceNotFoundError('integration_id', integrationId));
     }
 
-    await this.integrationRepository.softDelete(integrationId);
+    integration.toggle();
 
-    return right(null);
+    await this.integrationRepository.save(integration);
+
+    return right({ integration });
   }
 }

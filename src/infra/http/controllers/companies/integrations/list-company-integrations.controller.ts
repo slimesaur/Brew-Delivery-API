@@ -14,10 +14,12 @@ export class ListCompanyIntegrationsController {
   async listIntegrations(
     @Param('id') companyId: string,
     @Query('provider') provider?: string,
+    @Query('deleted') deleted?: string,
   ) {
     const result = await this.listCompanyIntegrations.execute({
       companyId,
       provider,
+      deleted,
     });
 
     if (result.isLeft()) {
@@ -25,9 +27,7 @@ export class ListCompanyIntegrationsController {
     }
 
     return {
-      integrations: result.value.integrations.map((i) =>
-        this.toPresenter(i),
-      ),
+      integrations: result.value.integrations.map((i) => this.toPresenter(i)),
     };
   }
 
@@ -45,7 +45,9 @@ export class ListCompanyIntegrationsController {
     };
   }
 
-  private maskCredentials(credentials: Record<string, any>): Record<string, any> {
+  private maskCredentials(
+    credentials: Record<string, any>,
+  ): Record<string, any> {
     const masked = { ...credentials };
     const sensitiveKeys = ['clientSecret', 'refreshToken', 'token', 'webhook'];
 

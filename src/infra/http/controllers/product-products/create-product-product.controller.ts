@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 const bodySchema = z.object({
   product_template_id: z.string(),
+  company_id: z.string().optional(),
   price: z.coerce.number(),
   metadata: z.record(z.any()).optional(),
   active: z.boolean().optional(),
@@ -26,10 +27,10 @@ export class CreateProductProductController {
     @Body(bodyValidationPipe) body: BodySchema,
     @CurrentUser() user: UserPayload,
   ) {
-    const { price, product_template_id, metadata, active } = body;
+    const { price, product_template_id, metadata, active, company_id } = body;
 
     const result = await this.registerProductProduct.execute({
-      companyId: user.company_id || '',
+      companyId: user.company_id || company_id || '',
       price,
       productTemplateId: product_template_id,
       metadata,

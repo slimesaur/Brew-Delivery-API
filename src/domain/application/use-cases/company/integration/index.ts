@@ -3,7 +3,7 @@ export { ListCompanyIntegrationsUseCase } from './list-company-integrations';
 export { GetIntegrationByIdUseCase } from './get-integration-by-id';
 export { CreateCompanyIntegrationUseCase } from './create-company-integration';
 export { UpdateCompanyIntegrationUseCase } from './update-company-integration';
-export { DeleteCompanyIntegrationUseCase } from './delete-company-integration';
+export { ToggleCompanyIntegrationUseCase } from './toggle-company-integration';
 
 // AuthIntegration operation use cases
 export { GenerateIntegrationAuthUrlUseCase } from './generate-integration-auth-url';

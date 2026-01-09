@@ -77,7 +77,17 @@ export class PrismaIntegrationRepository implements IntegrationRepository {
   ): Promise<FindManyIntegrationsResult> {
     const { page, limit, filter, company, sort } = new PaginationParams(params);
 
-    const where: Prisma.IntegrationWhereInput = {};
+    const where: Prisma.IntegrationWhereInput = {
+      deleted_at: null,
+    };
+
+    if (filter?.deleted === 'true') {
+      where.deleted_at = { not: null };
+    }
+
+    if (filter?.deleted === 'all') {
+      delete where.deleted_at;
+    }
 
     const companyFilter = company || filter?.companyId;
     if (companyFilter && typeof companyFilter === 'string') {

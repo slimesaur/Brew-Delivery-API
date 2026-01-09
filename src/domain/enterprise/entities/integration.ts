@@ -62,6 +62,16 @@ export class Integration extends Entity<IntegrationProps> {
     this.props.status = 'INACTIVE';
   }
 
+  public toggle(): void {
+    if (this.props.deletedAt) {
+      this.props.deletedAt = null;
+      this.props.status = 'ACTIVE';
+    } else {
+      this.props.deletedAt = new Date();
+      this.props.status = 'INACTIVE';
+    }
+  }
+
   get status(): IntegrationStatus {
     if (this.props.deletedAt) return 'INACTIVE';
 

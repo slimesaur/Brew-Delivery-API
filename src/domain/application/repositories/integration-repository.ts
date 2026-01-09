@@ -7,6 +7,7 @@ export enum IntegrationFilters {
   provider = 'provider',
   status = 'status',
   external_id = 'externalId',
+  deleted = 'deleted',
 }
 
 export enum IntegrationSort {

@@ -10,6 +10,7 @@ import { Injectable } from '@nestjs/common';
 interface ListCompanyIntegrationsUseCaseRequest {
   companyId: string;
   provider?: string;
+  deleted?: string;
 }
 
 interface ListCompanyIntegrationsUseCaseResponse {
@@ -31,6 +32,7 @@ export class ListCompanyIntegrationsUseCase {
   async execute({
     companyId,
     provider,
+    deleted,
   }: ListCompanyIntegrationsUseCaseRequest): Promise<ListCompanyIntegrationsUseCaseResult> {
     const company = await this.companiesRepository.findById(companyId);
 
@@ -38,20 +40,14 @@ export class ListCompanyIntegrationsUseCase {
       return left(new ResourceNotFoundError('company_id', companyId));
     }
 
-    let integrations: Integration[];
-
-    if (provider) {
-      integrations = await this.integrationRepository.findByCompanyAndProvider(
-        companyId,
+    const result = await this.integrationRepository.findMany({
+      company: companyId,
+      filter: {
         provider,
-      );
-    } else {
-      const result = await this.integrationRepository.findMany({
-        company: companyId,
-      });
-      integrations = result.integrations;
-    }
+        deleted,
+      },
+    });
 
-    return right({ integrations });
+    return right({ integrations: result.integrations });
   }
 }
