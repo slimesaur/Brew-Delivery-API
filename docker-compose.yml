@@ -1,8 +1,8 @@
 services:
   database:
-    image: 'bitnami/postgresql:latest'
+    image: "bitnami/postgresql:latest"
     ports:
-      - '${DATABASE_PORT:-5432}:5432'
+      - "${DATABASE_PORT:-5432}:5432"
     environment:
       POSTGRESQL_USERNAME: brew
       POSTGRESQL_PASSWORD: brew
@@ -13,9 +13,9 @@ services:
       - app-net
 
   redis:
-    image: 'bitnami/redis'
+    image: "bitnami/redis"
     ports:
-      - '${REDIS_PORT:-6379}:6379'
+      - "${REDIS_PORT:-6379}:6379"
     environment:
       ALLOW_EMPTY_PASSWORD: yes
     volumes:
@@ -24,10 +24,10 @@ services:
       - app-net
 
   mailer:
-    image: 'mailhog/mailhog'
+    image: "mailhog/mailhog"
     ports:
-      - '${MAILER_PORT:-1025}:1025'
-      - '${MAILER_HTTP_PORT:-8025}:8025'
+      - "${MAIL_PORT:-1025}:1025"
+      - "${MAILER_HTTP_PORT:-8025}:8025"
     networks:
       - app-net
 

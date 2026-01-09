@@ -8,33 +8,40 @@ import {
   ProviderConfiguration,
   WebhookResponse,
 } from '@/domain/application/integrations';
-import { MetadataRepository } from '@/domain/application/repositories';
-import { Metadata } from '@/domain/enterprise/entities';
+import { IntegrationRepository } from '@/domain/application/repositories';
+import { Integration } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
-import axios from 'axios';
 
 import { IFoodService } from '../auth/api.service';
 
+export interface IFoodCredentials {
+  ifoodId: string;
+  storeType: 'food' | 'grocery';
+  useIfoodDelivery?: boolean;
+}
+
+export interface ConfigureIFoodParams extends Credentials {
+  integrationId?: string;
+  integrationName?: string;
+}
+
 @Injectable()
 export class IFoodAuthIntegrations extends AuthIntegration {
-  private readonly METADATA_KEY = 'ifood-integration';
-  private readonly METADATA_PROVIDER = 'ifood';
   private readonly logger = new Logger(IFoodAuthIntegrations.name);
 
   constructor(
     private service: IFoodService,
-    private metadataRepository: MetadataRepository,
+    private integrationRepository: IntegrationRepository,
   ) {
     super();
   }
 
   name = 'ifood';
 
-  async configureCredentials({
-    credentials,
-    company,
-  }: Credentials): Promise<boolean> {
-    const { ifoodId, storeType, useIfoodDelivery } = credentials;
+  async configureCredentials(params: ConfigureIFoodParams): Promise<boolean> {
+    const { credentials, company, integrationId, integrationName } = params;
+    const { ifoodId, storeType, useIfoodDelivery } =
+      credentials as unknown as IFoodCredentials;
 
     if (!ifoodId || !storeType) {
       this.logger.error(
@@ -43,76 +50,99 @@ export class IFoodAuthIntegrations extends AuthIntegration {
       return false;
     }
 
-    const metadatas = await this.metadataRepository.find(
-      this.METADATA_KEY,
-      this.METADATA_PROVIDER,
-      { company: company!.id.toString() },
-    );
+    // Check if merchantId already exists in another integration
+    const existingByMerchant =
+      await this.integrationRepository.findByExternalId(ifoodId, 'ifood');
 
-    if (metadatas.length) {
-      this.logger.log(`Deleting old metadata: ${metadatas.length}`);
-      await this.metadataRepository.delete(
-        metadatas.map((old) => old.id.toString()),
+    if (
+      existingByMerchant &&
+      existingByMerchant.id.toString() !== integrationId
+    ) {
+      this.logger.error(
+        `iFood merchant ${ifoodId} is already configured for another integration`,
       );
+      throw new Error('Este merchant do iFood já está configurado');
     }
 
-    const metadata = Metadata.create({
-      provider: this.METADATA_PROVIDER,
-      code: this.METADATA_KEY,
-      meta: {
-        ifoodId,
-        storeType, // 'food' | 'grocery'
-        useIfoodDelivery: useIfoodDelivery,
-      },
-      companyId: company!.id,
-    });
+    if (integrationId) {
+      // Update existing integration
+      const integration =
+        await this.integrationRepository.findById(integrationId);
+      if (!integration) {
+        this.logger.error(`Integration ${integrationId} not found`);
+        return false;
+      }
 
-    await this.metadataRepository.create(metadata);
+      integration.setCredentials({
+        ifoodId,
+        storeType,
+        useIfoodDelivery: useIfoodDelivery ?? false,
+      });
+      integration.update({ externalId: ifoodId });
+
+      await this.integrationRepository.save(integration);
+      this.logger.log(`Updated iFood integration ${integrationId}`);
+    } else {
+      // Create new integration
+      const integration = Integration.create({
+        name: integrationName || `iFood - ${ifoodId}`,
+        provider: 'ifood',
+        credentials: {
+          ifoodId,
+          storeType,
+          useIfoodDelivery: useIfoodDelivery ?? false,
+        },
+        externalId: ifoodId,
+        companyId: company!.id,
+      });
+
+      await this.integrationRepository.create(integration);
+      this.logger.log(
+        `Created iFood integration for company ${company!.id.toString()}`,
+      );
+    }
 
     return true;
   }
 
   async isAuthenticated({ company }: AuthParams): Promise<boolean> {
-    const metadatas = await this.metadataRepository.find(
-      this.METADATA_KEY,
-      this.METADATA_PROVIDER,
-      { company: company!.id.toString() },
-    );
+    const integrations =
+      await this.integrationRepository.findByCompanyAndProvider(
+        company!.id.toString(),
+        'ifood',
+      );
 
-    if (!metadatas?.length) {
+    if (!integrations.length) {
       return false;
     }
 
-    const [metadata] = metadatas;
-    const { ifoodId, storeType } = metadata.get('meta');
-
-    if (!ifoodId || !storeType) return false;
-
-    return true;
+    const integration = integrations[0];
+    const { ifoodId, storeType } = integration.credentials<IFoodCredentials>();
+    return !!(ifoodId && storeType && integration.isActive());
   }
 
   async authenticate({ company }: AuthParams): Promise<AuthResponse> {
-    const metadatas = await this.metadataRepository.find(
-      this.METADATA_KEY,
-      this.METADATA_PROVIDER,
-      { company: company!.id.toString() },
-    );
+    const integrations =
+      await this.integrationRepository.findByCompanyAndProvider(
+        company!.id.toString(),
+        'ifood',
+      );
 
-    if (!metadatas?.length) {
+    if (!integrations.length) {
       return { success: false };
     }
 
-    const [metadata] = metadatas;
-    const { storeType } = metadata.get('meta');
-
-    const success = await this.service.forceToken(storeType);
+    const integration = integrations[0];
+    const credentials = integration.credentials<IFoodCredentials>();
+    const success = await this.service.forceToken(credentials.storeType);
 
     return {
       success,
       metadata: {
-        storeType,
-        ifoodId: metadata.get('meta').ifoodId,
-        useIfoodDelivery: metadata.get('meta').useIfoodDelivery,
+        integrationId: integration.id.toString(),
+        storeType: credentials.storeType,
+        ifoodId: credentials.ifoodId,
+        useIfoodDelivery: credentials.useIfoodDelivery,
       },
     };
   }
@@ -128,13 +158,13 @@ export class IFoodAuthIntegrations extends AuthIntegration {
   async getProviderConfigurations({
     company,
   }: AuthParams): Promise<ProviderConfiguration> {
-    const metadatas = await this.metadataRepository.find(
-      this.METADATA_KEY,
-      this.METADATA_PROVIDER,
-      { company: company!.id.toString() },
-    );
+    const integrations =
+      await this.integrationRepository.findByCompanyAndProvider(
+        company!.id.toString(),
+        'ifood',
+      );
 
-    if (!metadatas?.length) {
+    if (!integrations.length) {
       return {
         provider: 'ifood',
         isConnected: false,
@@ -143,8 +173,8 @@ export class IFoodAuthIntegrations extends AuthIntegration {
       };
     }
 
-    const [metadata] = metadatas;
-    const { ifoodId, storeType, useIfoodDelivery } = metadata.get('meta');
+    const integration = integrations[0];
+    const credentials = integration.credentials<IFoodCredentials>();
 
     const isConnected = await this.isAuthenticated({
       provider: 'ifood',
@@ -155,9 +185,11 @@ export class IFoodAuthIntegrations extends AuthIntegration {
       provider: 'ifood',
       isConnected,
       configuration: {
-        ifoodId,
-        storeType,
-        useIfoodDelivery,
+        integrationId: integration.id.toString(),
+        name: integration.get('name'),
+        ifoodId: credentials.ifoodId,
+        storeType: credentials.storeType,
+        useIfoodDelivery: credentials.useIfoodDelivery,
       },
       connectionStatus: isConnected
         ? 'Connected'
@@ -172,5 +204,29 @@ export class IFoodAuthIntegrations extends AuthIntegration {
       success: true,
       data: [],
     };
+  }
+
+  /**
+   * Get all iFood integrations for a company
+   */
+  async getIntegrations(companyId: string): Promise<Integration[]> {
+    return this.integrationRepository.findByCompanyAndProvider(
+      companyId,
+      'ifood',
+    );
+  }
+
+  /**
+   * Get a specific integration by ID
+   */
+  async getIntegrationById(integrationId: string): Promise<Integration | null> {
+    return this.integrationRepository.findById(integrationId);
+  }
+
+  /**
+   * Delete an iFood integration
+   */
+  async deleteIntegration(integrationId: string): Promise<void> {
+    await this.integrationRepository.softDelete(integrationId);
   }
 }

@@ -1,4 +1,5 @@
 import { Amount } from '@/core/entities/amount';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
 import {
   OrdersRepository,
@@ -38,6 +39,7 @@ export class IfoodGroceries {
     orderDetails: IOrderDetails,
     company: Company,
     existingOrder?: Order,
+    integrationId?: string,
   ): Promise<{
     status: number;
     error?: string;
@@ -49,7 +51,10 @@ export class IfoodGroceries {
     let orderBag: IOrderBag;
 
     try {
-      const api = await this.service.getApiForCompany(company.id.toString());
+      const api = await this.service.getApi({
+        integrationId,
+        companyId: company.id.toString(),
+      });
 
       const { data } = await api.get(uri);
 
@@ -62,6 +67,7 @@ export class IfoodGroceries {
             orderDetails,
             company,
             existingOrder,
+            integrationId,
           );
         }
         this.logger.error(`Error fetching ${uri}: ${error.message}`);
@@ -197,6 +203,7 @@ export class IfoodGroceries {
       provider: 'IFOOD',
       createdAt: new Date(orderBag.createdAt || event.createdAt),
       companyId: company.id,
+      integrationId: integrationId ? new UniqueEntityID(integrationId) : null,
       clientId: user?.id || null,
       latitude: Number(
         delivery?.destination.latitude || company.get('latitude'),

@@ -7,6 +7,8 @@ export interface AuthParams {
 
 export interface Credentials extends AuthParams {
   credentials: Record<string, string>;
+  integrationId?: string;
+  integrationName?: string;
 }
 export interface AuthResponse {
   success: boolean;

@@ -1,9 +1,8 @@
-import { MetadataRepository } from '@/domain/application/repositories';
+import { IntegrationRepository } from '@/domain/application/repositories';
 import { EnvService } from '@/infra/env/env.service';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { BlingService } from '../auth/bling.service';
-import { METADATA_KEY_INVENTORY, BlingAccountType } from '../dtos';
 
 @Injectable()
 export class BlingOauthCallbackService {
@@ -13,7 +12,7 @@ export class BlingOauthCallbackService {
 
   constructor(
     private envs: EnvService,
-    private metadataRepository: MetadataRepository,
+    private integrationRepository: IntegrationRepository,
     private api: BlingService,
   ) {
     this.REDIRECT_URI = this.envs.get('APP_VIEW_URL');
@@ -26,50 +25,41 @@ export class BlingOauthCallbackService {
         return this.REDIRECT_URI;
       }
 
-      const metadata = await this.metadataRepository.findById(state);
+      // state is the integrationId
+      const integration = await this.integrationRepository.findById(state);
 
-      if (!metadata) {
-        this.logger.warn(`No metadata found for state: ${state}`);
+      if (!integration) {
+        this.logger.warn(`No integration found for state: ${state}`);
         return this.REDIRECT_URI;
       }
 
-      const meta = metadata.get('meta');
+      const credentials = integration.credentials();
       const expiresAt = new Date();
 
       expiresAt.setSeconds(expiresAt.getSeconds() + this.EXPIRES_IN);
 
-      metadata.update({
-        meta: {
-          ...meta,
-          code,
-          expiresAt: expiresAt.getTime(),
-        },
+      integration.updateCredentials({
+        ...credentials,
+        code,
+        expiresAt,
       });
 
-      await this.metadataRepository.save(metadata);
+      await this.integrationRepository.save(integration);
 
-      const companyId = metadata.get('companyId')?.toString();
+      const companyId = integration.get('companyId')?.toString();
 
       if (!companyId) {
         this.logger.error(
-          `No companyId found for metadata with state: ${state}`,
+          `No companyId found for integration with state: ${state}`,
         );
         return this.REDIRECT_URI;
       }
 
-      // Determine account type from metadata code
-      const metadataCode = metadata.get('code');
-      let accountType: BlingAccountType = 'orders';
-
-      if (metadataCode === METADATA_KEY_INVENTORY) {
-        accountType = 'inventory';
-      }
-
-      const token = await this.api.getToken(companyId, accountType);
+      const token = await this.api.getToken(integration.id.toString());
 
       if (!token.token) {
         this.logger.error(
-          `Error getting token for company: ${companyId} and state: ${state}`,
+          `Error getting token for company: ${companyId} and integration: ${state}`,
         );
         return this.REDIRECT_URI;
       }

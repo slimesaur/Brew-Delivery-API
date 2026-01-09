@@ -1,4 +1,5 @@
 import { Amount } from '@/core/entities/amount';
+import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
   OrdersRepository,
   ProductTemplatesRepository,
@@ -26,6 +27,7 @@ export class IfoodFood {
     orderDetails: IOrderDetails,
     company: Company,
     _order?: Order,
+    integrationId?: string,
   ): Promise<{
     status: number;
     error?: string;
@@ -85,6 +87,7 @@ export class IfoodFood {
       provider: 'IFOOD',
       createdAt: new Date(orderDetails.createdAt || event.createdAt),
       companyId: company.id,
+      integrationId: integrationId ? new UniqueEntityID(integrationId) : null,
       clientId: user?.id || null,
       latitude:
         delivery?.deliveryAddress.coordinates.latitude ||

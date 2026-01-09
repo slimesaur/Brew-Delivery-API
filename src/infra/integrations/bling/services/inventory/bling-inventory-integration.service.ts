@@ -4,22 +4,21 @@ import {
   OrderCompletionFeature,
 } from '@/domain/application/integrations';
 import {
-  MetadataRepository,
+  IntegrationRepository,
   CompaniesRepository,
 } from '@/domain/application/repositories';
-import { Company, Order } from '@/domain/enterprise/entities';
+import { Company, Integration, Order } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance } from 'axios';
 
 import { BlingService } from '../../auth/bling.service';
-import {
-  EstoqueOperacao,
-  BlingEstoqueResponse,
-  METADATA_KEY_INVENTORY,
-  METADATA_PROVIDER,
-} from '../../dtos';
+import { EstoqueOperacao, BlingEstoqueResponse } from '../../dtos';
 import { BlingIntegrationError } from '../../errors';
 import { InventoryToBlingMapper } from '../../mappers/inventory-to-bling.mapper';
+import {
+  BlingAuthIntegration,
+  BlingCredentials,
+} from '../bling-auth-integration.service';
 
 @Injectable()
 export class BlingInventoryIntegration implements OrderCompletionIntegration {
@@ -30,9 +29,10 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
 
   constructor(
     private blingService: BlingService,
-    private metadataRepository: MetadataRepository,
+    private integrationRepository: IntegrationRepository,
     private companiesRepository: CompaniesRepository,
     private inventoryMapper: InventoryToBlingMapper,
+    private blingAuthIntegration: BlingAuthIntegration,
   ) {
     this.api = this.blingService.api;
   }
@@ -55,10 +55,30 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
         };
       }
 
-      const deposit = await this.getDepositId(company);
+      const integration =
+        await this.blingAuthIntegration.getIntegrationForModule(
+          companyId.toString(),
+          'inventory',
+        );
 
-      const { blingId } = await this.getConfigBlingId(company.id.toString());
+      if (!integration) {
+        return {
+          success: false,
+          order,
+          message: 'No Bling integration with inventory module found',
+        };
+      }
+
+      const integrationId = integration.id.toString();
+      const credentials = integration.credentials<BlingCredentials>();
+      const blingId = credentials?.blingId || integrationId;
       const metadataKey = blingId ? `bling:${blingId}` : this.code;
+
+      const deposit = await this.getDepositId(
+        company,
+        integration,
+        integrationId,
+      );
 
       if (deposit.id === -1) {
         order.addEvent({
@@ -81,9 +101,7 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
 
       const depositId = deposit.id;
 
-      const token = await this.blingService.getInventoryToken(
-        company.id.toString(),
-      );
+      const token = await this.blingService.getToken(integrationId);
 
       if (!token.token) {
         order.addEvent({
@@ -118,8 +136,7 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
         .filter((sku): sku is string => !!sku);
 
       const productsResponse = await this.blingService.getProducts(
-        company.id.toString(),
-        'inventory',
+        integrationId,
         { sku: skus },
       );
 
@@ -378,80 +395,48 @@ export class BlingInventoryIntegration implements OrderCompletionIntegration {
     }
   }
 
-  private async getConfigBlingId(companyId: string) {
-    try {
-      const metadatas = await this.metadataRepository.find(
-        METADATA_KEY_INVENTORY,
-        METADATA_PROVIDER,
-        { company: companyId },
-      );
-
-      if (!metadatas.length) return { blingId: this.code };
-
-      const metadata = metadatas[0];
-      const meta = metadata.get('meta') || {};
-
-      return {
-        blingId: meta?.blingId || this.code,
-      };
-    } catch (error) {
-      this.logger.error(`Error getting config: ${error}`);
-      return { blingId: this.code };
-    }
-  }
-
   private async getDepositId(
     company: Company,
+    integration: Integration,
+    integrationId: string,
   ): Promise<{ id: number; name: string }> {
     try {
-      const metadatas = await this.metadataRepository.find(
-        METADATA_KEY_INVENTORY,
-        METADATA_PROVIDER,
-        { company: company.id.toString() },
-      );
+      const credentials = integration.credentials<BlingCredentials>();
 
-      if (metadatas.length > 0) {
-        const metadata = metadatas[0];
-
-        const meta = metadata.get('meta');
-
-        // Se já tem depositId configurado, usar ele
-        if (meta.depositId && meta.depositName) {
-          this.logger.log(
-            `Using configured deposit: ${meta.depositName} (ID: ${meta.depositId})`,
-          );
-          return { id: meta.depositId, name: meta.depositName };
-        }
-
-        const deposits = await this.blingService.getDeposits(
-          company.id.toString(),
-          'inventory',
+      // Se já tem depositId configurado, usar ele
+      if (credentials.depositId && credentials.depositName) {
+        this.logger.log(
+          `Using configured deposit: ${credentials.depositName} (ID: ${credentials.depositId})`,
         );
-
-        if (deposits.length === 1) {
-          const deposit = deposits[0];
-          const depositId = deposit.id;
-          const depositName = deposit.name;
-
-          metadata.update({
-            meta: {
-              ...meta,
-              depositId,
-              depositName,
-            },
-          });
-
-          await this.metadataRepository.save(metadata);
-
-          this.logger.log(
-            `Auto-configured deposit: ${depositName} (ID: ${depositId})`,
-          );
-
-          return { id: depositId, name: depositName };
-        }
+        return {
+          id: credentials.depositId,
+          name: credentials.depositName,
+        };
       }
 
-      this.logger.warn('No deposits found or metadata not configured');
+      const deposits = await this.blingService.getDeposits(integrationId);
+
+      if (deposits.length === 1) {
+        const deposit = deposits[0];
+        const depositId = deposit.id;
+        const depositName = deposit.name;
+
+        // Save deposit to integration credentials
+        integration.updateCredentials({
+          depositId,
+          depositName,
+        });
+
+        await this.integrationRepository.save(integration);
+
+        this.logger.log(
+          `Auto-configured deposit: ${depositName} (ID: ${depositId})`,
+        );
+
+        return { id: depositId, name: depositName };
+      }
+
+      this.logger.warn('No deposits found or integration not configured');
       return { id: -1, name: 'Not found' };
     } catch (error) {
       this.logger.error(`Error getting deposit ID: ${error}`);

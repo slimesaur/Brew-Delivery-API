@@ -1,20 +1,27 @@
-import { MetadataRepository } from '@/domain/application/repositories';
-import { Metadata } from '@/domain/enterprise/entities';
+import { IntegrationRepository } from '@/domain/application/repositories';
+import { Integration } from '@/domain/enterprise/entities';
 import { EnvService } from '@/infra/env/env.service';
 import { Injectable, HttpStatus, Logger } from '@nestjs/common';
 import * as crypto from 'crypto';
 
 import { Events, IEventIFood } from '../dtos';
+import { IFoodCredentials } from './ifood-auth-integrations.service';
+
+interface WebhookResult {
+  status?: number;
+  error?: string;
+  event: IEventIFood;
+  companyId: string;
+  integrationId?: string;
+}
 
 @Injectable()
 export class IFoodWebhookService {
   private readonly logger = new Logger(IFoodWebhookService.name);
-  private readonly METADATA_KEY = 'ifood-integration';
-  private readonly METADATA_PROVIDER = 'ifood';
 
   constructor(
     private envService: EnvService,
-    private metadataRepository: MetadataRepository,
+    private integrationRepository: IntegrationRepository,
   ) {}
 
   private getWebhookSecret(storeType: 'food' | 'grocery'): string {
@@ -25,48 +32,52 @@ export class IFoodWebhookService {
     }
   }
 
-  private async getMetadata(
+  private async getIntegration(
     companyId: string,
     merchantId: string,
-  ): Promise<Metadata | undefined> {
-    if (companyId) {
-      const metadatas = await this.metadataRepository.find(
-        this.METADATA_KEY,
-        this.METADATA_PROVIDER,
-        {
-          company: companyId,
-        },
-      );
-
-      if (metadatas?.length) return metadatas[0];
-    }
-
-    const metadatas = await this.metadataRepository.find(
-      this.METADATA_KEY,
-      this.METADATA_PROVIDER,
-      {
-        filter: {
-          key: 'ifoodId',
-          equal: merchantId,
-        },
-      },
+  ): Promise<Integration | null> {
+    // Primary lookup: by merchantId (external_id) in Integration table
+    const byExternalId = await this.integrationRepository.findByExternalId(
+      merchantId,
+      'ifood',
     );
 
-    return metadatas?.length ? metadatas[0] : undefined;
+    if (byExternalId) {
+      return byExternalId;
+    }
+
+    // Secondary lookup: by company if hint provided
+    if (companyId) {
+      const integrations =
+        await this.integrationRepository.findByCompanyAndProvider(
+          companyId,
+          'ifood',
+        );
+
+      if (integrations.length > 0) {
+        // If multiple integrations, try to find one matching the merchantId
+        const matching = integrations.find((i) => {
+          const creds = i.credentials<IFoodCredentials>();
+          return creds.ifoodId === merchantId;
+        });
+
+        if (matching) return matching;
+
+        // Otherwise return the first active one
+        return integrations[0];
+      }
+    }
+
+    return null;
   }
 
   public async execute(
     body: unknown,
     rawBody?: Buffer,
     signature?: string,
-  ): Promise<{
-    status?: number;
-    error?: string;
-    event: IEventIFood;
-    companyId: string;
-  }> {
+  ): Promise<WebhookResult> {
     const event = this.parseBody(body);
-    const companyId = body!['company'];
+    const companyIdHint = (body as Record<string, unknown>)?.company as string;
 
     if (!event) {
       return {
@@ -82,18 +93,22 @@ export class IFoodWebhookService {
       return { status: HttpStatus.ACCEPTED, event, companyId: '' };
     }
 
-    const metadata = await this.getMetadata(companyId, event.merchantId);
+    const integration = await this.getIntegration(
+      companyIdHint,
+      event.merchantId,
+    );
 
-    if (!metadata) {
+    if (!integration) {
       return {
         status: HttpStatus.NOT_FOUND,
         error: 'Merchant ID not found',
         event: event,
-        companyId,
+        companyId: companyIdHint || '',
       };
     }
 
-    const { storeType } = metadata.get('meta');
+    const credentials = integration.credentials<IFoodCredentials>();
+    const storeType = credentials.storeType || 'food';
 
     const isValid = this.validateSignature(rawBody, signature, storeType);
 
@@ -102,11 +117,16 @@ export class IFoodWebhookService {
         status: HttpStatus.UNAUTHORIZED,
         error: isValid.error,
         event: body as IEventIFood,
-        companyId: metadata.get('companyId')!.toString(),
+        companyId: integration.get('companyId').toString(),
+        integrationId: integration.id.toString(),
       };
     }
 
-    return { event, companyId: metadata.get('companyId')!.toString() };
+    return {
+      event,
+      companyId: integration.get('companyId').toString(),
+      integrationId: integration.id.toString(),
+    };
   }
 
   private parseBody(body: unknown): IEventIFood | null {

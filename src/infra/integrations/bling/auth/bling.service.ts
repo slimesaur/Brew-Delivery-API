@@ -4,7 +4,7 @@ import { EnvService } from '@/infra/env/env.service';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
-import { BlingAccountType, RouteKeys, Routes, RouteValues } from '../dtos';
+import { RouteKeys, Routes, RouteValues } from '../dtos';
 import { BlingAuthService } from './auth.service';
 
 @Injectable()
@@ -47,20 +47,8 @@ export class BlingService {
     return this.mountUri(route, values);
   }
 
-  getToken(companyId: string, accountType: BlingAccountType) {
-    return this.auth.execute(companyId, accountType);
-  }
-
-  getOrdersToken(companyId: string) {
-    return this.auth.getOrdersToken(companyId);
-  }
-
-  getInvoiceToken(companyId: string) {
-    return this.auth.getInvoiceToken(companyId);
-  }
-
-  getInventoryToken(companyId: string) {
-    return this.auth.getInventoryToken(companyId);
+  getToken(integrationId: string) {
+    return this.auth.execute(integrationId);
   }
 
   tryError(error: unknown) {
@@ -101,13 +89,12 @@ export class BlingService {
   }
 
   async action(
-    companyId: string,
-    accountType: BlingAccountType,
+    integrationId: string,
     action: string,
     params?: Record<string, any>,
   ): Promise<IntegrationResponse> {
     try {
-      const token = await this.getToken(companyId, accountType);
+      const token = await this.getToken(integrationId);
 
       if (!token.token) {
         return {
@@ -118,40 +105,28 @@ export class BlingService {
 
       switch (action) {
         case 'list-sellers':
-          const vendors = await this.getVendors(companyId, accountType, params);
+          const vendors = await this.getVendors(integrationId, params);
           return {
             success: true,
             data: vendors,
           };
 
         case 'list-payments':
-          const payments = await this.getPayments(
-            companyId,
-            accountType,
-            params,
-          );
+          const payments = await this.getPayments(integrationId, params);
           return {
             success: true,
             data: payments,
           };
 
         case 'list-deposits':
-          const deposits = await this.getDeposits(
-            companyId,
-            accountType,
-            params,
-          );
+          const deposits = await this.getDeposits(integrationId, params);
           return {
             success: true,
             data: deposits,
           };
 
         case 'list-products':
-          const products = await this.getProducts(
-            companyId,
-            accountType,
-            params,
-          );
+          const products = await this.getProducts(integrationId, params);
           return {
             success: true,
             data: products,
@@ -176,11 +151,10 @@ export class BlingService {
   }
 
   async getVendors(
-    companyId: string,
-    accountType: BlingAccountType,
+    integrationId: string,
     params?: Record<string, any>,
   ): Promise<Array<{ id: number; name: string }>> {
-    const token = await this.getToken(companyId, accountType);
+    const token = await this.getToken(integrationId);
     if (!token.token) throw new Error('No valid token for Bling');
 
     const processedParams = {
@@ -202,11 +176,10 @@ export class BlingService {
   }
 
   async getPayments(
-    companyId: string,
-    accountType: BlingAccountType,
+    integrationId: string,
     params?: Record<string, any>,
   ): Promise<Array<{ id: number; name: string }>> {
-    const token = await this.getToken(companyId, accountType);
+    const token = await this.getToken(integrationId);
     if (!token.token) throw new Error('No valid token for Bling');
 
     const processedParams = {
@@ -228,11 +201,10 @@ export class BlingService {
   }
 
   async getDeposits(
-    companyId: string,
-    accountType: BlingAccountType,
+    integrationId: string,
     params?: Record<string, any>,
   ): Promise<Array<{ id: number; name: string }>> {
-    const token = await this.getToken(companyId, accountType);
+    const token = await this.getToken(integrationId);
     if (!token.token) throw new Error('No valid token for Bling');
 
     const processedParams = {
@@ -254,11 +226,10 @@ export class BlingService {
   }
 
   async getProducts(
-    companyId: string,
-    accountType: BlingAccountType,
+    integrationId: string,
     params?: Record<string, any>,
   ): Promise<Array<{ id: number; name: string; sku: string }>> {
-    const token = await this.getToken(companyId, accountType);
+    const token = await this.getToken(integrationId);
     if (!token.token) throw new Error('No valid token for Bling');
 
     const processedParams: any = {
@@ -287,11 +258,10 @@ export class BlingService {
   }
 
   async getStock(
-    companyId: string,
-    accountType: BlingAccountType,
+    integrationId: string,
     params?: Record<string, any>,
   ): Promise<any> {
-    const token = await this.getToken(companyId, accountType);
+    const token = await this.getToken(integrationId);
     if (!token.token) throw new Error('No valid token for Bling');
 
     const { productId, depositId } = params || {};
@@ -312,11 +282,10 @@ export class BlingService {
   }
 
   async getStockBalance(
-    companyId: string,
-    accountType: BlingAccountType,
+    integrationId: string,
     params?: Record<string, any>,
   ): Promise<any> {
-    const token = await this.getToken(companyId, accountType);
+    const token = await this.getToken(integrationId);
     if (!token.token) throw new Error('No valid token for Bling');
 
     const response = await this.api.get(Routes.STOCK_BALANCE, {

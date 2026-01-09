@@ -1,5 +1,12 @@
-export * from './get-company-integrations.controller';
-export * from './create-company-integrations.controller';
-export * from './generate-company-integration-auth-url.controller';
-export * from './process-integration-request.controller';
-export * from './get-integrations-by-provider.controller';
+// CRUD controllers (using IntegrationRepository)
+export * from './list-company-integrations.controller';
+export * from './get-integration-by-id.controller';
+export * from './create-integration.controller';
+export * from './update-integration.controller';
+export * from './delete-integration.controller';
+
+// AuthIntegration operation controllers
+export * from './generate-auth-url.controller';
+export * from './authenticate-integration.controller';
+export * from './integration-request.controller';
+export * from './get-integration-status.controller';

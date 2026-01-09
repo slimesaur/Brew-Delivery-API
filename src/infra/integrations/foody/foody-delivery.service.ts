@@ -9,41 +9,34 @@ import {
   WebhookRequest,
   WebhookResponse,
 } from '@/domain/application/integrations';
-import { MetadataRepository } from '@/domain/application/repositories';
-import { Metadata } from '@/domain/enterprise/entities';
+import { IntegrationRepository } from '@/domain/application/repositories';
+import { Integration } from '@/domain/enterprise/entities';
 import { hideToken } from '@/utils/hide-token';
 import { Injectable, Logger } from '@nestjs/common';
 
+export interface FoodyCredentials {
+  token: string;
+  webhook: string;
+}
+
+export interface ConfigureFoodyParams extends Credentials {
+  integrationId?: string;
+  integrationName?: string;
+}
+
 @Injectable()
 export class FoodyDeliveryAuthIntegrations extends AuthIntegration {
-  private readonly METADATA_KEY = 'foody-delivery';
-  private readonly METADATA_PROVIDER = 'foody-delivery';
   private readonly logger = new Logger(FoodyDeliveryAuthIntegrations.name);
 
-  constructor(private metadataRepository: MetadataRepository) {
+  constructor(private integrationRepository: IntegrationRepository) {
     super();
   }
 
   name = 'foody-delivery';
 
-  async configureCredentials({
-    credentials,
-    company,
-  }: Credentials): Promise<boolean> {
-    const metadatas = await this.metadataRepository.find(
-      this.METADATA_KEY,
-      this.METADATA_PROVIDER,
-      { company: company!.id.toString() },
-    );
-
-    if (metadatas.length) {
-      this.logger.log(`Deleting old metadata: ${metadatas.length}`);
-      await this.metadataRepository.delete(
-        metadatas.map((old) => old.id.toString()),
-      );
-    }
-
-    const { token, webhook } = credentials;
+  async configureCredentials(params: ConfigureFoodyParams): Promise<boolean> {
+    const { credentials, company, integrationId, integrationName } = params;
+    const { token, webhook } = credentials as unknown as FoodyCredentials;
 
     if (!token || !webhook) {
       this.logger.error(
@@ -52,47 +45,74 @@ export class FoodyDeliveryAuthIntegrations extends AuthIntegration {
       return false;
     }
 
-    const metadata = Metadata.create({
-      provider: this.METADATA_PROVIDER,
-      code: this.METADATA_KEY,
-      meta: {
-        token,
-        webhook,
-      },
-      companyId: company!.id,
-    });
+    if (integrationId) {
+      // Update existing integration
+      const integration = await this.integrationRepository.findById(integrationId);
+      if (!integration) {
+        this.logger.error(`Integration ${integrationId} not found`);
+        return false;
+      }
 
-    await this.metadataRepository.create(metadata);
+      integration.setCredentials({ token, webhook });
+
+      await this.integrationRepository.save(integration);
+      this.logger.log(`Updated Foody Delivery integration ${integrationId}`);
+    } else {
+      // Create new integration
+      const integration = Integration.create({
+        name: integrationName || 'Foody Delivery',
+        provider: 'foody-delivery',
+        credentials: { token, webhook },
+        externalId: token,
+        companyId: company!.id,
+      });
+
+      await this.integrationRepository.create(integration);
+      this.logger.log(
+        `Created Foody Delivery integration for company ${company!.id.toString()}`,
+      );
+    }
 
     return true;
   }
 
   async isAuthenticated({ company }: AuthParams): Promise<boolean> {
-    const token = await this.metadataRepository.find(
-      this.METADATA_KEY,
-      this.METADATA_PROVIDER,
-      { company: company!.id.toString() },
-    );
+    const integrations =
+      await this.integrationRepository.findByCompanyAndProvider(
+        company!.id.toString(),
+        'foody-delivery',
+      );
 
-    return Boolean(token?.length);
+    if (!integrations.length) {
+      return false;
+    }
+
+    const integration = integrations[0];
+    const { token, webhook } = integration.credentials<FoodyCredentials>();
+    return !!(token && webhook && integration.isActive());
   }
 
   async authenticate({ company }: AuthParams): Promise<AuthResponse> {
-    const metadatas = await this.metadataRepository.find(
-      this.METADATA_KEY,
-      this.METADATA_PROVIDER,
-      { company: company!.id.toString() },
-    );
+    const integrations =
+      await this.integrationRepository.findByCompanyAndProvider(
+        company!.id.toString(),
+        'foody-delivery',
+      );
 
-    if (!metadatas?.length) {
+    if (!integrations.length) {
       return { success: false };
     }
 
-    const [meta] = metadatas;
+    const integration = integrations[0];
+    const { token } = integration.credentials<FoodyCredentials>();
 
-    const { token } = meta.get('meta');
-
-    return { success: true, metadata: { token } };
+    return {
+      success: true,
+      metadata: {
+        integrationId: integration.id.toString(),
+        token,
+      },
+    };
   }
 
   async generateAuthorizationUrl(): Promise<string | null> {
@@ -105,19 +125,18 @@ export class FoodyDeliveryAuthIntegrations extends AuthIntegration {
   }: WebhookRequest): Promise<WebhookResponse> {
     const token = queryParams?.token;
 
-    const metadata = await this.metadataRepository.find(
-      this.METADATA_KEY,
-      this.METADATA_PROVIDER,
-      { company: company!.id.toString() },
-    );
+    const integrations =
+      await this.integrationRepository.findByCompanyAndProvider(
+        company!.id.toString(),
+        'foody-delivery',
+      );
 
-    if (!metadata?.length) {
+    if (!integrations.length) {
       return { success: false };
     }
 
-    const [meta] = metadata;
-
-    const { webhook } = meta.get('meta');
+    const integration = integrations[0];
+    const { webhook } = integration.credentials<FoodyCredentials>();
 
     if (token !== webhook) {
       return { success: false };
@@ -128,15 +147,14 @@ export class FoodyDeliveryAuthIntegrations extends AuthIntegration {
 
   async getProviderConfigurations({
     company,
-    provider,
   }: AuthParams): Promise<ProviderConfiguration> {
-    const metadatas = await this.metadataRepository.find(
-      this.METADATA_KEY,
-      this.METADATA_PROVIDER,
-      { company: company!.id.toString() },
-    );
+    const integrations =
+      await this.integrationRepository.findByCompanyAndProvider(
+        company!.id.toString(),
+        'foody-delivery',
+      );
 
-    if (!metadatas?.length) {
+    if (!integrations.length) {
       return {
         provider: 'foody-delivery',
         isConnected: false,
@@ -145,22 +163,48 @@ export class FoodyDeliveryAuthIntegrations extends AuthIntegration {
       };
     }
 
-    const [metadata] = metadatas;
-    const { token, webhook } = metadata.get('meta');
+    const integration = integrations[0];
+    const credentials = integration.credentials<FoodyCredentials>();
 
-    const isConnected = await this.isAuthenticated({ provider, company });
+    const isConnected = await this.isAuthenticated({
+      provider: 'foody-delivery',
+      company,
+    });
 
     return {
       provider: 'foody-delivery',
       isConnected,
       configuration: {
-        token: hideToken(token),
-        webhook: hideToken(webhook),
+        integrationId: integration.id.toString(),
+        name: integration.get('name'),
+        token: hideToken(credentials.token),
+        webhook: hideToken(credentials.webhook),
       },
       connectionStatus: isConnected
         ? 'Connected'
         : 'Configuration exists but connection failed',
     };
+  }
+
+  /**
+   * Get all Foody Delivery integrations for a company
+   */
+  async getIntegrations(companyId: string): Promise<Integration[]> {
+    return this.integrationRepository.findByCompanyAndProvider(companyId, 'foody-delivery');
+  }
+
+  /**
+   * Get a specific integration by ID
+   */
+  async getIntegrationById(integrationId: string): Promise<Integration | null> {
+    return this.integrationRepository.findById(integrationId);
+  }
+
+  /**
+   * Delete a Foody Delivery integration
+   */
+  async deleteIntegration(integrationId: string): Promise<void> {
+    await this.integrationRepository.softDelete(integrationId);
   }
 
   async request(_data: IntegrationRequest): Promise<IntegrationResponse> {

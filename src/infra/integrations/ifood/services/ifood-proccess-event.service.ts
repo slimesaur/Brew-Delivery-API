@@ -32,6 +32,7 @@ export class IFoodProccessEvent {
   public async execute(
     event: IEventIFood,
     companyId: string,
+    integrationId?: string,
   ): Promise<{
     status: number;
     error?: string;
@@ -45,7 +46,7 @@ export class IFoodProccessEvent {
       event.code === Events.PLACED ||
       event.code === Events.SEPARATION_ENDED
     ) {
-      return await this.createOrder(event, companyId);
+      return await this.createOrder(event, companyId, integrationId);
     } else {
       return await this.createEvent(event);
     }
@@ -83,6 +84,7 @@ export class IFoodProccessEvent {
   private async createOrder(
     event: IEventIFood<'PLACED'>,
     companyId: string,
+    integrationId?: string,
   ): Promise<{
     status: number;
     error?: string;
@@ -114,7 +116,10 @@ export class IFoodProccessEvent {
     let orderDetails: IOrderDetails;
 
     try {
-      const api = await this.service.getApiForCompany(company.id.toString());
+      const api = await this.service.getApi({
+        integrationId,
+        companyId: company.id.toString(),
+      });
 
       const { data } = await api.get(uri);
 
@@ -144,6 +149,7 @@ export class IFoodProccessEvent {
         orderDetails,
         company,
         order || undefined,
+        integrationId,
       );
     } else {
       return await this.food.execute(
@@ -151,6 +157,7 @@ export class IFoodProccessEvent {
         orderDetails,
         company,
         order || undefined,
+        integrationId,
       );
     }
   }
@@ -221,18 +228,18 @@ export class IFoodProccessEvent {
       order.approve(null, date);
     }
 
-    if (event.code === Events.HANDSHAKE_SETTLEMENT) {
-      const settlementDisputeId = (event.metadata as { disputeId: string })
-        ?.disputeId;
-
+    if (
+      [
+        Events.HANDSHAKE_SETTLEMENT,
+        Events.CONCLUDED,
+        Events.CANCELLED,
+      ].includes(event.code)
+    ) {
       order
         .get('events')
         .getItems()
         .forEach((orderEvent) => {
-          if (
-            orderEvent.get('code') === Events.HANDSHAKE_DISPUTE &&
-            orderEvent.get('metadata')?.disputeId === settlementDisputeId
-          ) {
+          if (!orderEvent.get('processed')) {
             orderEvent.update({ processed: true });
           }
         });

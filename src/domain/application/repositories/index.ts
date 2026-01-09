@@ -17,3 +17,4 @@ export * from './sequences-repository';
 export * from './coupons-repository';
 export * from './company-user-metrics-repository';
 export * from './entity-identifiers-repository';
+export * from './integration-repository';

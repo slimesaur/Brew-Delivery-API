@@ -1,28 +1,21 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { MetadataRepository } from '@/domain/application/repositories';
+import {
+  IntegrationRepository,
+  MetadataRepository,
+} from '@/domain/application/repositories';
 import { Metadata } from '@/domain/enterprise/entities';
 import { EnvService } from '@/infra/env/env.service';
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance } from 'axios';
 
-import {
-  METADATA_KEY_ORDERS,
-  METADATA_KEY_INVENTORY,
-  METADATA_KEY_TOKEN_ORDERS,
-  METADATA_KEY_TOKEN_INVENTORY,
-  METADATA_PROVIDER,
-  Routes,
-  BlingAccountType,
-  BlingAuthClient,
-  METADATA_KEY_INVOICE,
-  METADATA_KEY_TOKEN_INVOICE,
-} from '../dtos';
+import { METADATA_KEY_TOKEN, METADATA_PROVIDER, Routes } from '../dtos';
 
 interface AuthRequest {
   grant_type: 'authorization_code' | 'refresh_token';
   code?: string;
   refresh_token?: string;
 }
+
 interface AuthResponse {
   access_token: string;
   expires_in: number;
@@ -31,80 +24,81 @@ interface AuthResponse {
   refresh_token: string;
 }
 
+interface TokenMetadata extends AuthResponse {
+  integrationId: string;
+}
+
+interface IntegrationCredentials {
+  clientId: string;
+  clientSecret: string;
+  refreshToken?: string;
+  code?: string;
+  expiresAt?: Date;
+  modules?: string[];
+  [key: string]: any;
+}
+
 @Injectable()
 export class BlingAuthService {
-  private readonly METADATA_KEY_ORDERS = METADATA_KEY_ORDERS;
-  private readonly METADATA_KEY_INVOICE = METADATA_KEY_INVOICE;
-  private readonly METADATA_KEY_INVENTORY = METADATA_KEY_INVENTORY;
-  private readonly METADATA_KEY_TOKEN_ORDERS = METADATA_KEY_TOKEN_ORDERS;
-  private readonly METADATA_KEY_TOKEN_INVOICE = METADATA_KEY_TOKEN_INVOICE;
-  private readonly METADATA_KEY_TOKEN_INVENTORY = METADATA_KEY_TOKEN_INVENTORY;
-  private readonly METADATA_PROVIDER = METADATA_PROVIDER;
   private readonly logger = new Logger(BlingAuthService.name);
   private readonly api: AxiosInstance;
 
   constructor(
     private envService: EnvService,
     private metadataRepository: MetadataRepository,
+    private integrationRepository: IntegrationRepository,
   ) {
     this.api = axios.create({
       baseURL: this.envService.get('BLING_URL'),
     });
   }
 
-  private getMetadataKeys(accountType: BlingAccountType) {
-    switch (accountType) {
-      case 'orders':
-        return {
-          authKey: this.METADATA_KEY_ORDERS,
-          tokenKey: this.METADATA_KEY_TOKEN_ORDERS,
-        };
-      case 'invoice':
-        return {
-          authKey: this.METADATA_KEY_INVOICE,
-          tokenKey: this.METADATA_KEY_TOKEN_INVOICE,
-        };
-      case 'inventory':
-        return {
-          authKey: this.METADATA_KEY_INVENTORY,
-          tokenKey: this.METADATA_KEY_TOKEN_INVENTORY,
-        };
-    }
-  }
-
   async execute(
-    companyId: string,
-    accountType: BlingAccountType,
+    integrationId: string,
     token?: string,
     expiresAt?: Date,
   ): Promise<{ token: string; expiresAt: Date; diff: boolean }> {
-    const { authKey, tokenKey } = this.getMetadataKeys(accountType);
     const now = new Date();
-
     now.setSeconds(now.getSeconds() + 5);
 
+    // If we have a valid token passed in, return it
     if (token && expiresAt && expiresAt > now) {
       this.logger.log(
-        `Token expires at: ${expiresAt} for account type: ${accountType}`,
+        `Token expires at: ${expiresAt} for integration: ${integrationId}`,
       );
-
       return { token, expiresAt, diff: false };
     }
 
+    // Get the integration to find company and credentials
+    const integration =
+      await this.integrationRepository.findById(integrationId);
+
+    if (!integration) {
+      this.logger.warn(`Integration not found: ${integrationId}`);
+      return { token: '', expiresAt: new Date(), diff: false };
+    }
+
+    const companyId = integration.get('companyId').toString();
+
+    // Look for existing valid token in metadata
     const storages = await this.metadataRepository.find(
-      tokenKey,
-      this.METADATA_PROVIDER,
+      METADATA_KEY_TOKEN,
+      METADATA_PROVIDER,
       { company: companyId },
     );
 
+    // Find a valid token for this specific integration
     const hasTokenValid = storages.find((old) => {
       const oldExpiresAt = old.get('expiresAt');
+      const meta = old.get('meta') as TokenMetadata;
 
-      return oldExpiresAt && oldExpiresAt > now;
+      return (
+        meta.integrationId === integrationId && oldExpiresAt && oldExpiresAt > now
+      );
     });
 
     if (hasTokenValid) {
-      const meta = hasTokenValid.get('meta') as AuthResponse;
+      const meta = hasTokenValid.get('meta') as TokenMetadata;
       const accessToken = meta.access_token;
       const storageExpiresAt = hasTokenValid.get('expiresAt') || now;
 
@@ -117,44 +111,46 @@ export class BlingAuthService {
       };
     }
 
-    if (storages.length) {
+    // Delete expired tokens for this integration
+    const expiredTokens = storages.filter((old) => {
+      const meta = old.get('meta') as TokenMetadata;
+      return meta.integrationId === integrationId;
+    });
+
+    if (expiredTokens.length) {
       this.logger.log(
-        `Deleting old metadata: ${storages.length}, ${storages.map((old) => old.id.toString())}`,
+        `Deleting old metadata: ${expiredTokens.length}, ${expiredTokens.map((old) => old.id.toString())}`,
       );
 
       await this.metadataRepository.delete(
-        storages.map((old) => old.id.toString()),
+        expiredTokens.map((old) => old.id.toString()),
       );
     }
 
-    const auth = await this.metadataRepository.find(
-      authKey,
-      this.METADATA_PROVIDER,
-      { company: companyId },
-    );
-
-    if (!auth.length) {
-      this.logger.log(`No auth found for companyId: ${companyId}`);
-
-      return { token: '', expiresAt: new Date(), diff: false };
-    }
-
-    const meta = auth[0];
-
+    // Get credentials from Integration
+    const credentials = integration.credentials<IntegrationCredentials>();
     const {
       clientId,
       clientSecret,
       refreshToken,
       code,
-      expiresAt: metaExpiresAt,
-      ...orthers
-    } = meta.get('meta') as BlingAuthClient;
+      expiresAt: credExpiresAt,
+      ...others
+    } = credentials;
 
-    const generateExpiresAt = new Date(metaExpiresAt || 0);
-
-    if (!metaExpiresAt || generateExpiresAt < now) {
+    if (!clientId || !clientSecret) {
       this.logger.warn(
-        `Refresh Token/Authorization Code expired for companyId: ${companyId}`,
+        `Missing clientId or clientSecret for integration: ${integrationId}`,
+      );
+      return { token: '', expiresAt: new Date(), diff: false };
+    }
+
+    // Check if refresh token or code is still valid
+    const generateExpiresAt = new Date(credExpiresAt || 0);
+
+    if (!credExpiresAt || generateExpiresAt < now) {
+      this.logger.warn(
+        `Refresh Token/Authorization Code expired for integration: ${integrationId}`,
       );
       return { token: '', expiresAt: new Date(), diff: false };
     }
@@ -199,27 +195,31 @@ export class BlingAuthService {
 
       this.logger.log(`Creating new token to expires at: ${tokenExpiresAt}`);
 
-      meta.update({
-        meta: {
-          ...orthers,
-          clientId,
-          clientSecret,
-          refreshToken: data.refresh_token,
-          expiresAt: refreshExpiresAt,
-        },
+      // Update integration with new refresh token (remove code after first use)
+      integration.updateCredentials({
+        ...others,
+        clientId,
+        clientSecret,
+        refreshToken: data.refresh_token,
+        code: undefined, // Clear code after first use
+        expiresAt: refreshExpiresAt,
       });
 
-      const token = Metadata.create({
-        provider: this.METADATA_PROVIDER,
-        code: tokenKey,
+      await this.integrationRepository.save(integration);
+
+      // Create token metadata with integrationId
+      const tokenMetadata = Metadata.create({
+        provider: METADATA_PROVIDER,
+        code: METADATA_KEY_TOKEN,
         expiresAt: tokenExpiresAt,
-        meta: data,
+        meta: {
+          ...data,
+          integrationId,
+        },
         companyId: new UniqueEntityID(companyId),
       });
 
-      await this.metadataRepository.save(meta);
-
-      await this.metadataRepository.create(token);
+      await this.metadataRepository.create(tokenMetadata);
 
       return {
         token: data.access_token,
@@ -239,7 +239,6 @@ export class BlingAuthService {
         );
       } else {
         this.logger.error(`Error authenticating with bling API`);
-
         this.logger.error(error);
       }
 
@@ -247,16 +246,12 @@ export class BlingAuthService {
     }
   }
 
-  // Métodos de conveniência para diferentes tipos de conta
-  async getOrdersToken(companyId: string) {
-    return this.execute(companyId, 'orders');
-  }
-
-  async getInvoiceToken(companyId: string) {
-    return this.execute(companyId, 'invoice');
-  }
-
-  async getInventoryToken(companyId: string) {
-    return this.execute(companyId, 'inventory');
+  /**
+   * Get token for a specific integration
+   */
+  async getToken(
+    integrationId: string,
+  ): Promise<{ token: string; expiresAt: Date; diff: boolean }> {
+    return this.execute(integrationId);
   }
 }

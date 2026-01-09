@@ -1,11 +1,18 @@
 import { AppError } from '@/core/errors/app-error';
-import { MetadataRepository } from '@/domain/application/repositories';
+import { IntegrationRepository } from '@/domain/application/repositories';
 import { EnvService } from '@/infra/env/env.service';
 import { Injectable, Logger } from '@nestjs/common';
-import axios, { InternalAxiosRequestConfig } from 'axios';
+import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
 import { RouteKeys, Routes, RouteValues } from '../dtos';
 import { IFoodAuthService } from './auth.service';
+import { IFoodCredentials } from '../services/ifood-auth-integrations.service';
+
+interface GetApiParams {
+  integrationId?: string;
+  merchantId?: string;
+  companyId?: string;
+}
 
 @Injectable()
 export class IFoodService {
@@ -14,13 +21,11 @@ export class IFoodService {
   private static API = axios.create({});
 
   private readonly logger = new Logger(IFoodService.name);
-  private readonly METADATA_KEY = 'ifood-integration';
-  private readonly METADATA_PROVIDER = 'ifood';
 
   constructor(
     private envService: EnvService,
     private auth: IFoodAuthService,
-    private metadataRepository: MetadataRepository,
+    private integrationRepository: IntegrationRepository,
   ) {
     const url = this.envService.get('IFOOD_URL');
 
@@ -32,16 +37,16 @@ export class IFoodService {
   private async getStoreType(companyId?: string): Promise<'food' | 'grocery'> {
     if (!companyId) return 'food';
 
-    const metadatas = await this.metadataRepository.find(
-      this.METADATA_KEY,
-      this.METADATA_PROVIDER,
-      { company: companyId },
-    );
+    const integrations =
+      await this.integrationRepository.findByCompanyAndProvider(
+        companyId,
+        'ifood',
+      );
 
-    if (!metadatas?.length) return 'food';
+    if (!integrations?.length) return 'food';
 
-    const [metadata] = metadatas;
-    return metadata.get('meta').storeType || 'food';
+    const credentials = integrations[0].credentials<IFoodCredentials>();
+    return credentials.storeType || 'food';
   }
 
   private getTokenKey(storeType: 'food' | 'grocery'): string {
@@ -90,10 +95,56 @@ export class IFoodService {
     return api;
   }
 
-  public async getApiForCompany(companyId?: string) {
+  public async getApi(params: GetApiParams): Promise<AxiosInstance> {
+    const { integrationId, merchantId, companyId } = params;
+
+    if (integrationId) {
+      return this.getApiForIntegration(integrationId);
+    }
+
+    if (merchantId) {
+      return this.getApiByMerchantId(merchantId);
+    }
+
+    return this.getApiForCompany(companyId);
+  }
+
+  private async getApiForCompany(companyId?: string) {
     const storeType = await this.getStoreType(companyId);
 
     return this.api(storeType);
+  }
+
+  private async getApiForIntegration(
+    integrationId: string,
+  ): Promise<AxiosInstance> {
+    const integration =
+      await this.integrationRepository.findById(integrationId);
+
+    if (!integration) {
+      throw new Error(`Integration ${integrationId} not found`);
+    }
+
+    if (!integration.isActive()) {
+      throw new Error(`Integration ${integrationId} is not active`);
+    }
+
+    const credentials = integration.credentials<IFoodCredentials>();
+    return this.api(credentials.storeType || 'food');
+  }
+
+  private async getApiByMerchantId(merchantId: string): Promise<AxiosInstance> {
+    const integration = await this.integrationRepository.findByExternalId(
+      merchantId,
+      'ifood',
+    );
+
+    if (!integration) {
+      throw new Error(`Integration with merchantId ${merchantId} not found`);
+    }
+
+    const credentials = integration.credentials<IFoodCredentials>();
+    return this.api(credentials.storeType || 'food');
   }
 
   private mountUri<T extends RouteKeys>(

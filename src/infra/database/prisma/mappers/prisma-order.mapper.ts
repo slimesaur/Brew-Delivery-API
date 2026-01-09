@@ -100,6 +100,13 @@ export class PrismaOrderMapper extends Mapper<
       defaultPrisma: null,
     },
     {
+      domainKey: 'integrationId',
+      prismaKey: 'integration_id',
+      parserDomain: (value) =>
+        resolveValue(value, null, (v) => new UniqueEntityID(v)),
+      defaultPrisma: null,
+    },
+    {
       domainKey: 'latitude',
       prismaKey: 'latitude',
       parserDomain: (value: Prisma.Decimal) => value.toNumber(),

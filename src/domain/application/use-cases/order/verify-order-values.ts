@@ -59,6 +59,11 @@ export class VerifyOrderValues {
           return new BadError(
             'Produto desativado! Por favor remova do carrinho o ' +
               line.get('name'),
+            {
+              code: 'PRODUCT_NOT_FOUND',
+              lineId: line.id.toString(),
+              productName: line.get('name'),
+            },
           );
         }
 
@@ -66,6 +71,11 @@ export class VerifyOrderValues {
           return new BadError(
             'Produto desativado! Por favor remova do carrinho o ' +
               product.get('name'),
+            {
+              code: 'PRODUCT_DEACTIVATED',
+              productId: product.get('productTemplateId').toString(),
+              productName: product.get('name'),
+            },
           );
         }
 
@@ -124,7 +134,13 @@ export class VerifyOrderValues {
       fee = new Amount(freight.value.order.get('deliveryFee'));
 
       if (fee.float < 0 && order.get('longitude') && order.get('latitude'))
-        return left(new BadError('Localiação fora do raio de entrega'));
+        return left(
+          new BadError('Localização fora do raio de entrega', {
+            code: 'OUT_OF_DELIVERY_RANGE',
+            latitude: order.get('latitude'),
+            longitude: order.get('longitude'),
+          }),
+        );
     }
 
     const subtotal = listLines

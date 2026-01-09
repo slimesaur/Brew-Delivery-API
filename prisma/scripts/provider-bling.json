@@ -1,0 +1,81 @@
+[
+  [
+    {
+      "blingId": "BREW",
+      "clientId": "b0051e1174eea83ba4a21537d9e6c6c7669cb6bf",
+      "hasToken": true,
+      "depositId": 14887585010,
+      "expiresAt": "2026-01-03T12:41:47.945Z",
+      "depositName": "OPERAÇÃO CWB",
+      "clientSecret": "be7c54fa77c967180b7f5b56af741fa8ebf4bfceda75e254344767c08999",
+      "refreshToken": "62bc9e0a101d919108d46b6b55c25cf13cfc5e26",
+      "tokenExpiration": "2025-12-04T18:41:47.945Z"
+    },
+    {
+      "blingId": "BREW",
+      "clientId": "b0051e1174eea83ba4a21537d9e6c6c7669cb6bf",
+      "hasToken": true,
+      "sellerId": 15596456377,
+      "expiresAt": "2026-01-14T01:52:33.207Z",
+      "paymentId": 4589167,
+      "sellerName": "BREW",
+      "paymentName": "Conta a receber/pagar",
+      "clientSecret": "be7c54fa77c967180b7f5b56af741fa8ebf4bfceda75e254344767c08999",
+      "refreshToken": "24d3a21a0667cbee75341c495d54c9be8d8aff6b",
+      "tokenExpiration": "2025-12-04T18:41:47.973Z"
+    }
+  ],
+  [
+    {
+      "blingId": "FOOD",
+      "clientId": "12b7a058c2c94aa1fa8b0d0030b1d110b7eae253",
+      "hasToken": false,
+      "sellerId": 15596443746,
+      "expiresAt": "2026-01-14T01:20:05.682Z",
+      "paymentId": 4589167,
+      "sellerName": "FOOD",
+      "paymentName": "Conta a receber/pagar",
+      "clientSecret": "869d4477f42643179c1c938c01c50c3438a91cb939fd47f3c4c1a4214be9",
+      "refreshToken": "9be0292637721b46c6a74a3c2bfdef29a4989f55",
+      "tokenExpiration": "2025-11-03T20:36:25.304Z"
+    },
+    {
+      "blingId": "FOOD",
+      "clientId": "12b7a058c2c94aa1fa8b0d0030b1d110b7eae253",
+      "hasToken": true,
+      "depositId": 14887585010,
+      "expiresAt": "2026-01-03T12:43:50.011Z",
+      "depositName": "OPERAÇÃO CWB",
+      "clientSecret": "869d4477f42643179c1c938c01c50c3438a91cb939fd47f3c4c1a4214be9",
+      "refreshToken": "5a30f60b333aba0cf30d450a8484576f4cf138ce",
+      "tokenExpiration": "2025-12-04T18:43:50.011Z"
+    },
+    {
+      "blingId": "FOOD",
+      "clientId": "12b7a058c2c94aa1fa8b0d0030b1d110b7eae253",
+      "hasToken": true,
+      "sellerId": 15596443746,
+      "expiresAt": "2026-01-14T01:20:06.473Z",
+      "paymentId": 4589166,
+      "sellerName": "FOOD",
+      "paymentName": "Dinheiro",
+      "clientSecret": "869d4477f42643179c1c938c01c50c3438a91cb939fd47f3c4c1a4214be9",
+      "refreshToken": "88982578ca430c0bdda0843eafc8d984c3734698",
+      "tokenExpiration": "2025-12-04T18:43:33.015Z"
+    }
+  ],
+  [
+    {
+      "clientId": "32136918f25afd8a226ef411a1ace66a887ee23b",
+      "expiresAt": "2025-11-20T17:28:51.209Z",
+      "clientSecret": "3fd29bbba22fe5e4c72896c7de9567e73d2a072d2bfcefbec3240eee4e10",
+      "refreshToken": "f66fb12c86aaedbd2bf7c6dff21ba071e13b83ee"
+    },
+    {
+      "clientId": "32136918f25afd8a226ef411a1ace66a887ee23b",
+      "expiresAt": "2025-11-20T17:28:51.226Z",
+      "clientSecret": "3fd29bbba22fe5e4c72896c7de9567e73d2a072d2bfcefbec3240eee4e10",
+      "refreshToken": "01a2405ea8cea32b3139f6bab2815b008a112d0f"
+    }
+  ]
+]

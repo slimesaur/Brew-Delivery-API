@@ -6,10 +6,10 @@ import {
   Reason,
   Result,
 } from '@/domain/application/integrations';
-import { MetadataRepository } from '@/domain/application/repositories';
-import { Company, Order } from '@/domain/enterprise/entities';
+import { IntegrationRepository } from '@/domain/application/repositories';
+import { Order } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
-import axios from 'axios';
+import axios, { AxiosInstance } from 'axios';
 
 import { IFoodService } from '../auth/api.service';
 import { Events, OrderType } from '../dtos';
@@ -24,72 +24,33 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     private service: IFoodService,
     private validator: IFoodWebhookService,
     private processEvent: IFoodProccessEvent,
-    private metadataRepository: MetadataRepository,
+    private integrationRepository: IntegrationRepository,
   ) {
     super();
   }
 
-  async getCompanyStatus(_: string, company: Company): Promise<Result<any>> {
-    const metadata = await this.metadataRepository.find(
-      'ifood-integration',
-      'ifood',
-      { company: company.id.toString() },
-    );
+  private async getApiForOrder(order: Order): Promise<AxiosInstance> {
+    const integrationId = order.get('integrationId')?.toString();
 
-    if (!metadata?.length) return left(new BadError('Empresa não encontrada'));
+    if (integrationId) {
+      return this.service.getApi({ integrationId });
+    }
 
-    const { ifoodId, storeType } = metadata[0].meta();
-
-    const uri = this.service.getPath('MERCHANT_STATUS', {
-      merchantId: ifoodId,
-    });
-
-    try {
-      const { data } = await this.service.api(storeType).get(uri);
-
-      return right(data);
-    } catch (error) {
-      const parsed = this.service.tryError(uri, error);
-
-      if (parsed) left(parsed);
-
-      return left(
-        new BadError('Ops, não foi possível obter o status da empresa'),
+    // Fallback: buscar primeira integração iFood da empresa
+    const companyId = order.get('companyId').toString();
+    const integrations =
+      await this.integrationRepository.findByCompanyAndProvider(
+        companyId,
+        'ifood',
       );
+
+    if (!integrations?.length) {
+      throw new Error(`No iFood integration found for company ${companyId}`);
     }
-  }
 
-  async deleteInterruption(
-    _: string,
-    company: Company,
-    interruptionId: string,
-  ): Promise<Result> {
-    const metadata = await this.metadataRepository.find(
-      'ifood-integration',
-      'ifood',
-      { company: company.id.toString() },
-    );
-
-    if (!metadata?.length) return left(new BadError('Empresa não encontrada'));
-
-    const { ifoodId, storeType } = metadata[0].meta();
-
-    const uri = this.service.getPath('INTERRUPTION_DELETE', {
-      interruptionId: interruptionId,
-      merchantId: ifoodId,
+    return this.service.getApi({
+      integrationId: integrations[0].id.toString(),
     });
-
-    try {
-      await this.service.api(storeType).delete(uri);
-
-      return right(null);
-    } catch (error) {
-      const parsed = this.service.tryError(uri, error);
-
-      if (parsed) left(parsed);
-
-      return left(new BadError('Ops, não foi possível deletar a interrupção'));
-    }
   }
 
   async confirmOrder(_: string, order: Order): Promise<Result> {
@@ -98,9 +59,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     });
 
     try {
-      const api = await this.service.getApiForCompany(
-        order.get('companyId').toString(),
-      );
+      const api = await this.getApiForOrder(order);
       await api.post(uri);
 
       return right(null);
@@ -130,9 +89,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     if (!uri) return right(null);
 
     try {
-      const api = await this.service.getApiForCompany(
-        order.get('companyId').toString(),
-      );
+      const api = await this.getApiForOrder(order);
       await api.post(uri);
 
       return right(null);
@@ -172,9 +129,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     if (!uri) return right(null);
 
     try {
-      const api = await this.service.getApiForCompany(
-        order.get('companyId').toString(),
-      );
+      const api = await this.getApiForOrder(order);
       await api.post(uri);
 
       return right(null);
@@ -231,9 +186,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     if (!uri) return right(null);
 
     try {
-      const api = await this.service.getApiForCompany(
-        order.get('companyId').toString(),
-      );
+      const api = await this.getApiForOrder(order);
       await api.post(uri);
 
       return right(null);
@@ -255,9 +208,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     });
 
     try {
-      const api = await this.service.getApiForCompany(
-        order.get('companyId').toString(),
-      );
+      const api = await this.getApiForOrder(order);
       const { data } = await api.get(uri);
 
       return right(data);
@@ -282,9 +233,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     });
 
     try {
-      const api = await this.service.getApiForCompany(
-        order.get('companyId').toString(),
-      );
+      const api = await this.getApiForOrder(order);
       await api.post(uri, reason);
 
       return right(null);
@@ -308,9 +257,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     });
 
     try {
-      const api = await this.service.getApiForCompany(
-        order.get('companyId').toString(),
-      );
+      const api = await this.getApiForOrder(order);
       await api.post(uri, data);
 
       return right(null);
@@ -334,9 +281,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     });
 
     try {
-      const api = await this.service.getApiForCompany(
-        order.get('companyId').toString(),
-      );
+      const api = await this.getApiForOrder(order);
 
       await api.post(uri, {
         reason,
@@ -365,9 +310,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     });
 
     try {
-      const api = await this.service.getApiForCompany(
-        order.get('companyId').toString(),
-      );
+      const api = await this.getApiForOrder(order);
       await api.post(uri, data);
 
       return right(null);
@@ -418,9 +361,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
         return left(new BadError('Ja foi finalizada a separação de itens'));
       }
 
-      const api = await this.service.getApiForCompany(
-        order.get('companyId').toString(),
-      );
+      const api = await this.getApiForOrder(order);
 
       if (data.quantity <= 0) {
         await api.delete(uri);
@@ -454,11 +395,8 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
   ): Promise<Result<{ data: any; code: number; redirect?: string }>> {
     const signature = headers['x-ifood-signature'];
 
-    const { status, error, event, companyId } = await this.validator.execute(
-      body,
-      rawBody,
-      signature,
-    );
+    const { status, error, event, companyId, integrationId } =
+      await this.validator.execute(body, rawBody, signature);
 
     if (status) {
       return right({ code: status, data: { error } });
@@ -466,7 +404,7 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
 
     this.logger.log(event);
 
-    const data = await this.processEvent.execute(event, companyId);
+    const data = await this.processEvent.execute(event, companyId, integrationId);
 
     return right({ code: data.status, data: { error: data.error } });
   }

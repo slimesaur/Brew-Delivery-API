@@ -3,13 +3,17 @@ import {
   OrderCompletionResult,
   OrderCompletionFeature,
 } from '@/domain/application/integrations';
-import { MetadataRepository } from '@/domain/application/repositories';
+import { IntegrationRepository } from '@/domain/application/repositories';
 import { Order } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
 import { AxiosInstance } from 'axios';
 
 import { BlingService } from '../../auth/bling.service';
-import { METADATA_KEY_ORDERS, METADATA_PROVIDER, Routes } from '../../dtos';
+import { Routes } from '../../dtos';
+import {
+  BlingAuthIntegration,
+  BlingCredentials,
+} from '../bling-auth-integration.service';
 import { BlingOrderService } from '../bling-order.service';
 
 @Injectable()
@@ -21,8 +25,9 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
 
   constructor(
     private blingService: BlingService,
-    private metadataRepository: MetadataRepository,
+    private integrationRepository: IntegrationRepository,
     private blingOrderService: BlingOrderService,
+    private blingAuthIntegration: BlingAuthIntegration,
   ) {
     this.api = this.blingService.api;
   }
@@ -31,16 +36,40 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
     order: Order,
     _feature: OrderCompletionFeature,
   ): Promise<OrderCompletionResult> {
-    const { payment, seller, blingId } = await this.getConfigs(
-      order.get('companyId').toString(),
+    const companyId = order.get('companyId').toString();
+
+    // Get integration for this company with orders module
+    const integration = await this.blingAuthIntegration.getIntegrationForModule(
+      companyId,
+      'orders',
+    );
+
+    if (!integration) {
+      return {
+        success: false,
+        order,
+        message: 'No Bling integration with orders module found',
+      };
+    }
+
+    const integrationId = integration.id.toString();
+    const { payment, seller, blingId } = this.getConfigsFromIntegration(
+      integration.credentials<BlingCredentials>(),
+      integrationId,
     );
 
     try {
       const metadataKey = blingId ? `bling:${blingId}` : this.code;
 
-      const token = await this.blingService.getOrdersToken(
-        order.get('companyId')!.toString(),
-      );
+      const token = await this.blingService.getToken(integrationId);
+
+      if (!token.token) {
+        return {
+          success: false,
+          order,
+          message: 'No valid token for Bling orders',
+        };
+      }
 
       // Get or create order in Bling
       const result = await this.blingOrderService.getOrCreateBlingOrder(
@@ -48,7 +77,7 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
         { payment, seller, blingId },
         metadataKey,
         token.token,
-        'orders',
+        integrationId,
       );
 
       const updatedOrder = result.value;
@@ -235,38 +264,20 @@ export class BlingOrderIntegration implements OrderCompletionIntegration {
     }
   }
 
-  private async getConfigs(companyId: string) {
-    try {
-      const metadatas = await this.metadataRepository.find(
-        METADATA_KEY_ORDERS,
-        METADATA_PROVIDER,
-        { company: companyId },
-      );
-
-      if (!metadatas.length) throw new Error('Not found valid configs');
-
-      const metadata = metadatas[0];
-
-      const meta = metadata.get('meta') || {};
-
-      return {
-        seller: {
-          id: meta?.sellerId || -1,
-          name: meta?.sellerName || '',
-        },
-        payment: {
-          id: meta?.paymentId || -1,
-          name: meta?.paymentName || '',
-        },
-        blingId: meta?.blingId || this.code,
-      };
-    } catch (error) {
-      this.logger.error(`Error getting configs: ${error}`);
-      return {
-        seller: { id: -1, name: '' },
-        payment: { id: -1, name: '' },
-        blingId: this.code,
-      };
-    }
+  private getConfigsFromIntegration(
+    credentials: BlingCredentials,
+    integrationId: string,
+  ) {
+    return {
+      seller: {
+        id: credentials?.sellerId || -1,
+        name: credentials?.sellerName || '',
+      },
+      payment: {
+        id: credentials?.paymentId || -1,
+        name: credentials?.paymentName || '',
+      },
+      blingId: credentials?.blingId || integrationId,
+    };
   }
 }

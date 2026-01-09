@@ -28,5 +28,6 @@ export * from './product-template';
 export * from './user';
 export * from './entity-identifier';
 export * from './freight';
+export * from './integration';
 export * from './metadata';
 export * from './sequence';

@@ -38,6 +38,10 @@ const providers: ClassProvider[] = [
     provide: R.EntityIdentifiersRepository,
     useClass: P.PrismaEntityIdentifiersRepository,
   },
+  {
+    provide: R.IntegrationRepository,
+    useClass: P.PrismaIntegrationRepository,
+  },
 ];
 
 @Module({

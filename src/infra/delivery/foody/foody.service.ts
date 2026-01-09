@@ -265,7 +265,7 @@ export class FoodyDeliveryService implements DeliveryService {
       }
 
       const isValid = await this.authIntegrations.callback({
-        provider: 'foody_delivery',
+        provider: 'foody-delivery',
         company,
         queryParams: { token },
       });

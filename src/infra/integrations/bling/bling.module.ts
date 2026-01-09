@@ -10,14 +10,15 @@ import * as Services from './services';
   imports: [EnvModule, DatabaseModule, BlingAuthModule],
   providers: [...Object.values(Services), ...Object.values(Mappers)],
   exports: [
-    Services.BlingOrdersAuthIntegration,
+    // Unified Bling integration
+    Services.BlingAuthIntegration,
+
+    // Order completion integrations
     Services.BlingOrderIntegration,
-
-    Services.BlingInventoryAuthIntegration,
     Services.BlingInventoryIntegration,
-
-    Services.BlingInvoiceAuthIntegration,
     Services.BlingInvoiceIntegration,
+
+    // Mappers
     Mappers.OrderToBlingMapper,
   ],
 })

@@ -102,17 +102,18 @@ model Company {
   ifood_id           String?
   ifood_use_delivery Boolean? @default(false)
 
-  users       User[]
-  products    ProductProduct[]
-  orders      Order[]
-  lines       OrderLine[]
-  payments    Payment[]
-  freights    Freight[]
-  metadatas   Metadata[]
-  sequences   Sequence[]
-  metrics     CompanyUserMetrics[]
-  identifiers EntityIdentifier[]
-  coupons     Coupon[]
+  users        User[]
+  products     ProductProduct[]
+  orders       Order[]
+  lines        OrderLine[]
+  payments     Payment[]
+  freights     Freight[]
+  metadatas    Metadata[]
+  sequences    Sequence[]
+  metrics      CompanyUserMetrics[]
+  identifiers  EntityIdentifier[]
+  coupons      Coupon[]
+  integrations Integration[]
 
   @@index([city, state, country])
   @@index([latitude, longitude])
@@ -377,12 +378,13 @@ model Order {
   rejected_reason  String?
   cancelled_reason String?
 
-  company_id   String
-  client_id    String?
-  created_by   String?
-  approved_by  String?
-  rejected_by  String?
-  cancelled_by String?
+  company_id     String
+  client_id      String?
+  created_by     String?
+  approved_by    String?
+  rejected_by    String?
+  cancelled_by   String?
+  integration_id String?
 
   latitude              Decimal
   longitude             Decimal
@@ -429,6 +431,7 @@ model Order {
   approvedBy  User?         @relation("ApprovedBy", fields: [approved_by], references: [id])
   rejectedBy  User?         @relation("RejectedBy", fields: [rejected_by], references: [id])
   cancelledBy User?         @relation("CancelledBy", fields: [cancelled_by], references: [id])
+  integration Integration?  @relation(fields: [integration_id], references: [id])
   lines       OrderLine[]
   payments    Payment[]
   events      OrderEvent[]
@@ -439,6 +442,7 @@ model Order {
   @@index([updated_at])
   @@index([company_id])
   @@index([client_id])
+  @@index([integration_id])
   @@map("orders")
 }
 
@@ -576,6 +580,38 @@ model Metadata {
 
   @@index([code, provider])
   @@map("metadata")
+}
+
+enum IntegrationStatus {
+  ACTIVE
+  INACTIVE
+  EXPIRED
+  ERROR
+}
+
+model Integration {
+  id          String            @id @default(uuid())
+  name        String
+  provider    String
+  status      IntegrationStatus @default(ACTIVE)
+  credentials Json
+  external_id String?
+
+  company_id String
+
+  expires_at DateTime?
+  created_at DateTime  @default(now())
+  updated_at DateTime  @default(now()) @updatedAt
+  deleted_at DateTime?
+
+  company Company @relation(fields: [company_id], references: [id])
+  orders  Order[]
+
+  @@unique([external_id, provider])
+  @@index([company_id])
+  @@index([provider, company_id])
+  @@index([external_id, provider])
+  @@map("integrations")
 }
 
 model Event {

@@ -1,12 +1,12 @@
-import { ConfigureCompanyIntegrationUseCase } from '@/domain/application/use-cases/company/integration';
+import { ExecuteIntegrationRequestUseCase } from '@/domain/application/use-cases/company/integration';
 import { Roles } from '@/infra/auth/roles';
 import { ZodValidationPipe } from '@/infra/http/pipes';
 import { Body, Controller, HttpCode, Param, Post } from '@nestjs/common';
 import { z } from 'zod';
 
 const bodySchema = z.object({
-  provider: z.string(),
-  configuration: z.record(z.unknown()),
+  action: z.string(),
+  params: z.record(z.unknown()).optional(),
 });
 
 const bodyValidationPipe = new ZodValidationPipe(bodySchema);
@@ -15,27 +15,29 @@ type BodySchema = z.infer<typeof bodySchema>;
 
 @Controller('/companies/:id/integrations')
 @Roles(['admin'])
-export class CreateCompanyIntegrationsController {
+export class IntegrationRequestController {
   constructor(
-    private readonly configureCompanyIntegration: ConfigureCompanyIntegrationUseCase,
+    private readonly executeIntegrationRequest: ExecuteIntegrationRequestUseCase,
   ) {}
 
-  @Post()
+  @Post(':integrationId/request')
   @HttpCode(200)
-  async configureIntegration(
+  async processRequest(
     @Param('id') companyId: string,
+    @Param('integrationId') integrationId: string,
     @Body(bodyValidationPipe) body: BodySchema,
   ) {
-    const result = await this.configureCompanyIntegration.execute({
+    const result = await this.executeIntegrationRequest.execute({
+      integrationId,
       companyId,
-      provider: body.provider,
-      configuration: body.configuration,
+      action: body.action,
+      params: body.params,
     });
 
     if (result.isLeft()) {
       throw result.value;
     }
 
-    return { success: result.value.success };
+    return result.value;
   }
 }

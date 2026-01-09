@@ -3,7 +3,7 @@ import {
   OrderChannelIntegration,
   Reason,
 } from '@/domain/application/integrations';
-import { Company, Order } from '@/domain/enterprise/entities';
+import { Order } from '@/domain/enterprise/entities';
 import { Injectable } from '@nestjs/common';
 
 import { IFoodChannelIntegrations } from './ifood/services/ifood-channel-integrations.service';
@@ -30,22 +30,6 @@ export class IntegrationsService extends OrderChannelIntegration {
       default:
         throw new BadFormattedError(name, ['IFOOD', 'APP', 'BACKOFFICE']);
     }
-  }
-
-  async getCompanyStatus(provider: string, company: Company) {
-    return this.getIntegration(provider).getCompanyStatus(provider, company);
-  }
-
-  async deleteInterruption(
-    provider: string,
-    company: Company,
-    interruptionId: string,
-  ) {
-    return this.getIntegration(provider).deleteInterruption(
-      provider,
-      company,
-      interruptionId,
-    );
   }
 
   async confirmOrder(provider: string, order: Order) {

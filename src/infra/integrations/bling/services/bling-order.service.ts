@@ -4,7 +4,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
 import { BlingService } from '../auth/bling.service';
-import { BlingAccountType, Pedido, Routes } from '../dtos';
+import { Pedido, Routes } from '../dtos';
 import {
   BlingAuthenticationError,
   BlingConfigurationError,
@@ -47,11 +47,11 @@ export class BlingOrderService {
     config: BlingConfig,
     metadataKey: string,
     token: string,
-    accountType: BlingAccountType,
+    integrationId: string,
   ): Promise<Either<Order, Order>> {
     try {
       if (!token) {
-        const error = new BlingAuthenticationError(accountType);
+        const error = new BlingAuthenticationError(integrationId);
         order.addEvent({
           code: 'BLING_ORDER_AUTH_ERROR',
           name: 'Bling Authentication Error',
@@ -95,6 +95,7 @@ export class BlingOrderService {
         blingCustomerId = await this.blingUserService.getOrCreateBlingCustomer(
           order,
           metadataKey,
+          integrationId,
         );
       } catch (error) {
         const { event } = this.blingService.tryError(error);
@@ -117,8 +118,7 @@ export class BlingOrderService {
       await this.fetchAndSetBlingProductIds(
         order,
         metadataKey,
-        order.get('companyId').toString(),
-        accountType,
+        integrationId,
       );
 
       const blingOrderId = await this.createBlingOrder(
@@ -175,8 +175,7 @@ export class BlingOrderService {
   async fetchAndSetBlingProductIds(
     order: Order,
     metadataKey: string,
-    companyId: string,
-    accountType: BlingAccountType,
+    integrationId: string,
   ): Promise<void> {
     try {
       const lines = order.get('lines')?.getItems() || [];
@@ -193,8 +192,7 @@ export class BlingOrderService {
       }
 
       const productsResponse = await this.blingService.getProducts(
-        companyId,
-        accountType,
+        integrationId,
         { sku: skus },
       );
 

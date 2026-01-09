@@ -44,13 +44,14 @@ export class BlingUserService {
   async getOrCreateBlingCustomer(
     order: Order,
     source: string,
+    integrationId?: string,
   ): Promise<number> {
     try {
       const type = `${EntityIdentifier.TYPES.BLING_CUSTOMER_ID}:${source}`;
       const clientId = order.get('clientId');
 
       if (!clientId) {
-        return await this.createAnonymousBlingContact(order);
+        return await this.createAnonymousBlingContact(order, integrationId);
       }
 
       // Try to find existing Bling customer ID for this user
@@ -71,7 +72,7 @@ export class BlingUserService {
       const user = await this.usersRepository.findById(clientId.toString());
 
       if (!user) {
-        return await this.createAnonymousBlingContact(order);
+        return await this.createAnonymousBlingContact(order, integrationId);
       }
 
       // Create Bling contact for the user
@@ -93,7 +94,7 @@ export class BlingUserService {
 
       const blingCustomerId = await this.createBlingContact(
         customerData,
-        order.get('companyId').toString(),
+        integrationId,
       );
 
       // Store the mapping
@@ -113,7 +114,10 @@ export class BlingUserService {
     }
   }
 
-  private async createAnonymousBlingContact(order: Order): Promise<number> {
+  private async createAnonymousBlingContact(
+    order: Order,
+    integrationId?: string,
+  ): Promise<number> {
     const customerData: CustomerData = {
       name: order.get('recipientName') || 'Cliente',
       phone: order.get('recipientPhone'),
@@ -129,10 +133,7 @@ export class BlingUserService {
       },
     };
 
-    return await this.createBlingContact(
-      customerData,
-      order.get('companyId').toString(),
-    );
+    return await this.createBlingContact(customerData, integrationId);
   }
 
   private formatPhoneToBling(phone: string | undefined): string | undefined {
@@ -196,13 +197,17 @@ export class BlingUserService {
 
   private async createBlingContact(
     customerData: CustomerData,
-    companyId: string,
+    integrationId?: string,
   ): Promise<number> {
     try {
-      const token = await this.blingService.getOrdersToken(companyId);
+      if (!integrationId) {
+        throw new BlingAuthenticationError('integrationId is required');
+      }
+
+      const token = await this.blingService.getToken(integrationId);
 
       if (!token.token) {
-        throw new BlingAuthenticationError('orders');
+        throw new BlingAuthenticationError(integrationId);
       }
 
       if (customerData.document) {

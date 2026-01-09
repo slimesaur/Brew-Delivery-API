@@ -12,11 +12,7 @@ import {
 } from '@/domain/application/integrations';
 import { Injectable } from '@nestjs/common';
 
-import {
-  BlingOrdersAuthIntegration,
-  BlingInventoryAuthIntegration,
-  BlingInvoiceAuthIntegration,
-} from './bling/services';
+import { BlingAuthIntegration } from './bling/services';
 import { FoodyDeliveryAuthIntegrations } from './foody/foody-delivery.service';
 import { IFoodAuthIntegrations } from './ifood/services';
 
@@ -26,17 +22,13 @@ export class AuthIntegrationService extends AuthIntegration {
 
   constructor(
     private ifood: IFoodAuthIntegrations,
-    private blingOrders: BlingOrdersAuthIntegration,
-    private blingInventory: BlingInventoryAuthIntegration,
-    private blingInvoice: BlingInvoiceAuthIntegration,
+    private bling: BlingAuthIntegration,
     private foodyDelivery: FoodyDeliveryAuthIntegrations,
   ) {
     super();
 
     this.intregrations.set(this.ifood.name, this.ifood);
-    this.intregrations.set(this.blingOrders.name, this.blingOrders);
-    this.intregrations.set(this.blingInventory.name, this.blingInventory);
-    this.intregrations.set(this.blingInvoice.name, this.blingInvoice);
+    this.intregrations.set(this.bling.name, this.bling);
     this.intregrations.set(this.foodyDelivery.name, this.foodyDelivery);
   }
 

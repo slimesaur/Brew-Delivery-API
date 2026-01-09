@@ -5,35 +5,12 @@ import {
   Reason,
   Result,
 } from '@/domain/application/integrations';
-import { Company, Order } from '@/domain/enterprise/entities';
+import { Order } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
 
 @Injectable()
 export class LocalChannelIntegration extends OrderChannelIntegration {
   private readonly logger = new Logger(LocalChannelIntegration.name);
-
-  async getCompanyStatus(_: string, company: Company): Promise<Result<any>> {
-    this.logger.log(
-      `Get company status for local order - Company: ${company.id.toString()}`,
-    );
-
-    return right({
-      status: 'AVAILABLE',
-      source: 'LOCAL',
-    });
-  }
-
-  async deleteInterruption(
-    _: string,
-    company: Company,
-    interruptionId: string,
-  ): Promise<Result> {
-    this.logger.log(
-      `Delete interruption for local order - Company: ${company.id.toString()}, Interruption: ${interruptionId}`,
-    );
-
-    return right(null);
-  }
 
   async confirmOrder(_: string, order: Order): Promise<Result> {
     this.logger.log(`Confirm local order - Order: ${order.id.toString()}`);

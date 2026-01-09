@@ -74,6 +74,7 @@ export interface OrderProps {
   rejectedBy?: UniqueEntityID | null;
   cancelledBy?: UniqueEntityID | null;
   companyId: UniqueEntityID;
+  integrationId?: UniqueEntityID | null;
 
   latitude: number;
   longitude: number;
@@ -180,6 +181,11 @@ export class Order extends AggregateRoot<OrderProps> {
           (id) => new UniqueEntityID(id),
         ),
         companyId: new UniqueEntityID(json.companyId),
+        integrationId: resolveValue(
+          json.integrationId,
+          null,
+          (id) => new UniqueEntityID(id),
+        ),
         deliveryFee: new Amount({ amount: json.deliveryFee || 0 }),
         discount: new Amount({ amount: json.discount || 0 }),
         subtotal: new Amount({ amount: json.subtotal || 0 }),

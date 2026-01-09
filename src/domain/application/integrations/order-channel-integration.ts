@@ -1,6 +1,6 @@
 import { Either } from '@/core/either';
 import { AppError } from '@/core/errors/app-error';
-import { Company, Order } from '@/domain/enterprise/entities';
+import { Order } from '@/domain/enterprise/entities';
 
 export interface CancelationReason {
   cancelCodeId: string;
@@ -15,17 +15,6 @@ export interface Reason {
 export type Result<T = null> = Either<AppError, T>;
 
 export abstract class OrderChannelIntegration {
-  abstract getCompanyStatus(
-    provider: string,
-    company: Company,
-  ): Promise<Result<any>>;
-
-  abstract deleteInterruption(
-    provider: string,
-    company: Company,
-    interruptionId: string,
-  ): Promise<Result>;
-
   abstract confirmOrder(provider: string, order: Order): Promise<Result>;
 
   abstract startOrderPreparation(
