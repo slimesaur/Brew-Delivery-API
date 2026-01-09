@@ -215,6 +215,40 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
     }
   }
 
+  private async getExistingInvoiceId(
+    blingOrderId: number,
+    token: string,
+  ): Promise<string | null> {
+    try {
+      const uri = this.blingService.getPath('GET_ORDER', {
+        idPedidoVenda: blingOrderId,
+      });
+
+      const { data } = await this.api.get(uri, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      const invoiceId = data?.data?.notaFiscal?.id;
+
+      if (invoiceId) {
+        this.logger.log(
+          `Bling order ${blingOrderId}: Found existing invoice ID: ${invoiceId}`,
+        );
+        return String(invoiceId);
+      }
+
+      return null;
+    } catch (error) {
+      this.logger.warn(
+        `Bling order ${blingOrderId}: Error checking existing invoice: ${error instanceof Error ? error.message : String(error)}`,
+      );
+      return null;
+    }
+  }
+
   private async launchNf(
     blingOrderId: number,
     token: string,
@@ -222,6 +256,36 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
     blingId: string,
   ): Promise<string> {
     try {
+      this.logger.log(`Bling order ${blingOrderId}: Checking for existing invoice`);
+
+      const existingInvoiceId = await this.getExistingInvoiceId(
+        blingOrderId,
+        token,
+      );
+
+      if (existingInvoiceId) {
+        this.logger.log(
+          `Bling order ${blingOrderId}: Invoice already exists (ID: ${existingInvoiceId}), fetching details only`,
+        );
+
+        order.addEvent({
+          code: 'BLING_INVOICE_ALREADY_EXISTS',
+          name: 'Invoice already exists in Bling',
+          description: `Invoice already exists with ID: ${existingInvoiceId}, skipping emission`,
+          processed: true,
+          metadata: {
+            blingId,
+            blingOrderId,
+            existingInvoiceId,
+            timestamp: new Date().toISOString(),
+          },
+        });
+
+        await this.fetchNfceDetails(order, existingInvoiceId, blingId, token);
+
+        return existingInvoiceId;
+      }
+
       this.logger.log(`Bling order ${blingOrderId}: Launching nf`);
 
       const uri = this.blingService.getPath('LAUNCH_INVOICE', {
@@ -260,6 +324,46 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
 
       return data.idNotaFiscal;
     } catch (error) {
+      const isAxiosError =
+        error &&
+        typeof error === 'object' &&
+        'response' in error &&
+        (error as any).response?.status === 400;
+
+      if (isAxiosError) {
+        this.logger.warn(
+          `Bling order ${blingOrderId}: Got 400 error, checking if invoice was created anyway`,
+        );
+
+        const existingInvoiceId = await this.getExistingInvoiceId(
+          blingOrderId,
+          token,
+        );
+
+        if (existingInvoiceId) {
+          this.logger.log(
+            `Bling order ${blingOrderId}: Invoice was created despite 400 error (ID: ${existingInvoiceId})`,
+          );
+
+          order.addEvent({
+            code: 'BLING_INVOICE_CREATED_ON_RETRY_CHECK',
+            name: 'Invoice found after 400 error',
+            description: `Invoice was created despite 400 error, ID: ${existingInvoiceId}`,
+            processed: true,
+            metadata: {
+              blingId,
+              blingOrderId,
+              existingInvoiceId,
+              timestamp: new Date().toISOString(),
+            },
+          });
+
+          await this.fetchNfceDetails(order, existingInvoiceId, blingId, token);
+
+          return existingInvoiceId;
+        }
+      }
+
       const { event } = this.blingService.tryError(error);
 
       if (event) {

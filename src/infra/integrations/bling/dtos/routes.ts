@@ -12,6 +12,7 @@ export const Routes = {
     '/Api/v3/estoques/saldos/$productId/$depositId',
   STOCK_MOVEMENT: '/Api/v3/estoque',
   ORDERS: '/Api/v3/pedidos/vendas',
+  GET_ORDER: '/Api/v3/pedidos/vendas/$idPedidoVenda',
   LAUNCH_ACCOUNTS: '/Api/v3/pedidos/vendas/$idPedidoVenda/lancar-contas',
   LAUNCH_INVOICE: '/Api/v3/pedidos/vendas/$idPedidoVenda/gerar-nfce',
   LAUNCH_STOCK: '/Api/v3/pedidos/vendas/$idPedidoVenda/lancar-estoque',
@@ -36,6 +37,7 @@ export interface RouteValues extends Record<RouteKeys, any> {
   };
   STOCK_MOVEMENT: {};
   ORDERS: {};
+  GET_ORDER: { idPedidoVenda: string | number };
   LAUNCH_ACCOUNTS: { idPedidoVenda: string | number };
   LAUNCH_INVOICE: { idPedidoVenda: string | number };
   LAUNCH_STOCK: { idPedidoVenda: string | number };
