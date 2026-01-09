@@ -382,6 +382,66 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
     }
   }
 
+  private async sendNfce(
+    order: Order,
+    nfceId: string,
+    blingId: string,
+    token: string,
+  ): Promise<void> {
+    try {
+      this.logger.log(`Sending NFCe ${nfceId} to SEFAZ`);
+
+      const uri = this.blingService.getPath('SEND_NFCE', {
+        nfceId,
+      });
+
+      const payload = {};
+
+      const { data } = await this.api.post(uri, payload, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      this.logger.log(`NFCe ${nfceId}: Sent to SEFAZ successfully`);
+
+      order.addEvent({
+        code: 'BLING_NFCE_SENT',
+        name: 'NFCe sent to SEFAZ',
+        description: `NFCe ${nfceId} sent to SEFAZ successfully`,
+        processed: true,
+        metadata: {
+          blingId,
+          nfceId,
+          payload,
+          url: uri,
+          data: data,
+          timestamp: new Date().toISOString(),
+        },
+      });
+    } catch (error) {
+      const { event } = this.blingService.tryError(error);
+
+      if (event) {
+        order.addEvent({
+          ...event,
+          name: 'Error sending NFCe to SEFAZ',
+          code: 'BLING_NFCE_SEND_ERROR',
+          metadata: {
+            ...event.metadata,
+            blingId,
+            nfceId,
+          },
+        });
+      }
+
+      this.logger.error(
+        `NFCe ${nfceId}: Error sending to SEFAZ: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+
   private async fetchNfceDetails(
     order: Order,
     nfceId: string,
@@ -409,6 +469,28 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
           `Order ${order.get('displayId')}: NFCe details response missing data field`,
         );
         return;
+      }
+
+      const needsToSend = !nfceData.xml || nfceData.situacao === 1;
+
+      if (needsToSend) {
+        this.logger.log(
+          `NFCe ${nfceId}: Needs to be sent (xml empty: ${!nfceData.xml}, situacao: ${nfceData.situacao})`,
+        );
+
+        await this.sendNfce(order, nfceId, blingId, token);
+
+        const { data: refreshedData } = await this.api.get(uri, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+
+        const refreshedNfceData = refreshedData?.data;
+        if (refreshedNfceData) {
+          Object.assign(nfceData, refreshedNfceData);
+        }
       }
 
       const linkPDF = nfceData.linkPDF;

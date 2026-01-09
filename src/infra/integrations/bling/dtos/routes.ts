@@ -17,6 +17,7 @@ export const Routes = {
   LAUNCH_INVOICE: '/Api/v3/pedidos/vendas/$idPedidoVenda/gerar-nfce',
   LAUNCH_STOCK: '/Api/v3/pedidos/vendas/$idPedidoVenda/lancar-estoque',
   GET_NFCE: '/Api/v3/nfce/$nfceId',
+  SEND_NFCE: '/Api/v3/nfce/$nfceId/enviar',
   CONTACTS: '/Api/v3/contatos',
 };
 
@@ -42,5 +43,6 @@ export interface RouteValues extends Record<RouteKeys, any> {
   LAUNCH_INVOICE: { idPedidoVenda: string | number };
   LAUNCH_STOCK: { idPedidoVenda: string | number };
   GET_NFCE: { nfceId: string | number };
+  SEND_NFCE: { nfceId: string | number };
   CONTACTS: {};
 }
