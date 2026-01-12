@@ -15,6 +15,7 @@ import { Injectable } from '@nestjs/common';
 import { BlingAuthIntegration } from './bling/services';
 import { FoodyDeliveryAuthIntegrations } from './foody/foody-delivery.service';
 import { IFoodAuthIntegrations } from './ifood/services';
+import { OpenDeliveryAuthIntegrations } from './opendelivery/services';
 
 @Injectable()
 export class AuthIntegrationService extends AuthIntegration {
@@ -24,12 +25,14 @@ export class AuthIntegrationService extends AuthIntegration {
     private ifood: IFoodAuthIntegrations,
     private bling: BlingAuthIntegration,
     private foodyDelivery: FoodyDeliveryAuthIntegrations,
+    private opendelivery: OpenDeliveryAuthIntegrations,
   ) {
     super();
 
     this.intregrations.set(this.ifood.name, this.ifood);
     this.intregrations.set(this.bling.name, this.bling);
     this.intregrations.set(this.foodyDelivery.name, this.foodyDelivery);
+    this.intregrations.set(this.opendelivery.name, this.opendelivery);
   }
 
   private getIntegration(name: string): AuthIntegration {

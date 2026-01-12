@@ -48,6 +48,7 @@ export type OrderProvider =
   | 'APP'
   | 'BACKOFFICE'
   | 'IFOOD'
+  | 'OPENDELIVERY'
   | 'UBER_EATS'
   | 'RAPPI'
   | 'DELIVERY_CENTER'

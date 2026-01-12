@@ -47,7 +47,8 @@ export class FoodyDeliveryAuthIntegrations extends AuthIntegration {
 
     if (integrationId) {
       // Update existing integration
-      const integration = await this.integrationRepository.findById(integrationId);
+      const integration =
+        await this.integrationRepository.findById(integrationId);
       if (!integration) {
         this.logger.error(`Integration ${integrationId} not found`);
         return false;
@@ -190,7 +191,10 @@ export class FoodyDeliveryAuthIntegrations extends AuthIntegration {
    * Get all Foody Delivery integrations for a company
    */
   async getIntegrations(companyId: string): Promise<Integration[]> {
-    return this.integrationRepository.findByCompanyAndProvider(companyId, 'foody-delivery');
+    return this.integrationRepository.findByCompanyAndProvider(
+      companyId,
+      'foody-delivery',
+    );
   }
 
   /**

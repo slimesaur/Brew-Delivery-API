@@ -1,6 +1,5 @@
 import { AppModule } from '@/infra/app.module';
 import { DatabaseModule } from '@/infra/database/database.module';
-import { PrismaService } from '@/infra/database/prisma/prisma.service';
 import { AppErrorFilter } from '@/infra/errors/app-error-filter';
 import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
@@ -12,7 +11,6 @@ import { UserFactory } from 'test/factories/make-user';
 
 describe('Get Coupons (E2E)', () => {
   let app: INestApplication;
-  let prisma: PrismaService;
   let userFactory: UserFactory;
   let couponFactory: CouponFactory;
   let companyFactory: CompanyFactory;
@@ -28,7 +26,6 @@ describe('Get Coupons (E2E)', () => {
 
     app.useGlobalFilters(new AppErrorFilter());
 
-    prisma = moduleRef.get(PrismaService);
     userFactory = moduleRef.get(UserFactory);
     couponFactory = moduleRef.get(CouponFactory);
     companyFactory = moduleRef.get(CompanyFactory);

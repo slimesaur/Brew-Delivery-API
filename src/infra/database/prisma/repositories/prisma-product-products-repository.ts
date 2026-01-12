@@ -41,7 +41,9 @@ export class PrismaProductProductsRepository
   }
 
   async findMany(params: PaginationProductProductParams) {
-    const { limit, page, search, filter, sort, company } = new PaginationParams(params);
+    const { limit, page, search, filter, sort, company } = new PaginationParams(
+      params,
+    );
 
     const sku = (
       Array.isArray(filter?.sku) ? filter.sku : [filter?.sku]

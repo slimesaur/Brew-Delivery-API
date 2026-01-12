@@ -8,27 +8,37 @@ import { Injectable } from '@nestjs/common';
 
 import { IFoodChannelIntegrations } from './ifood/services/ifood-channel-integrations.service';
 import { LocalChannelIntegration } from './local/local-channel-integration.service';
+import { OpenDeliveryChannelIntegrations } from './opendelivery/services/opendelivery-channel-integrations.service';
 
 @Injectable()
 export class IntegrationsService extends OrderChannelIntegration {
   constructor(
     private ifood: IFoodChannelIntegrations,
     private local: LocalChannelIntegration,
+    private opendelivery: OpenDeliveryChannelIntegrations,
   ) {
     super();
   }
 
   private getIntegration(name: string): OrderChannelIntegration {
-    switch (name) {
+    switch (name.toUpperCase()) {
       case 'IFOOD':
         return this.ifood;
+
+      case 'OPENDELIVERY':
+        return this.opendelivery;
 
       case 'APP':
       case 'BACKOFFICE':
         return this.local;
 
       default:
-        throw new BadFormattedError(name, ['IFOOD', 'APP', 'BACKOFFICE']);
+        throw new BadFormattedError(name, [
+          'IFOOD',
+          'OPENDELIVERY',
+          'APP',
+          'BACKOFFICE',
+        ]);
     }
   }
 

@@ -5,8 +5,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
 import { RouteKeys, Routes, RouteValues } from '../dtos';
-import { IFoodAuthService } from './auth.service';
 import { IFoodCredentials } from '../services/ifood-auth-integrations.service';
+import { IFoodAuthService } from './auth.service';
 
 interface GetApiParams {
   integrationId?: string;

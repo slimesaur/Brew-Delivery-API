@@ -256,7 +256,9 @@ export class BlingInvoiceIntegration implements OrderCompletionIntegration {
     blingId: string,
   ): Promise<string> {
     try {
-      this.logger.log(`Bling order ${blingOrderId}: Checking for existing invoice`);
+      this.logger.log(
+        `Bling order ${blingOrderId}: Checking for existing invoice`,
+      );
 
       const existingInvoiceId = await this.getExistingInvoiceId(
         blingOrderId,

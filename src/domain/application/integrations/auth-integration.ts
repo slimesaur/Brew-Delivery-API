@@ -3,6 +3,7 @@ import { Company } from '@/domain/enterprise/entities';
 export interface AuthParams {
   provider: string;
   company?: Company;
+  integrationId?: string;
 }
 
 export interface Credentials extends AuthParams {

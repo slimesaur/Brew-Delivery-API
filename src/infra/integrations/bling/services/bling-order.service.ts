@@ -115,11 +115,7 @@ export class BlingOrderService {
 
       if (!blingCustomerId) return left(order);
 
-      await this.fetchAndSetBlingProductIds(
-        order,
-        metadataKey,
-        integrationId,
-      );
+      await this.fetchAndSetBlingProductIds(order, metadataKey, integrationId);
 
       const blingOrderId = await this.createBlingOrder(
         order,
@@ -151,9 +147,9 @@ export class BlingOrderService {
         return left(order);
       }
 
-      const integrationError = new BlingIntegrationError(
-        error instanceof Error ? error.message : 'Unknown error',
-      );
+      // const integrationError = new BlingIntegrationError(
+      //   error instanceof Error ? error.message : 'Unknown error',
+      // );
 
       order.addEvent({
         code: 'BLING_ORDER_CONFIG_ERROR',
@@ -302,7 +298,7 @@ export class BlingOrderService {
             this.logger.log(`Existing Bling order found with ID: ${order.id}`);
             return order.id;
           }
-        } catch (detailError) {
+        } catch {
           this.logger.warn(
             `Error fetching details for order ${order.id}, skipping`,
           );

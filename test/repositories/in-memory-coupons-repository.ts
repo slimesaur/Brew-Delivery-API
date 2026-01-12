@@ -141,8 +141,8 @@ export class InMemoryCouponsRepository implements CouponsRepository {
   }
 
   async updateUserReferences(
-    oldUserId: string,
-    newUserId: string,
+    _oldUserId: string,
+    _newUserId: string,
   ): Promise<void> {
     // Implementation for user reference updates if needed
   }

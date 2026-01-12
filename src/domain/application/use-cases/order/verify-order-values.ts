@@ -32,7 +32,6 @@ export class VerifyOrderValues {
     order,
     user,
     useCustomDeliveryFee,
-    isQuotation = false,
   }: VerifyOrderValuesRequest): Promise<VerifyOrderValuesResponse> {
     const listLines = order.get('lines');
 

@@ -1,5 +1,8 @@
 import { UpdateCompanyIntegrationUseCase } from '@/domain/application/use-cases/company/integration';
-import { Integration, IntegrationStatus } from '@/domain/enterprise/entities/integration';
+import {
+  Integration,
+  IntegrationStatus,
+} from '@/domain/enterprise/entities/integration';
 import { Roles } from '@/infra/auth/roles';
 import { ZodValidationPipe } from '@/infra/http/pipes';
 import { Body, Controller, HttpCode, Param, Put } from '@nestjs/common';

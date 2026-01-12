@@ -1,5 +1,4 @@
 import { Either, left, right } from '@/core/either';
-import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { BadFormattedError, ResourceNotFoundError } from '@/core/errors';
 import {
   AuthIntegration,

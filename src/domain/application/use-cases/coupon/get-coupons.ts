@@ -3,7 +3,6 @@ import { UserWithoutPermissionError } from '@/core/errors';
 import { Injectable } from '@nestjs/common';
 
 import {
-  CouponFilters,
   CouponsRepository,
   PaginatedCouponResult,
   PaginationCouponParams,

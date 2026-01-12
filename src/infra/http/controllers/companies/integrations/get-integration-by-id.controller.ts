@@ -6,9 +6,7 @@ import { Controller, Get, Param } from '@nestjs/common';
 @Controller('/companies/:id/integrations')
 @Roles(['admin'])
 export class GetIntegrationByIdController {
-  constructor(
-    private readonly getIntegrationById: GetIntegrationByIdUseCase,
-  ) {}
+  constructor(private readonly getIntegrationById: GetIntegrationByIdUseCase) {}
 
   @Get(':integrationId')
   async getIntegration(
@@ -42,7 +40,9 @@ export class GetIntegrationByIdController {
     };
   }
 
-  private maskCredentials(credentials: Record<string, any>): Record<string, any> {
+  private maskCredentials(
+    credentials: Record<string, any>,
+  ): Record<string, any> {
     const masked = { ...credentials };
     const sensitiveKeys = ['clientSecret', 'refreshToken', 'token', 'webhook'];
 

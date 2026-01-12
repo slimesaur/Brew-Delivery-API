@@ -93,7 +93,9 @@ export class BlingAuthService {
       const meta = old.get('meta') as TokenMetadata;
 
       return (
-        meta.integrationId === integrationId && oldExpiresAt && oldExpiresAt > now
+        meta.integrationId === integrationId &&
+        oldExpiresAt &&
+        oldExpiresAt > now
       );
     });
 

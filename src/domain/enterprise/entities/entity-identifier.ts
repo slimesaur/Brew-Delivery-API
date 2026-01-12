@@ -20,6 +20,7 @@ export class EntityIdentifier extends Entity<EntityIdentifierProps> {
   static readonly TYPES = {
     // User identifiers
     IFOOD_CUSTOMER_ID: 'IFOOD_CUSTOMER_ID',
+    OPENDELIVERY_CUSTOMER_ID: 'OPENDELIVERY_CUSTOMER_ID',
     CPF: 'CPF',
     EMAIL: 'EMAIL',
     PHONE: 'PHONE',
@@ -27,12 +28,14 @@ export class EntityIdentifier extends Entity<EntityIdentifierProps> {
 
     // Product identifiers
     IFOOD_PRODUCT_ID: 'IFOOD_PRODUCT_ID',
+    OPENDELIVERY_PRODUCT_ID: 'OPENDELIVERY_PRODUCT_ID',
     BLING_PRODUCT_ID: 'BLING_PRODUCT_ID',
     EXTERNAL_PRODUCT_SKU: 'EXTERNAL_PRODUCT_SKU',
     EXTERNAL_PRODUCT_EAN: 'EXTERNAL_PRODUCT_EAN',
 
     // Category identifiers
     IFOOD_CATEGORY_ID: 'IFOOD_CATEGORY_ID',
+    OPENDELIVERY_CATEGORY_ID: 'OPENDELIVERY_CATEGORY_ID',
     BLING_CATEGORY_ID: 'BLING_CATEGORY_ID',
     EXTERNAL_CATEGORY_ID: 'EXTERNAL_CATEGORY_ID',
   } as const;

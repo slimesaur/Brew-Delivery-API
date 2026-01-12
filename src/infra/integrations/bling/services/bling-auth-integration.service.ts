@@ -59,7 +59,7 @@ export class BlingAuthIntegration extends AuthIntegration {
 
   async configureCredentials(params: ConfigureBlingParams): Promise<boolean> {
     const { company, credentials, integrationId, integrationName } = params;
-    let { clientId, clientSecret, modules, ...configs } =
+    let { clientId, clientSecret, modules } =
       credentials as unknown as BlingCredentials;
 
     if (integrationId) {
@@ -92,10 +92,10 @@ export class BlingAuthIntegration extends AuthIntegration {
       }
 
       integration.setCredentials({
+        ...credentials,
         clientId,
         clientSecret,
         modules,
-        ...configs,
       });
 
       await this.integrationRepository.save(integration);
@@ -119,10 +119,10 @@ export class BlingAuthIntegration extends AuthIntegration {
         name: integrationName || `Bling - ${modules.join(', ')}`,
         provider: 'bling',
         credentials: {
+          ...credentials,
           clientId,
           clientSecret,
           modules,
-          ...configs,
         },
         externalId: clientId,
         companyId: company!.id,
@@ -137,7 +137,10 @@ export class BlingAuthIntegration extends AuthIntegration {
     return true;
   }
 
-  async isAuthenticated({ company }: AuthParams): Promise<boolean> {
+  async isAuthenticated({
+    company,
+    integrationId,
+  }: AuthParams): Promise<boolean> {
     const integrations =
       await this.integrationRepository.findByCompanyAndProvider(
         company!.id.toString(),
@@ -148,19 +151,33 @@ export class BlingAuthIntegration extends AuthIntegration {
       return false;
     }
 
-    // Check if at least one integration has a valid token
-    for (const integration of integrations) {
-      const token = await this.service.getToken(integration.id.toString());
-      if (token.token) return true;
+    if (integrationId) {
+      const integration = integrations.find(
+        (i) => i.id.toString() === integrationId,
+      );
+
+      if (integration) {
+        const token = await this.service.getToken(integration.id.toString());
+        if (token.token) return true;
+      }
+    } else {
+      for (const integration of integrations) {
+        const token = await this.service.getToken(integration.id.toString());
+        if (token.token) return true;
+      }
     }
 
     return false;
   }
 
-  async authenticate({ company }: AuthParams): Promise<AuthResponse> {
+  async authenticate({
+    company,
+    integrationId,
+  }: AuthParams): Promise<AuthResponse> {
     const isAuthenticated = await this.isAuthenticated({
       provider: 'bling',
       company: company!,
+      integrationId,
     });
 
     return { success: isAuthenticated };
@@ -226,8 +243,7 @@ export class BlingAuthIntegration extends AuthIntegration {
 
     const integration = integrations[0];
     const credentials = integration.credentials<BlingCredentials>();
-    const { clientId, clientSecret, modules, expiresAt, ...config } =
-      credentials;
+    const { clientId, clientSecret, modules, ...config } = credentials;
 
     const isConnected = await this.isAuthenticated({
       provider: 'bling',

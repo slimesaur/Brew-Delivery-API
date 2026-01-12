@@ -8,6 +8,7 @@ export const envSchema = z.object({
   PORT: z.coerce.number().optional().default(3333),
   APP_NAME: z.string().optional().default('brew'),
   APP_VERSION: z.string().optional().default('0.0.1'),
+  APP_API_URL: z.string(),
   APP_VIEW_URL: z.string(),
 
   // database

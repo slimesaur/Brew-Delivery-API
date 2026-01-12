@@ -141,7 +141,7 @@ export class OrderToBlingMapper {
       return new Amount();
     }
 
-    const { type, benefits } = metadata as Record<string, any>;
+    const { benefits } = metadata as Record<string, any>;
 
     if (!(benefits && benefits.length)) {
       return new Amount();

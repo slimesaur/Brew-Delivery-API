@@ -96,7 +96,7 @@ export class CreateCouponUseCase {
     const coupon = Coupon.create({
       name,
       code: code.toUpperCase(),
-      active: true,
+      active: active ?? active,
       type,
       description,
       fixedValue: new Amount({ amount: fixedValue, isInteger: true }),

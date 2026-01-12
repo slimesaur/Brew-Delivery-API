@@ -1,0 +1,131 @@
+# OpenDelivery Order Flow
+# Based on OpenDelivery API specification
+
+# Order Status State Machine
+#
+# Order lifecycle events follow this pattern:
+# CREATED -> CONFIRMED -> [PREPARATION_REQUESTED] -> [PREPARING] -> READY_FOR_PICKUP -> [DISPATCHED] -> [DELIVERED] -> CONCLUDED
+#
+# Notes:
+# - PREPARATION_REQUESTED: Sent for ONDEMAND orders when consumer indicates pickup
+# - PREPARING: Preparation of the order has started (optional, for TAKEOUT)
+# - DISPATCHED: Only sent when delivery is by MERCHANT
+# - DELIVERED: Only sent when sendDelivered flag is true
+# - PICKUP_AREA_ASSIGNED: For TAKEOUT orders, informs the pickup area
+# - PICKED_UP: Only for TAKEOUT orders
+
+DELIVERY:
+  MARKETPLACE_DELIVERY:
+    # When delivery is handled by the marketplace (Ordering Application)
+    - CREATED -> CONFIRMED -> READY_FOR_PICKUP -> CONCLUDED
+    - CREATED -> CANCELLED
+    - CONFIRMED -> CANCELLED
+
+  MERCHANT_DELIVERY:
+    # When delivery is handled by the merchant
+    - CREATED -> CONFIRMED -> READY_FOR_PICKUP -> DISPATCHED -> DELIVERED -> CONCLUDED
+    - CREATED -> CONFIRMED -> READY_FOR_PICKUP -> DISPATCHED -> CONCLUDED  # If sendDelivered is false
+    - CREATED -> CANCELLED
+    - CONFIRMED -> CANCELLED
+
+TAKEOUT:
+  DEFAULT:
+    # Customer picks up at the store
+    - CREATED -> CONFIRMED -> READY_FOR_PICKUP -> PICKED_UP -> CONCLUDED
+    - CREATED -> CONFIRMED -> READY_FOR_PICKUP -> CONCLUDED  # If PICKED_UP is not sent
+    - CREATED -> CANCELLED
+    - CONFIRMED -> CANCELLED
+
+  PICKUP_AREA:
+    # With designated pickup area
+    - CREATED -> CONFIRMED -> READY_FOR_PICKUP -> PICKUP_AREA_ASSIGNED -> PICKED_UP -> CONCLUDED
+    - CREATED -> CANCELLED
+    - CONFIRMED -> CANCELLED
+
+  ONDEMAND:
+    # For orders that will only be delivered when the consumer indicates pickup
+    - CREATED -> CONFIRMED -> PREPARATION_REQUESTED -> PREPARING -> READY_FOR_PICKUP -> PICKED_UP -> CONCLUDED
+    - CREATED -> CANCELLED
+    - CONFIRMED -> CANCELLED
+
+INDOOR:
+  # Customer orders while at the store
+  - CREATED -> CONFIRMED -> READY_FOR_PICKUP -> CONCLUDED
+  - CREATED -> CANCELLED
+
+# Actions available per status
+ACTIONS:
+  CREATED:
+    - confirmOrder: POST /v1/orders/{orderId}/confirm
+    - requestCancellation: POST /v1/orders/{orderId}/requestCancellation
+
+  CONFIRMED:
+    - startPreparation: POST /v1/orders/{orderId}/startPreparation  # Optional, for TAKEOUT
+    - readyForPickup: POST /v1/orders/{orderId}/readyForPickup
+    - requestCancellation: POST /v1/orders/{orderId}/requestCancellation
+
+  PREPARING:
+    - readyForPickup: POST /v1/orders/{orderId}/readyForPickup
+    - requestCancellation: POST /v1/orders/{orderId}/requestCancellation
+
+  READY_FOR_PICKUP:
+    - dispatchOrder: POST /v1/orders/{orderId}/dispatch  # Only if deliveredBy === 'MERCHANT'
+    - requestCancellation: POST /v1/orders/{orderId}/requestCancellation
+
+  DISPATCHED:
+    - deliveredOrder: POST /v1/orders/{orderId}/delivered  # Only if sendDelivered === true
+    - trackingOrder: POST /v1/orders/{orderId}/tracking
+
+# Cancellation Flows
+CANCELLATION:
+  # Cancellation initiated by Software Service (merchant)
+  SOFTWARE_SERVICE_INITIATED:
+    # Software Service sends cancellation request
+    - CANCELLATION_REQUESTED: POST /v1/orders/{orderId}/requestCancellation
+    # Possible responses from Ordering Application:
+    - CANCELLATION_REQUEST_DENIED  # Request denied by Ordering Application
+    - CANCELLED  # Request accepted, order cancelled
+
+  # Cancellation initiated by Ordering Application
+  ORDERING_APPLICATION_INITIATED:
+    # Ordering Application sends cancellation request event
+    - ORDER_CANCELLATION_REQUEST  # Received via polling/webhook
+    # Software Service must respond:
+    - acceptCancellation: POST /v1/orders/{orderId}/acceptCancellation
+    - denyCancellation: POST /v1/orders/{orderId}/denyCancellation
+    # Resulting events:
+    - CANCELLED  # If accepted
+    - CANCELLED_DENIED  # If denied by Software Service
+
+# Refund handling (can happen at any completed state)
+REFUND:
+  USER_REFUND_REQUEST:
+    ACTIONS:
+      - acceptRefund: POST /v1/orders/{orderId}/acceptRefund
+      - rejectRefund: POST /v1/orders/{orderId}/rejectRefund
+    # Resulting events:
+    RESULTS:
+      - REFUNDED  # Refund processed successfully
+      - REFUND_FAILED  # Refund processing failed
+
+# Event to Internal Code Mapping
+EVENT_MAPPING:
+  CREATED: PLC           # PLACED
+  CONFIRMED: CFM         # CONFIRMED
+  PREPARATION_REQUESTED: PRQ
+  PREPARING: PRP
+  READY_FOR_PICKUP: RTP
+  PICKUP_AREA_ASSIGNED: PAA
+  PICKUP_ONGOING: PKO
+  PICKED_UP: PKP
+  DISPATCHED: DSP
+  DELIVERED: DLV
+  CONCLUDED: CON
+  CANCELLATION_REQUESTED: CAR
+  CANCELLATION_REQUEST_DENIED: CRD
+  CANCELLED: CAN
+  ORDER_CANCELLATION_REQUEST: OCR
+  CANCELLED_DENIED: CDN
+  USER_REFUND_REQUEST: URR
+  REFUNDED: RFD
+  REFUND_FAILED: RFF

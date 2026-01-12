@@ -404,7 +404,11 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
 
     this.logger.log(event);
 
-    const data = await this.processEvent.execute(event, companyId, integrationId);
+    const data = await this.processEvent.execute(
+      event,
+      companyId,
+      integrationId,
+    );
 
     return right({ code: data.status, data: { error: data.error } });
   }

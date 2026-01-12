@@ -54,6 +54,7 @@ export class AuthenticateIntegrationUseCase {
     const result = await this.integrationsService.authenticate({
       provider: integration.get('provider'),
       company,
+      integrationId: integration.id.toString(),
     });
 
     return right(result);
