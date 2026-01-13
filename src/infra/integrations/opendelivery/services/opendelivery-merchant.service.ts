@@ -86,26 +86,28 @@ export class OpenDeliveryMerchantService {
       baseUrl += `/integrations/op`;
     }
 
-    const response = await api.put(
-      Routes.MERCHANT_ONBOARDING,
-      {
-        getMerchantURL: {
-          baseURL: `${baseUrl}/v1/merchant`,
-          apiKey: integrationId,
-        },
-        ordersWebhookURL: `${baseUrl}/v1/newEvent`,
-        [providerConfig.onboardingMerchantIdField]: onboardingMerchantId,
+    const body: Record<string, unknown> = {
+      getMerchantURL: {
+        baseURL: `${baseUrl}/v1/merchant`,
+        apiKey: integrationId,
       },
-      {
-        params: { merchantId: integration.get('externalId') },
-      },
-    );
+      ordersWebhookURL: `${baseUrl}/v1/newEvent`,
+    };
+
+    if (providerConfig.onboardingMerchantIdInBody !== false) {
+      body[providerConfig.onboardingMerchantIdField] = onboardingMerchantId;
+    }
+
+    const response = await api.put(Routes.MERCHANT_ONBOARDING, body, {
+      params: { merchantId: integration.get('externalId') },
+    });
 
     return { success: true, data: response.data };
   }
 
   /**
-   * GET /v1/merchant/{merchantId}/status
+   * GET /v1/merchant/{merchantId}/status (OpenDelivery padrão)
+   * GET /v1/merchant/merchantStatus?merchantId={id} (99)
    * Obtém status do merchant
    */
   private async getMerchantStatus(
@@ -116,12 +118,31 @@ export class OpenDeliveryMerchantService {
       return { success: false, error: 'merchantId is required' };
     }
 
-    const api = await this.openDeliveryService.getApi({ integrationId });
-    const path = this.openDeliveryService.getPath('MERCHANT_STATUS', {
-      merchantId,
-    });
+    const integration =
+      await this.integrationRepository.findById(integrationId);
+    if (!integration) {
+      return { success: false, error: 'Integration not found' };
+    }
 
-    const response = await api.get(path);
+    const credentials = integration.credentials<OpenDeliveryCredentials>();
+    const providerCode = credentials.code || 'opendelivery';
+    const providerConfig = getProviderConfig(providerCode);
+
+    const api = await this.openDeliveryService.getApi({ integrationId });
+
+    let path: string;
+    let params: Record<string, string> | undefined;
+
+    if (providerConfig.routes?.MERCHANT_STATUS) {
+      path = providerConfig.routes.MERCHANT_STATUS;
+      params = { merchantId };
+    } else {
+      path = this.openDeliveryService.getPath('MERCHANT_STATUS', {
+        merchantId,
+      });
+    }
+
+    const response = await api.get(path, { params });
 
     return { success: true, data: response.data };
   }

@@ -10,9 +10,3 @@ export { GenerateIntegrationAuthUrlUseCase } from './generate-integration-auth-u
 export { AuthenticateIntegrationUseCase } from './authenticate-integration';
 export { ExecuteIntegrationRequestUseCase } from './execute-integration-request';
 export { GetIntegrationStatusUseCase } from './get-integration-status';
-
-// Legacy use cases (kept for backward compatibility with other parts of the system)
-export { GetCompanyIntegrationsUseCase } from './get-company-integrations';
-export { ConfigureCompanyIntegrationUseCase } from './configure-company-integration';
-export { ProcessIntegrationRequestUseCase } from './process-integration-request';
-export { GetIntegrationsByProviderUseCase } from './get-integrations-by-provider';

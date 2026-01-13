@@ -1,10 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 
 import { OpenDeliveryConfigService } from '../configs';
-import { KeetaAuth } from './implementations/keeta.auth';
 import { OpenDeliveryAuth } from './implementations/opendelivery.auth';
 import {
-  IOpenDeliveryAuth,
   OpenDeliveryAuthCredentials,
   OpenDeliveryTokenResult,
 } from './implementations/types';
@@ -12,39 +10,19 @@ import {
 /**
  * OpenDelivery Authentication Service
  *
- * Facade that delegates to provider-specific auth implementations:
- * - Keeta: Global token (software-level credentials)
- * - OpenDelivery: Per-company token (multi-tenant credentials)
+ * Centralized facade for all OpenDelivery authentication.
+ * Uses a single implementation (OpenDeliveryAuth) that handles:
+ * - Global tokens (keeta): Single token for all merchants
+ * - Merchant tokens (99, opendelivery): Token per company/merchant
  */
 @Injectable()
 export class OpenDeliveryAuthService {
   private readonly logger = new Logger(OpenDeliveryAuthService.name);
-  private readonly implementations: Map<string, IOpenDeliveryAuth>;
 
   constructor(
-    private keetaAuth: KeetaAuth,
     private openDeliveryAuth: OpenDeliveryAuth,
     private configService: OpenDeliveryConfigService,
-  ) {
-    this.implementations = new Map<string, IOpenDeliveryAuth>([
-      ['keeta', this.keetaAuth],
-      ['opendelivery', this.openDeliveryAuth],
-    ]);
-  }
-
-  /**
-   * Get the auth implementation for a provider code
-   */
-  private getImplementation(code: string): IOpenDeliveryAuth {
-    const impl = this.implementations.get(code);
-    if (!impl) {
-      this.logger.warn(
-        `No auth implementation for ${code}, using opendelivery`,
-      );
-      return this.openDeliveryAuth;
-    }
-    return impl;
-  }
+  ) {}
 
   /**
    * Execute authentication flow
@@ -56,8 +34,12 @@ export class OpenDeliveryAuthService {
     expiresAt?: Date,
     force = false,
   ): Promise<OpenDeliveryTokenResult> {
-    const impl = this.getImplementation(code);
-    return impl.execute(credentials, token, expiresAt, force);
+    return this.openDeliveryAuth.execute(
+      { ...credentials, code },
+      token,
+      expiresAt,
+      force,
+    );
   }
 
   /**
@@ -67,8 +49,7 @@ export class OpenDeliveryAuthService {
     code: string,
     credentials?: OpenDeliveryAuthCredentials,
   ): Promise<string> {
-    const impl = this.getImplementation(code);
-    return impl.getClientSecret(credentials);
+    return this.openDeliveryAuth.getClientSecret({ ...credentials, code });
   }
 
   /**

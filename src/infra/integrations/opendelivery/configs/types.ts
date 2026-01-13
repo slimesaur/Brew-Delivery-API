@@ -21,6 +21,9 @@ export interface OpenDeliveryProviderConfig {
   /** Signature algorithm used */
   signatureAlgorithm: 'hmac-sha256';
 
+  /** Format of the signature output: 'base64' (default) or 'hex' */
+  signatureFormat?: 'base64' | 'hex';
+
   /** Header name for the request signature */
   signatureHeader: string;
 
@@ -34,11 +37,21 @@ export interface OpenDeliveryProviderConfig {
   onboardingMerchantIdField: string;
   /** Body parameter type for merchant ID in /v1/merchantOnboarding (e.g., 'number', 'string') */
   onboardingMerchantIdType: 'number' | 'string';
+  /** Whether to include merchantId in onboarding body (default: true). If false, only query param is used */
+  onboardingMerchantIdInBody?: boolean;
 
   /** Custom routes per provider (overrides default routes) */
   routes?: {
     MERCHANT_UPDATE?: string;
+    MERCHANT_STATUS?: string;
+    EVENTS_ACKNOWLEDGMENT?: string;
   };
+
+  /** Token scope: 'global' (single token for all) or 'merchant' (token per company/merchant) */
+  tokenScope?: 'global' | 'merchant';
+
+  /** Template for generating client_id. Supports ${clientId} and ${merchantId} placeholders */
+  clientIdTemplate?: string;
 }
 
 /**

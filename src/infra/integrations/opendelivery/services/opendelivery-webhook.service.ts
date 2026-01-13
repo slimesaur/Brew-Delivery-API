@@ -201,7 +201,7 @@ export class OpenDeliveryWebhookService {
 
   /**
    * Validate webhook signature
-   * OpenDelivery uses SHA256(body, clientSecret) -> Base64
+   * OpenDelivery uses SHA256(body, clientSecret) -> Base64 or Hex depending on provider
    */
   private async validateSignature(
     payload?: Buffer,
@@ -224,16 +224,24 @@ export class OpenDeliveryWebhookService {
         throw new Error('Client secret not configured');
       }
 
-      // Calculate expected signature: HMAC-SHA256 -> Base64
+      // Get provider config for signature format
+      const providerConfig = getProviderConfig(providerCode);
+      const signatureFormat = providerConfig.signatureFormat || 'base64';
+
+      // Calculate expected signature: HMAC-SHA256 -> Base64 or Hex
       const hmac = crypto.createHmac('sha256', secret);
       hmac.update(payload);
-      const calculatedSignature = hmac.digest('base64');
+      const calculatedSignature =
+        signatureFormat === 'hex' ? hmac.digest('hex') : hmac.digest('base64');
 
-      // Compare signatures
-      const valid = crypto.timingSafeEqual(
-        Buffer.from(calculatedSignature, 'utf8'),
-        Buffer.from(signature, 'utf8'),
-      );
+      const calculatedBuffer = Buffer.from(calculatedSignature, 'utf8');
+      const receivedBuffer = Buffer.from(signature, 'utf8');
+
+      if (calculatedBuffer.length !== receivedBuffer.length) {
+        return { valid: false, error: 'Invalid signature' };
+      }
+
+      const valid = crypto.timingSafeEqual(calculatedBuffer, receivedBuffer);
 
       return { valid, error: valid ? undefined : 'Invalid signature' };
     } catch (error: unknown) {

@@ -22,6 +22,7 @@ export const keetaConfig: OpenDeliveryProviderConfig = {
   grantType: 'app_level_token',
   onboardingMerchantIdField: 'keetaMerchantId',
   onboardingMerchantIdType: 'number',
+  tokenScope: 'global',
   routes: {
     MERCHANT_UPDATE: '/v1/merchantUpdate/$merchantId',
   },

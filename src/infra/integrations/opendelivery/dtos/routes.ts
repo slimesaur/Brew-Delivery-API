@@ -33,6 +33,7 @@ export const Routes = {
   DISPATCH_ORDER: '/v1/orders/$orderId/dispatch',
   DELIVERED_ORDER: '/v1/orders/$orderId/delivered',
   TRACKING_ORDER: '/v1/orders/$orderId/tracking',
+  VALIDATE_CODE: '/v1/orders/$orderId/validateCode',
 
   // Data Decryption (for customer data in merchant delivery)
   BATCH_DECRYPT: '/v1/batchDecrypt',
@@ -65,6 +66,7 @@ export interface RouteValues extends Record<RouteKeys, Record<string, string>> {
   DISPATCH_ORDER: { orderId: string };
   DELIVERED_ORDER: { orderId: string };
   TRACKING_ORDER: { orderId: string };
+  VALIDATE_CODE: { orderId: string };
   BATCH_DECRYPT: {};
   IMAGE_UPLOAD: {};
 }

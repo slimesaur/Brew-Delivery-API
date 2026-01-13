@@ -39,6 +39,7 @@ export class OpenDeliveryIntegrationController {
       this.logger.log(`Received webhook from opendelivery`);
       this.logger.log(`Webhook headers: ${JSON.stringify(headers)}`);
       this.logger.log(`Webhook query: ${JSON.stringify(queryParams)}`);
+      this.logger.log(`Webhook body: ${JSON.stringify(body)}`);
       if (integrationId) headers['x-integration-id'] = integrationId;
 
       const result = await this.integrationsService.webhook(

@@ -4,7 +4,7 @@ import { Metadata } from '@/domain/enterprise/entities';
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance } from 'axios';
 
-import { getProviderConfig } from '../../configs';
+import { OpenDeliveryConfigService, getProviderConfig } from '../../configs';
 import { Routes } from '../../dtos';
 import {
   IOpenDeliveryAuth,
@@ -13,21 +13,38 @@ import {
 } from './types';
 
 /**
- * OpenDelivery Authentication Implementation (Multi-Tenant)
+ * Open Delivery Authentication Implementation
  *
- * Token storage: Per company (uses companyId in metadata)
- * Credentials: Must come from Integration entity (per-company)
+ * Supports both token scopes:
+ * - global: Single token shared across all companies (keeta)
+ * - merchant: Token per merchant/company (99, opendelivery)
+ *
+ * This is the centralized auth implementation for all OpenDelivery providers.
  */
 @Injectable()
 export class OpenDeliveryAuth implements IOpenDeliveryAuth {
   private readonly METADATA_PROVIDER = 'opendelivery';
-  private readonly METADATA_CODE = 'opendelivery-auth';
   private readonly logger = new Logger(OpenDeliveryAuth.name);
 
-  constructor(private metadataRepository: MetadataRepository) {}
+  constructor(
+    private configService: OpenDeliveryConfigService,
+    private metadataRepository: MetadataRepository,
+  ) {}
 
-  private getMetadataKey(companyId: string): string {
-    return `${this.METADATA_CODE}-${companyId}`;
+  /**
+   * Generate metadata key based on token scope
+   * - Global: '{code}-auth' (single key for all)
+   * - Merchant: '{code}-auth-{identifier}' (per merchant/company)
+   */
+  private getMetadataKey(
+    code: string,
+    tokenScope: 'global' | 'merchant',
+    identifier?: string,
+  ): string {
+    if (tokenScope === 'global') {
+      return `${code}-auth`;
+    }
+    return `${code}-auth-${identifier}`;
   }
 
   private createApi(baseUrl: string): AxiosInstance {
@@ -40,32 +57,45 @@ export class OpenDeliveryAuth implements IOpenDeliveryAuth {
     expiresAt?: Date,
     force = false,
   ): Promise<OpenDeliveryTokenResult> {
-    const { clientId, clientSecret, baseUrl, companyId } = credentials;
+    const {
+      clientId,
+      clientSecret,
+      baseUrl,
+      companyId,
+      merchantId,
+      code = 'opendelivery',
+      tokenScope = 'merchant',
+    } = credentials;
 
     // Validate required credentials
-    if (!clientId || !clientSecret || !baseUrl || !companyId) {
-      this.logger.error(
-        'OpenDelivery requires all credentials (clientId, clientSecret, baseUrl, companyId)',
-      );
+    if (!clientId || !clientSecret || !baseUrl) {
+      this.logger.error(`[${code}] Missing required credentials`);
       return { token: '', expiresAt: new Date(), diff: false };
     }
+
+    const identifier = merchantId || companyId;
+    const metadataKey = this.getMetadataKey(code, tokenScope, identifier);
+    const logPrefix =
+      tokenScope === 'global' ? `[${code}]` : `[${code}:${identifier}]`;
 
     const now = new Date();
     now.setSeconds(now.getSeconds() + 5 * 60); // 5 minute buffer
 
     // Return existing token if still valid
     if (!force && token && expiresAt && expiresAt > now) {
-      this.logger.log(`[Company: ${companyId}] Token expires at: ${expiresAt}`);
+      this.logger.log(`${logPrefix} Token expires at: ${expiresAt}`);
       return { token, expiresAt, diff: false };
     }
 
-    const metadataKey = this.getMetadataKey(companyId);
+    // Query filter based on token scope
+    const queryFilter =
+      tokenScope === 'global' ? undefined : { company: companyId };
 
-    // Check for valid token in storage (filtered by company)
+    // Check for valid token in storage
     const storages = await this.metadataRepository.find(
       metadataKey,
       this.METADATA_PROVIDER,
-      { company: companyId },
+      queryFilter,
     );
 
     const hasTokenValid = storages.find((old) => {
@@ -78,22 +108,13 @@ export class OpenDeliveryAuth implements IOpenDeliveryAuth {
       const accessToken = meta.access_token;
       const storedExpiresAt = hasTokenValid.get('expiresAt') || now;
 
-      this.logger.log(
-        `[Company: ${companyId}] Token expires at: ${storedExpiresAt}`,
-      );
-
-      return {
-        token: accessToken,
-        expiresAt: storedExpiresAt,
-        diff: true,
-      };
+      this.logger.log(`${logPrefix} Token expires at: ${storedExpiresAt}`);
+      return { token: accessToken, expiresAt: storedExpiresAt, diff: true };
     }
 
-    // Clean up old tokens for this company
+    // Clean up old tokens
     if (storages.length) {
-      this.logger.log(
-        `[Company: ${companyId}] Deleting old metadata: ${storages.length}`,
-      );
+      this.logger.log(`${logPrefix} Deleting old metadata: ${storages.length}`);
       await this.metadataRepository.delete(
         storages.map((old) => old.id.toString()),
       );
@@ -101,7 +122,7 @@ export class OpenDeliveryAuth implements IOpenDeliveryAuth {
 
     // Request new token
     try {
-      const providerConfig = getProviderConfig('opendelivery');
+      const providerConfig = getProviderConfig(code);
       const api = this.createApi(baseUrl);
 
       const payload = {
@@ -110,9 +131,7 @@ export class OpenDeliveryAuth implements IOpenDeliveryAuth {
         client_secret: clientSecret,
       };
 
-      this.logger.log(
-        `[Company: ${companyId}] Authenticating with OpenDelivery API: ${Routes.AUTH}`,
-      );
+      this.logger.log(`${logPrefix} Authenticating with API: ${Routes.AUTH}`);
 
       const { data } = await api.post(Routes.AUTH, payload, {
         headers: { 'Content-Type': 'application/json' },
@@ -121,16 +140,17 @@ export class OpenDeliveryAuth implements IOpenDeliveryAuth {
       const newExpiresAt = new Date();
       newExpiresAt.setSeconds(newExpiresAt.getSeconds() + data.expires_in);
 
-      this.logger.log(
-        `[Company: ${companyId}] Creating new token expires at: ${newExpiresAt}`,
-      );
+      this.logger.log(`${logPrefix} New token expires at: ${newExpiresAt}`);
 
       const tokenMetadata = Metadata.create({
         provider: this.METADATA_PROVIDER,
         code: metadataKey,
         expiresAt: newExpiresAt,
         meta: data,
-        companyId: new UniqueEntityID(companyId),
+        companyId:
+          tokenScope === 'global' || !companyId
+            ? null
+            : new UniqueEntityID(companyId),
       });
 
       await this.metadataRepository.create(tokenMetadata);
@@ -138,19 +158,13 @@ export class OpenDeliveryAuth implements IOpenDeliveryAuth {
       return { token: data.access_token, expiresAt: newExpiresAt, diff: true };
     } catch (error) {
       if (axios.isAxiosError(error)) {
+        this.logger.error(`${logPrefix} Error authenticating: ${error.message}`);
         this.logger.error(
-          `[Company: ${companyId}] Error authenticating: ${error.message}`,
+          `${logPrefix} Error response: ${JSON.stringify(error.response?.data || {})}`,
         );
-        this.logger.error(
-          `[Company: ${companyId}] Error response: ${JSON.stringify(error.response?.data || {})}`,
-        );
-        this.logger.error(
-          `[Company: ${companyId}] Error status: ${error.response?.status}`,
-        );
+        this.logger.error(`${logPrefix} Error status: ${error.response?.status}`);
       } else {
-        this.logger.error(
-          `[Company: ${companyId}] Error authenticating with OpenDelivery API`,
-        );
+        this.logger.error(`${logPrefix} Error authenticating`);
         this.logger.error(error);
       }
 
@@ -161,6 +175,13 @@ export class OpenDeliveryAuth implements IOpenDeliveryAuth {
   async getClientSecret(
     credentials?: OpenDeliveryAuthCredentials,
   ): Promise<string> {
-    return credentials?.clientSecret || '';
+    if (credentials?.clientSecret) {
+      return credentials.clientSecret;
+    }
+    if (credentials?.code) {
+      const secret = await this.configService.getClientSecret(credentials.code);
+      return secret || '';
+    }
+    return '';
   }
 }

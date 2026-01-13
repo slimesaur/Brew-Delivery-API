@@ -14,6 +14,19 @@ import {
 } from './index';
 
 /**
+ * Resolved credentials for authentication with token scope information
+ */
+export interface ResolvedAuthCredentials {
+  clientId: string;
+  clientSecret: string;
+  baseUrl: string;
+  companyId?: string;
+  merchantId?: string;
+  code: string;
+  tokenScope: 'global' | 'merchant';
+}
+
+/**
  * Service for managing Open Delivery configurations
  *
  * Configuration hierarchy:
@@ -156,5 +169,80 @@ export class OpenDeliveryConfigService {
     // Priority 2: Use global config secret
     const globalConfig = await this.getGlobalConfig(providerCode);
     return globalConfig?.clientSecret || null;
+  }
+
+  /**
+   * Resolve credentials for authentication
+   *
+   * Handles different credential strategies:
+   * - opendelivery: All credentials from Integration entity
+   * - 99: Global credentials with clientId template (${clientId}_${merchantId})
+   * - keeta: Global credentials, single token for all
+   *
+   * @param providerCode - The provider code (e.g., 'keeta', '99', 'opendelivery')
+   * @param integrationData - Data from Integration entity
+   */
+  async resolveAuthCredentials(
+    providerCode: string,
+    integrationData?: {
+      companyId?: string;
+      merchantId?: string;
+      clientId?: string;
+      clientSecret?: string;
+      baseUrl?: string;
+    },
+  ): Promise<ResolvedAuthCredentials | null> {
+    const providerConfig = getProviderConfig(providerCode);
+    const tokenScope = providerConfig.tokenScope || 'merchant';
+
+    // OpenDelivery: all credentials from Integration
+    if (providerCode === 'opendelivery') {
+      if (
+        !integrationData?.clientId ||
+        !integrationData?.clientSecret ||
+        !integrationData?.baseUrl
+      ) {
+        this.logger.error(
+          'Provider opendelivery requires all credentials from integration',
+        );
+        return null;
+      }
+
+      return {
+        clientId: integrationData.clientId,
+        clientSecret: integrationData.clientSecret,
+        baseUrl: integrationData.baseUrl,
+        companyId: integrationData.companyId,
+        merchantId: integrationData.merchantId,
+        code: providerCode,
+        tokenScope,
+      };
+    }
+
+    // Providers with global credentials (keeta, 99)
+    const globalConfig = await this.getGlobalConfig(providerCode);
+    if (!globalConfig) {
+      this.logger.error(`No global config for provider: ${providerCode}`);
+      return null;
+    }
+
+    let clientId = globalConfig.clientId;
+
+    // Apply template if configured (99 uses ${clientId}_${merchantId})
+    if (providerConfig.clientIdTemplate && integrationData?.merchantId) {
+      clientId = providerConfig.clientIdTemplate
+        .replace('${clientId}', globalConfig.clientId)
+        .replace('${merchantId}', integrationData.merchantId);
+    }
+
+    return {
+      clientId,
+      clientSecret: globalConfig.clientSecret,
+      baseUrl: globalConfig.baseUrl,
+      companyId: integrationData?.companyId,
+      merchantId: integrationData?.merchantId,
+      code: providerCode,
+      tokenScope,
+    };
   }
 }

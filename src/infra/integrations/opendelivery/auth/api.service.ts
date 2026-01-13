@@ -4,12 +4,13 @@ import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import * as crypto from 'crypto';
 
-import { OpenDeliveryConfigService, getProviderConfig } from '../configs';
-import { RouteKeys, Routes, RouteValues } from '../dtos';
 import {
-  OpenDeliveryAuthService,
-  OpenDeliveryAuthCredentials,
-} from './auth.service';
+  OpenDeliveryConfigService,
+  getProviderConfig,
+  ResolvedAuthCredentials,
+} from '../configs';
+import { RouteKeys, Routes, RouteValues } from '../dtos';
+import { OpenDeliveryAuthService } from './auth.service';
 
 interface GetApiParams {
   integrationId?: string;
@@ -30,9 +31,7 @@ export interface OpenDeliveryCredentials {
 /**
  * Internal credentials with resolved provider info
  */
-interface ResolvedCredentials extends OpenDeliveryAuthCredentials {
-  code: string;
-}
+type ResolvedCredentials = ResolvedAuthCredentials;
 
 @Injectable()
 export class OpenDeliveryService {
@@ -51,17 +50,26 @@ export class OpenDeliveryService {
   ) {}
 
   /**
-   * Get cache key for a provider
-   * - keeta: 'keeta' (global token)
-   * - opendelivery: 'od-{companyId}' (per-company token)
+   * Get cache key for a provider based on tokenScope
+   * - global: '{code}' (single token for all)
+   * - merchant: '{code}-{merchantId|companyId}' (token per merchant/company)
    */
-  private getCacheKey(code: string, companyId?: string): string {
-    if (code === 'keeta') return 'keeta';
-    return `od-${companyId}`;
+  private getCacheKey(
+    code: string,
+    companyId?: string,
+    merchantId?: string,
+  ): string {
+    const config = getProviderConfig(code);
+    const tokenScope = config.tokenScope || 'merchant';
+
+    if (tokenScope === 'global') {
+      return code;
+    }
+    return `${code}-${merchantId || companyId}`;
   }
 
   /**
-   * Get credentials from integration
+   * Get credentials from integration using centralized resolver
    */
   private async getCredentialsFromIntegration(
     integrationId?: string,
@@ -87,6 +95,7 @@ export class OpenDeliveryService {
 
     const credentials = integration.credentials<OpenDeliveryCredentials>();
     const providerCode = credentials.code || code || 'opendelivery';
+    const externalId = integration.get('externalId')?.toString();
     const companyId = integration.get('companyId')?.toString();
 
     if (!companyId) {
@@ -94,41 +103,23 @@ export class OpenDeliveryService {
       return undefined;
     }
 
-    if (providerCode === 'opendelivery') {
-      if (
-        !credentials.clientId ||
-        !credentials.clientSecret ||
-        !credentials.baseUrl
-      ) {
-        this.logger.error(
-          'Provider opendelivery requires all credentials from integration',
-        );
-        return undefined;
-      }
-      return {
+    // Use centralized credential resolver
+    const resolved = await this.configService.resolveAuthCredentials(
+      providerCode,
+      {
+        companyId,
+        merchantId: externalId,
         clientId: credentials.clientId,
         clientSecret: credentials.clientSecret,
         baseUrl: credentials.baseUrl,
-        companyId,
-        code: providerCode,
-      };
-    }
+      },
+    );
 
-    const globalCredentials =
-      await this.configService.getCredentials(providerCode);
-
-    if (!globalCredentials) {
-      this.logger.error(`No credentials for provider: ${providerCode}`);
+    if (!resolved) {
       return undefined;
     }
 
-    return {
-      clientId: globalCredentials.clientId,
-      clientSecret: globalCredentials.clientSecret,
-      baseUrl: globalCredentials.baseUrl,
-      companyId,
-      code: providerCode,
-    };
+    return resolved;
   }
 
   /**
@@ -169,12 +160,13 @@ export class OpenDeliveryService {
     credentials: ResolvedCredentials,
     config: InternalAxiosRequestConfig,
   ): Promise<InternalAxiosRequestConfig> {
-    const { code, companyId, clientSecret } = credentials;
-    const cacheKey = this.getCacheKey(code, companyId);
+    const { code, companyId, merchantId, clientSecret, tokenScope } =
+      credentials;
+    const cacheKey = this.getCacheKey(code, companyId, merchantId);
 
     const { token, expiresAt, diff } = await this.authService.execute(
       code,
-      credentials,
+      { ...credentials, tokenScope },
       OpenDeliveryService.TOKENS.get(cacheKey),
       OpenDeliveryService.EXPIRES_AT.get(cacheKey),
       false,
@@ -282,19 +274,17 @@ export class OpenDeliveryService {
       }
     }
 
-    // Default to keeta if specified or no code
-    if (code === 'keeta' || !code) {
-      const globalConfig = await this.configService.getGlobalConfig('keeta');
-      if (!globalConfig) {
-        throw new Error('Keeta not configured');
+    // Default to global providers (keeta, 99) if specified or no code
+    if (code === 'keeta' || code === '99' || !code) {
+      const providerCode = code || 'keeta';
+      const resolved =
+        await this.configService.resolveAuthCredentials(providerCode);
+
+      if (!resolved) {
+        throw new Error(`${providerCode} not configured`);
       }
 
-      return this.createApi({
-        clientId: globalConfig.clientId,
-        clientSecret: globalConfig.clientSecret,
-        baseUrl: globalConfig.baseUrl,
-        code: 'keeta',
-      });
+      return this.createApi(resolved);
     }
 
     throw new Error(
@@ -348,7 +338,11 @@ export class OpenDeliveryService {
     );
 
     // Clear cache
-    const cacheKey = this.getCacheKey(credentials.code, credentials.companyId);
+    const cacheKey = this.getCacheKey(
+      credentials.code,
+      credentials.companyId,
+      credentials.merchantId,
+    );
     OpenDeliveryService.TOKENS.delete(cacheKey);
     OpenDeliveryService.EXPIRES_AT.delete(cacheKey);
 

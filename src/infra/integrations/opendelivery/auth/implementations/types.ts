@@ -10,14 +10,18 @@ export interface OpenDeliveryTokenResult {
 /**
  * Credentials for authentication
  *
- * For Keeta: companyId is optional (global token)
- * For OpenDelivery: all fields are required (per-company token)
+ * Token scope determines storage strategy:
+ * - 'global': Single token shared across all companies (keeta)
+ * - 'merchant': Token per merchant/company (99, opendelivery)
  */
 export interface OpenDeliveryAuthCredentials {
   clientId?: string;
   clientSecret?: string;
   baseUrl?: string;
   companyId?: string;
+  merchantId?: string;
+  code?: string;
+  tokenScope?: 'global' | 'merchant';
 }
 
 /**

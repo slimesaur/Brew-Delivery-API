@@ -61,6 +61,7 @@ export class ExecuteIntegrationRequestUseCase {
         company,
         action,
         params,
+        integrationId: integration.id.toString(),
       });
 
       return right(response);

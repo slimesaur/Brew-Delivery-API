@@ -1,3 +1,4 @@
+import { ninetyNineConfig } from './99.config';
 import { keetaConfig } from './keeta.config';
 import { opendeliveryConfig } from './opendelivery.config';
 import { OpenDeliveryProviderConfig } from './types';
@@ -5,7 +6,11 @@ import { OpenDeliveryProviderConfig } from './types';
 export * from './types';
 export { opendeliveryConfig } from './opendelivery.config';
 export { keetaConfig } from './keeta.config';
-export { OpenDeliveryConfigService } from './config.service';
+export { ninetyNineConfig } from './99.config';
+export {
+  OpenDeliveryConfigService,
+  ResolvedAuthCredentials,
+} from './config.service';
 
 /**
  * Map of all registered Open Delivery provider configurations
@@ -13,6 +18,7 @@ export { OpenDeliveryConfigService } from './config.service';
 export const PROVIDER_CONFIGS: Record<string, OpenDeliveryProviderConfig> = {
   opendelivery: opendeliveryConfig,
   keeta: keetaConfig,
+  '99': ninetyNineConfig,
 };
 
 /**
