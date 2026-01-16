@@ -158,11 +158,15 @@ export class OpenDeliveryAuth implements IOpenDeliveryAuth {
       return { token: data.access_token, expiresAt: newExpiresAt, diff: true };
     } catch (error) {
       if (axios.isAxiosError(error)) {
-        this.logger.error(`${logPrefix} Error authenticating: ${error.message}`);
+        this.logger.error(
+          `${logPrefix} Error authenticating: ${error.message}`,
+        );
         this.logger.error(
           `${logPrefix} Error response: ${JSON.stringify(error.response?.data || {})}`,
         );
-        this.logger.error(`${logPrefix} Error status: ${error.response?.status}`);
+        this.logger.error(
+          `${logPrefix} Error status: ${error.response?.status}`,
+        );
       } else {
         this.logger.error(`${logPrefix} Error authenticating`);
         this.logger.error(error);

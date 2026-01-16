@@ -51,15 +51,11 @@ export class Coupon extends AggregateRoot<CouponProps> {
 
   public toggle() {
     if (this.props.active) {
-      this.update({
-        active: false,
-        deletedAt: new Date(),
-      });
+      this.props.active = false;
+      this.props.deletedAt = new Date();
     } else {
-      this.update({
-        active: true,
-        deletedAt: null,
-      });
+      this.props.active = true;
+      this.props.deletedAt = null;
     }
     this.touch();
   }

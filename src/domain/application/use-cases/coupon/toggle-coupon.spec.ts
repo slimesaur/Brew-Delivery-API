@@ -67,6 +67,7 @@ describe('Toggle Coupon', () => {
 
     const coupon = makeCoupon({
       code: 'ARCHIVED',
+      active: false,
       deletedAt: new Date(),
     });
     await inMemoryCouponsRepository.create(coupon);

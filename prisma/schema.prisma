@@ -114,6 +114,7 @@ model Company {
   identifiers  EntityIdentifier[]
   coupons      Coupon[]
   integrations Integration[]
+  menus        Menu[]
 
   @@index([city, state, country])
   @@index([latitude, longitude])
@@ -180,6 +181,9 @@ model Attachment {
   products                   ProductTemplate[]
   categories_images          Category[]        @relation("ImageToAttachmnt")
   categories_selected_images Category[]        @relation("SelectedImageToAttachment")
+  menu_logos                 Menu[]            @relation("LogoToMenu")
+  menu_small_logos           Menu[]            @relation("SmallLogoToMenu")
+  menu_favicons              Menu[]            @relation("FaviconToMenu")
 
   @@map("attachments")
 }
@@ -613,6 +617,30 @@ model Integration {
   @@index([provider, company_id])
   @@index([external_id, provider])
   @@map("integrations")
+}
+
+model Menu {
+  id            String    @id @default(uuid())
+  domain        String?   @unique
+  slug          String    @unique
+  theme         Json
+  company_id    String?
+  logo_id       String?
+  small_logo_id String?
+  favicon_id    String?
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @default(now()) @updatedAt
+  deleted_at    DateTime?
+
+  company   Company?    @relation(fields: [company_id], references: [id])
+  logo      Attachment? @relation("LogoToMenu", fields: [logo_id], references: [id])
+  smallLogo Attachment? @relation("SmallLogoToMenu", fields: [small_logo_id], references: [id])
+  favicon   Attachment? @relation("FaviconToMenu", fields: [favicon_id], references: [id])
+
+  @@index([company_id])
+  @@index([slug])
+  @@index([domain])
+  @@map("menus")
 }
 
 model Event {

@@ -16,6 +16,7 @@ import {
   OrderType,
   EventMapping,
 } from '../dtos';
+import { OpenDeliveryOrderValidatorService } from '../implementations';
 import { OpenDeliveryUserService } from './opendelivery-user.service';
 
 @Injectable()
@@ -28,6 +29,7 @@ export class OpenDeliveryOrderService {
     private productsRepository: ProductTemplatesRepository,
     private userService: OpenDeliveryUserService,
     private integrationRepository: IntegrationRepository,
+    private orderValidator: OpenDeliveryOrderValidatorService,
   ) {}
 
   public async execute(
@@ -152,18 +154,23 @@ export class OpenDeliveryOrderService {
       observation: orderDetails.extraInfo || '',
       deliveryFee: new Amount({ amount: this.getDeliveryFee(orderDetails) }),
       deliveryType: deliveryType as any,
-      discount: new Amount({ amount: orderDetails.total.discount || 0 }),
-      subtotal: new Amount({ amount: orderDetails.total.itemsPrice || 0 }),
-      total: new Amount({ amount: orderDetails.total.orderAmount || 0 }),
+      discount: new Amount({ amount: orderDetails.total.discount?.value || 0 }),
+      subtotal: new Amount({
+        amount: orderDetails.total.itemsPrice?.value || 0,
+      }),
+      total: new Amount({ amount: orderDetails.total.orderAmount?.value || 0 }),
       metadata: {
         type: orderDetails.type,
         deliveryType: deliveryType,
         deliveryBy: delivery?.deliveredBy || DeliveryBy.MERCHANT,
         isScheduled: !!orderDetails.schedule,
         clientId: orderDetails.customer.id,
+        additionalFees: orderDetails.total.otherFees?.value || 0,
+        fees: orderDetails.otherFees || [],
         displayId: orderDetails.displayId,
         orderTiming: orderDetails.orderTiming,
         startDate: orderDetails.preparationStartDateTime,
+        benefits: orderDetails.discounts || [],
         pickupCode: delivery?.pickupCode || '',
         sourceAppId: orderDetails.sourceAppId,
         sendPreparing: orderDetails.sendPreparing,
@@ -207,18 +214,20 @@ export class OpenDeliveryOrderService {
         percentageDiscount: 0,
         fixedDiscount: new Amount({ amount: 0 }),
         discount: new Amount({ amount: 0 }),
-        unitPrice: new Amount({ amount: item.unitPrice }).add({
-          amount: item.optionsPrice || 0,
+        unitPrice: new Amount({ amount: item.unitPrice?.value }).add({
+          amount: item.optionsPrice?.value || 0,
         }),
-        subtotal: new Amount({ amount: item.unitPrice * item.quantity }),
-        total: new Amount({ amount: item.totalPrice }),
+        subtotal: new Amount({ amount: item.unitPrice?.value }).mul(
+          item.quantity,
+        ),
+        total: new Amount({ amount: item.totalPrice?.value }),
         metadata: {
           options:
             item.options?.map((option) => ({
               id: option.id,
               name: option.name,
               quantity: option.quantity,
-              price: new Amount({ amount: option.unitPrice }),
+              price: new Amount({ amount: option.unitPrice?.value }),
               externalCode: option.externalCode,
             })) || [],
           observations: item.specialInstructions,
@@ -231,19 +240,27 @@ export class OpenDeliveryOrderService {
       order.addPayment({
         status: payment.type === 'PREPAID' ? 'FINISHED' : 'PENDING',
         method: 'OPENDELIVERY',
-        paymentId: payment.card?.authorizationCode,
+        paymentId: payment.transaction?.authorizationCode,
         amount: new Amount({ amount: payment.value }),
         metadata: {
-          authorizationCode: payment.card?.authorizationCode,
-          acquirerDocument: payment.card?.acquirerDocument,
+          authorizationCode: payment.transaction?.authorizationCode,
+          acquirerDocument: payment.transaction?.acquirerDocument,
           changeFor: payment.changeFor,
-          brandCard: payment.card?.brand,
+          brandCard: payment.brand,
           method: payment.method,
           methodInfo: payment.methodInfo,
           currency: payment.currency,
         },
       });
     });
+
+    this.orderValidator.validateOrder(
+      order,
+      event,
+      orderDetails,
+      company,
+      integrationInfo?.code,
+    );
 
     // Dispatch creation event
     order.addDomainEvent(new OrderCreatedEvent(order));
@@ -263,10 +280,13 @@ export class OpenDeliveryOrderService {
   private getDeliveryFee(orderDetails: IOrderDetails): number {
     if (!orderDetails.otherFees) return 0;
 
-    const deliveryFee = orderDetails.otherFees.find(
+    const deliveryFee = orderDetails.otherFees.filter(
       (fee) => fee.type === 'DELIVERY_FEE',
     );
 
-    return deliveryFee?.price || 0;
+    return deliveryFee.reduce(
+      (acc, cur) => acc.add({ amount: cur.price.value }),
+      new Amount(),
+    ).float;
   }
 }

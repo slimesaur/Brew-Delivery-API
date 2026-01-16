@@ -30,11 +30,15 @@ export enum OrderTiming {
 export enum PaymentMethod {
   CREDIT = 'CREDIT',
   DEBIT = 'DEBIT',
-  PIX = 'PIX',
-  CASH = 'CASH',
   MEAL_VOUCHER = 'MEAL_VOUCHER',
   FOOD_VOUCHER = 'FOOD_VOUCHER',
   DIGITAL_WALLET = 'DIGITAL_WALLET',
+  PIX = 'PIX',
+  CASH = 'CASH',
+  CREDIT_DEBIT = 'CREDIT_DEBIT',
+  COUPON = 'COUPON',
+  REDEEM = 'REDEEM',
+  PREPAID_REDEEM = 'PREPAID_REDEEM',
   OTHER = 'OTHER',
 }
 

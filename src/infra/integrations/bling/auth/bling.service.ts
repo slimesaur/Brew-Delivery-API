@@ -1,6 +1,7 @@
 import { AppError } from '@/core/errors/app-error';
 import { IntegrationResponse } from '@/domain/application/integrations';
 import { EnvService } from '@/infra/env/env.service';
+import { setupDebugInterceptors } from '@/utils/setup-debug-interceptors-axios';
 import { Injectable, Logger } from '@nestjs/common';
 import axios from 'axios';
 
@@ -10,6 +11,7 @@ import { BlingAuthService } from './auth.service';
 @Injectable()
 export class BlingService {
   private static API = axios.create({});
+  private static DEBUG_INTERCEPTORS_ADDED = false;
 
   private readonly logger = new Logger(BlingService.name);
 
@@ -20,6 +22,16 @@ export class BlingService {
     const url = this.envService.get('BLING_URL');
 
     BlingService.API.defaults.baseURL = url;
+
+    if (!BlingService.DEBUG_INTERCEPTORS_ADDED) {
+      setupDebugInterceptors(
+        BlingService.API,
+        this.envService.get('NODE_ENV'),
+        'BLING',
+        this.logger,
+      );
+      BlingService.DEBUG_INTERCEPTORS_ADDED = true;
+    }
   }
 
   public get api() {

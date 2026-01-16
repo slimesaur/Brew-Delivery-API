@@ -22,3 +22,5 @@ export * from './prisma-metadata.mapper';
 export * from './prisma-sequence.mapper';
 export * from './prisma-coupon-detail.mapper';
 export * from './prisma-integration.mapper';
+export * from './prisma-menu.mapper';
+export * from './prisma-menu-details.mapper';

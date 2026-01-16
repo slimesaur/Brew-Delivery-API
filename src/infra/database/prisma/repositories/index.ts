@@ -16,3 +16,4 @@ export * from './prisma-sequences-repository';
 export * from './prisma-coupons-repository';
 export * from './prisma-company-user-metrics-repository';
 export * from './prisma-integration-repository';
+export * from './prisma-menus-repository';

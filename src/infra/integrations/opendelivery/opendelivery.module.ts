@@ -9,6 +9,7 @@ import { Module } from '@nestjs/common';
 
 import { OpenDeliveryAuthModule } from './auth/auth.module';
 import { OpenDeliveryConfigService } from './configs';
+import { OpenDeliveryOrderValidatorService } from './implementations';
 import * as Services from './services';
 
 @Module({
@@ -20,6 +21,7 @@ import * as Services from './services';
   ],
   providers: [
     OpenDeliveryConfigService,
+    OpenDeliveryOrderValidatorService,
     ...Object.values(Services),
     MergeUsersUseCase,
     MergeCompanyUserMetricsUseCase,

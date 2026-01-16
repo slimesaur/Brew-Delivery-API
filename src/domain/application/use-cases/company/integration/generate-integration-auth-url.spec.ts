@@ -25,6 +25,13 @@ describe('GenerateIntegrationAuthUrlUseCase', () => {
   beforeEach(() => {
     companiesRepository = new InMemoryCompaniesRepository();
     authIntegration = new MockAuthIntegration();
+    authIntegration.getNames.mockReturnValue([
+      'ifood',
+      'bling',
+      'bling-orders',
+      'bling-inventory',
+      'foody-delivery',
+    ]);
     sut = new GenerateIntegrationAuthUrlUseCase(
       companiesRepository,
       authIntegration,

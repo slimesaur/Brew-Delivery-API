@@ -3,7 +3,11 @@ import { PaginationParamsOptions } from '@/core/repositories/pagination-params';
 
 import { Banner } from '../../enterprise/entities';
 
-export type PaginationBannerParams = PaginationParamsOptions<'', ''>;
+export enum BannerFilters {
+  desactive = 'desactive',
+}
+
+export type PaginationBannerParams = PaginationParamsOptions<BannerFilters, ''>;
 export type PaginatedBannerResult = PaginatedResult<Banner>;
 
 export abstract class BannersRepository {

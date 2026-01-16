@@ -5,6 +5,7 @@ export { ApplyDiscount } from './apply-discount';
 export { CompleteOrderUseCase } from './complete-order';
 export { DispatchOrderUseCase } from './dispatch-order';
 export { FreightQuotationRequestUseCase } from './freight-quotation-request';
+export { GetClientOrdersUseCase } from './get-client-orders';
 export { GetOrdersUseCase } from './get-orders';
 export { IssueInvoiceUseCase } from './issue-invoice';
 export { ListCancellationReasonsUseCase } from './list-cancellation-reasons';

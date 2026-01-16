@@ -1,4 +1,5 @@
 import { DatabaseModule } from '@/infra/database/database.module';
+import { EnvModule } from '@/infra/env/env.module';
 import { Module } from '@nestjs/common';
 
 import { OpenDeliveryConfigService } from '../configs';
@@ -7,7 +8,7 @@ import { OpenDeliveryAuthService } from './auth.service';
 import { OpenDeliveryAuth } from './implementations/opendelivery.auth';
 
 @Module({
-  imports: [DatabaseModule],
+  imports: [DatabaseModule, EnvModule],
   providers: [
     OpenDeliveryConfigService,
     OpenDeliveryAuth,

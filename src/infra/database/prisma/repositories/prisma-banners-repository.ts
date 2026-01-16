@@ -6,9 +6,11 @@ import {
 } from '@/domain/application/repositories/banners-repository';
 import { Banner } from '@/domain/enterprise/entities/banner';
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 
 import { PrismaBannerMapper } from '../mappers';
 import { PrismaService } from '../prisma.service';
+import { applyFilters } from '../utils/apply-filters';
 
 @Injectable()
 export class PrismaBannersRepository implements BannersRepository {
@@ -32,15 +34,38 @@ export class PrismaBannersRepository implements BannersRepository {
   }
 
   async findMany(params: PaginationBannerParams) {
-    const { limit, page } = new PaginationParams(params);
+    const { limit, page, filter } = new PaginationParams(params);
+
+    const where = await applyFilters<Prisma.BannerWhereInput>({
+      appliedFiltersInput: {
+        deleted_at: filter?.desactive ? new Date() : null,
+      },
+      availableFilters: {
+        deleted_at: async (desactive) => ({
+          AND: [
+            {
+              deleted_at:
+                desactive.filter !== null
+                  ? {
+                      not: null,
+                    }
+                  : null,
+            },
+          ],
+        }),
+      },
+    });
 
     const banners = await this.prisma.banner.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
       include: {
         attachment: true,
       },
     });
 
-    const total = await this.prisma.banner.count();
+    const total = await this.prisma.banner.count({ where });
 
     const mapper = new PrismaBannerMapper();
 

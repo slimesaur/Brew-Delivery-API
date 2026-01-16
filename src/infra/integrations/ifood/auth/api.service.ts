@@ -1,6 +1,7 @@
 import { AppError } from '@/core/errors/app-error';
 import { IntegrationRepository } from '@/domain/application/repositories';
 import { EnvService } from '@/infra/env/env.service';
+import { setupDebugInterceptors } from '@/utils/setup-debug-interceptors-axios';
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 
@@ -87,6 +88,13 @@ export class IFoodService {
         'Content-Type': 'application/json',
       },
     });
+
+    setupDebugInterceptors(
+      api,
+      this.envService.get('NODE_ENV'),
+      'IFOOD',
+      this.logger,
+    );
 
     api.interceptors.request.use(async (config) => {
       return this.setupRequestInterceptor(storeType, config);

@@ -1,5 +1,7 @@
 import { AppError } from '@/core/errors/app-error';
 import { IntegrationRepository } from '@/domain/application/repositories';
+import { EnvService } from '@/infra/env/env.service';
+import { setupDebugInterceptors } from '@/utils/setup-debug-interceptors-axios';
 import { Injectable, Logger } from '@nestjs/common';
 import axios, { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import * as crypto from 'crypto';
@@ -39,7 +41,6 @@ export class OpenDeliveryService {
   private static TOKENS: Map<string, string> = new Map();
   private static EXPIRES_AT: Map<string, Date> = new Map();
   private static SECRETS: Map<string, string> = new Map();
-  private static BASE_URLS: Map<string, string> = new Map();
 
   private readonly logger = new Logger(OpenDeliveryService.name);
 
@@ -47,6 +48,7 @@ export class OpenDeliveryService {
     private configService: OpenDeliveryConfigService,
     private authService: OpenDeliveryAuthService,
     private integrationRepository: IntegrationRepository,
+    private envService: EnvService,
   ) {}
 
   /**
@@ -224,6 +226,13 @@ export class OpenDeliveryService {
       baseURL: baseUrl,
       headers: { 'Content-Type': 'application/json' },
     });
+
+    setupDebugInterceptors(
+      api,
+      this.envService.get('NODE_ENV'),
+      'OP',
+      this.logger,
+    );
 
     api.interceptors.request.use(async (config) => {
       return this.setupRequestInterceptor(credentials, config);

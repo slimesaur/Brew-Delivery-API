@@ -123,7 +123,7 @@ export class OpenDeliveryChannelIntegrations extends OrderChannelIntegration {
 
     try {
       const api = await this.getApiForOrder(order);
-      await api.post(uri);
+      await api.post(uri, {});
 
       return right(null);
     } catch (error) {

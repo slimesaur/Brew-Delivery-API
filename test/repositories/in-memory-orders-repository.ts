@@ -11,15 +11,38 @@ export class InMemoryOrdersRepository implements OrdersRepository {
   public items: Order[] = [];
 
   async findMany(params: PaginationOrderParams) {
-    const { page, limit } = new PaginationParams(params);
+    const { page, limit, filter, company } = new PaginationParams(params);
+
+    let filteredItems = this.items;
+
+    if (filter?.clientId) {
+      filteredItems = filteredItems.filter(
+        (item) => item.get('clientId')?.toString() === filter.clientId,
+      );
+    }
+
+    if (company) {
+      filteredItems = filteredItems.filter(
+        (item) => item.get('companyId')?.toString() === company,
+      );
+    }
+
+    if (filter?.status) {
+      const statuses = Array.isArray(filter.status)
+        ? filter.status
+        : [filter.status];
+      filteredItems = filteredItems.filter((item) =>
+        statuses.includes(item.get('status')),
+      );
+    }
 
     const start = (page - 1) * limit;
     const end = start + limit;
-    const data = this.items.slice(start, end);
+    const data = filteredItems.slice(start, end);
 
     return new PaginatedResult({
       data: data,
-      total: this.items.length,
+      total: filteredItems.length,
       limit: limit,
       page: page,
     });

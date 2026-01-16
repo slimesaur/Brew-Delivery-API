@@ -16,19 +16,22 @@ export interface IOrderDetails {
   id: string;
   type: OrderType;
   displayId: string;
-  sourceAppId: string;
+  sourceAppId?: string;
+  salesChannel?: string;
+  virtualBrand?: string;
+  category?: 'FOOD' | 'GROCERY' | 'DRUGSTORE' | 'PETSTORE';
   createdAt: string;
   orderTiming: OrderTiming;
   preparationStartDateTime?: string;
 
   merchant: IMerchant;
-  customer: ICustomer;
   items: IOrderItem[];
   otherFees?: IOtherFee[];
   discounts?: IDiscount[];
   total: ITotal;
   payments: IPayment;
   taxInvoice?: ITaxInvoice;
+  customer: ICustomer;
 
   delivery?: IDelivery;
   takeout?: ITakeout;
@@ -53,18 +56,23 @@ export interface IMerchant {
   name: string;
 }
 
+export interface IPrice {
+  value: number;
+  currency: string;
+}
+
 /**
  * Customer Information
  */
 export interface ICustomer {
   id: string;
   name: string;
+  documentNumber?: string;
   phone: {
     number: string;
     extension?: string;
   };
   email?: string;
-  documentNumber?: string;
   ordersCountOnMerchant: number;
 }
 
@@ -80,9 +88,13 @@ export interface IOrderItem {
   ean?: string;
   quantity: number;
   specialInstructions?: string;
-  unitPrice: number;
-  optionsPrice?: number;
-  totalPrice: number;
+  unitPrice: IPrice;
+  originalPrice?: IPrice;
+  scalePriceApplied?: boolean;
+  optionsPrice?: IPrice;
+  subtotalPrice?: IPrice;
+  totalPrice: IPrice;
+  indoor?: { productionPoint?: string };
   options?: IOrderItemOption[];
 }
 
@@ -97,8 +109,10 @@ export interface IOrderItemOption {
   unit: string;
   ean?: string;
   quantity: number;
-  unitPrice: number;
-  totalPrice: number;
+  unitPrice: IPrice;
+  originalPrice?: IPrice;
+  subtotalPrice?: IPrice;
+  totalPrice: IPrice;
   specialInstructions?: string;
 }
 
@@ -108,9 +122,9 @@ export interface IOrderItemOption {
 export interface IOtherFee {
   name: string;
   type: 'DELIVERY_FEE' | 'SERVICE_FEE' | 'TIP' | 'OTHER';
-  receivedBy: 'MARKETPLACE' | 'MERCHANT';
+  receivedBy: 'MARKETPLACE' | 'MERCHANT' | 'LOGISTIC_SERVICES';
   receiverDocument?: string;
-  price: number;
+  price: IPrice;
   observation?: string;
 }
 
@@ -118,7 +132,7 @@ export interface IOtherFee {
  * Discounts
  */
 export interface IDiscount {
-  value: number;
+  amount: IPrice;
   target: 'CART' | 'DELIVERY_FEE' | 'ITEM';
   targetId?: string;
   sponsorshipValues?: ISponsorshipValue[];
@@ -129,18 +143,18 @@ export interface IDiscount {
  */
 export interface ISponsorshipValue {
   name: string;
-  value: number;
-  description?: string;
+  amount: IPrice;
+  discountCode?: string;
 }
 
 /**
  * Order Total
  */
 export interface ITotal {
-  itemsPrice: number;
-  otherFees?: number;
-  discount?: number;
-  orderAmount: number;
+  itemsPrice: IPrice;
+  otherFees?: IPrice;
+  discount?: IPrice;
+  orderAmount: IPrice;
 }
 
 /**
@@ -158,20 +172,15 @@ export interface IPayment {
 export interface IPaymentMethod {
   value: number;
   currency: string;
-  method: PaymentMethod;
   type: PaymentType;
-  methodInfo?: string;
-  card?: IPaymentCard;
-  changeFor?: number;
-}
-
-/**
- * Payment Card Information
- */
-export interface IPaymentCard {
+  method: PaymentMethod;
   brand?: string;
-  authorizationCode?: string;
-  acquirerDocument?: string;
+  methodInfo?: string;
+  transaction?: {
+    authorizationCode?: string;
+    acquirerDocument?: string;
+  };
+  changeFor?: number;
 }
 
 /**

@@ -15,3 +15,4 @@ export * from './order-events';
 export * from './order-lines';
 export * from './integrations';
 export * from './delivery';
+export * from './menu';
