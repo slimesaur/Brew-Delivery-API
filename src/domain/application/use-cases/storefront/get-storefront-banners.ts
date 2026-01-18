@@ -4,13 +4,13 @@ import { Injectable } from '@nestjs/common';
 
 import { BannersRepository } from '../../repositories';
 
-type GetMenuBannersUseCaseResponse = Either<null, { banners: Banner[] }>;
+type GetStorefrontBannersUseCaseResponse = Either<null, { banners: Banner[] }>;
 
 @Injectable()
-export class GetMenuBannersUseCase {
+export class GetStorefrontBannersUseCase {
   constructor(private bannersRepository: BannersRepository) {}
 
-  async execute(): Promise<GetMenuBannersUseCaseResponse> {
+  async execute(): Promise<GetStorefrontBannersUseCaseResponse> {
     const result = await this.bannersRepository.findMany({
       limit: 100,
       filter: { desactive: false },

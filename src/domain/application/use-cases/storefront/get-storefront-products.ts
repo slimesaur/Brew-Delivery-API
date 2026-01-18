@@ -8,18 +8,18 @@ import {
   ProductProductsRepository,
 } from '../../repositories';
 
-interface GetMenuProductsUseCaseRequest {
+interface GetStorefrontProductsUseCaseRequest {
   companyId: string;
   categoryId?: string;
 }
 
-type GetMenuProductsUseCaseResponse = Either<
+type GetStorefrontProductsUseCaseResponse = Either<
   ResourceNotFoundError,
   { products: ProductDetails[] }
 >;
 
 @Injectable()
-export class GetMenuProductsUseCase {
+export class GetStorefrontProductsUseCase {
   constructor(
     private companiesRepository: CompaniesRepository,
     private productProductsRepository: ProductProductsRepository,
@@ -28,7 +28,7 @@ export class GetMenuProductsUseCase {
   async execute({
     companyId,
     categoryId,
-  }: GetMenuProductsUseCaseRequest): Promise<GetMenuProductsUseCaseResponse> {
+  }: GetStorefrontProductsUseCaseRequest): Promise<GetStorefrontProductsUseCaseResponse> {
     const company = await this.companiesRepository.findById(companyId);
 
     if (!company || company.isDeleted) {

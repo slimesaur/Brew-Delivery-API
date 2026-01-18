@@ -40,7 +40,6 @@ export class UploadAttachmentController {
       fileName: file.originalname,
       fileType: file.mimetype,
       body: file.buffer,
-      createNotExists: false,
     });
 
     if (result.isLeft()) {
@@ -52,7 +51,7 @@ export class UploadAttachmentController {
     const { attachment } = result.value;
 
     return {
-      attachmentId: attachment.id.toString(),
+      id: attachment.id.toString(),
       url: attachment.get('url'),
     };
   }

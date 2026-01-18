@@ -1,15 +1,15 @@
-import { GetMenuBannersUseCase } from '@/domain/application/use-cases';
+import { GetStorefrontBannersUseCase } from '@/domain/application/use-cases';
 import { Public } from '@/infra/auth/public';
 import { Controller, Get } from '@nestjs/common';
 
 @Controller('/menu/banners')
 @Public()
-export class GetMenuBannersController {
-  constructor(private getMenuBanners: GetMenuBannersUseCase) {}
+export class GetStorefrontBannersController {
+  constructor(private getStorefrontBanners: GetStorefrontBannersUseCase) {}
 
   @Get()
   async handle() {
-    const result = await this.getMenuBanners.execute();
+    const result = await this.getStorefrontBanners.execute();
 
     if (result.isLeft()) {
       throw result.value;
@@ -19,9 +19,9 @@ export class GetMenuBannersController {
       id: banner.id.toString(),
       name: banner.get('name'),
       sequence: banner.get('sequence'),
-      categoryId: banner.get('categoryId')?.toString() ?? null,
-      subCategoryId: banner.get('subCategoryId')?.toString() ?? null,
-      attachmentId: banner.get('attachmentId')?.toString() ?? null,
+      category_id: banner.get('categoryId')?.toString() ?? null,
+      sub_category_id: banner.get('subCategoryId')?.toString() ?? null,
+      attachment_url: banner.get('attachmentUrl') ?? null,
     }));
   }
 }

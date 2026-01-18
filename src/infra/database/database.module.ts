@@ -42,7 +42,7 @@ const providers: ClassProvider[] = [
     provide: R.IntegrationRepository,
     useClass: P.PrismaIntegrationRepository,
   },
-  { provide: R.MenusRepository, useClass: P.PrismaMenusRepository },
+  { provide: R.StorefrontsRepository, useClass: P.PrismaStorefrontsRepository },
 ];
 
 @Module({

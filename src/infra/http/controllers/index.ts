@@ -16,3 +16,4 @@ export * from './order-lines';
 export * from './integrations';
 export * from './delivery';
 export * from './menu';
+export * from './storefronts';

@@ -4,16 +4,16 @@ import { Injectable } from '@nestjs/common';
 
 import { CategoriesRepository } from '../../repositories';
 
-type GetMenuCategoriesUseCaseResponse = Either<
+type GetStorefrontCategoriesUseCaseResponse = Either<
   null,
   { categories: CategoryDetails[] }
 >;
 
 @Injectable()
-export class GetMenuCategoriesUseCase {
+export class GetStorefrontCategoriesUseCase {
   constructor(private categoriesRepository: CategoriesRepository) {}
 
-  async execute(): Promise<GetMenuCategoriesUseCaseResponse> {
+  async execute(): Promise<GetStorefrontCategoriesUseCaseResponse> {
     const result = await this.categoriesRepository.findMany({
       filter: { desactive: false },
       sort: { sequence: 'asc' },

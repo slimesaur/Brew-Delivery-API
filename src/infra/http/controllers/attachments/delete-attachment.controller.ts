@@ -22,7 +22,7 @@ export class DeleteAttachmentController {
     const { attachment } = result.value;
 
     return {
-      attachmentId: attachment.id.toString(),
+      id: attachment.id.toString(),
     };
   }
 }

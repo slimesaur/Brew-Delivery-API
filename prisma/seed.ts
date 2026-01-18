@@ -182,6 +182,58 @@ const productsList = [
   },
 ];
 
+// Horário de funcionamento padrão (seg-sex 9h-22h, sab 10h-22h, dom 12h-20h)
+const defaultOperatingHours = {
+  daysOfWeek: {
+    mon: [{ startHour: 9, startMin: 0, endHour: 22, endMin: 0 }],
+    tue: [{ startHour: 9, startMin: 0, endHour: 22, endMin: 0 }],
+    wed: [{ startHour: 9, startMin: 0, endHour: 22, endMin: 0 }],
+    thu: [{ startHour: 9, startMin: 0, endHour: 22, endMin: 0 }],
+    fri: [{ startHour: 9, startMin: 0, endHour: 22, endMin: 0 }],
+    sat: [{ startHour: 10, startMin: 0, endHour: 22, endMin: 0 }],
+    sun: [{ startHour: 12, startMin: 0, endHour: 20, endMin: 0 }],
+  },
+};
+
+// Horário 24h (todos os dias)
+const operatingHours24h = {
+  daysOfWeek: {
+    mon: [{ startHour: 0, startMin: 0, endHour: 23, endMin: 59 }],
+    tue: [{ startHour: 0, startMin: 0, endHour: 23, endMin: 59 }],
+    wed: [{ startHour: 0, startMin: 0, endHour: 23, endMin: 59 }],
+    thu: [{ startHour: 0, startMin: 0, endHour: 23, endMin: 59 }],
+    fri: [{ startHour: 0, startMin: 0, endHour: 23, endMin: 59 }],
+    sat: [{ startHour: 0, startMin: 0, endHour: 23, endMin: 59 }],
+    sun: [{ startHour: 0, startMin: 0, endHour: 23, endMin: 59 }],
+  },
+};
+
+// Configuração de pagamentos padrão (todos os métodos habilitados)
+const defaultPaymentSettings = {
+  methods: {
+    PIX: { enabled: true },
+    CREDIT_CARD: { enabled: true },
+    DEBIT_CARD: { enabled: true },
+    CASH: { enabled: true },
+    MEAL_VOUCHER: { enabled: false },
+    FOOD_VOUCHER: { enabled: false },
+  },
+  defaultMethod: 'PIX',
+};
+
+// Configuração de pagamentos completa (inclui vouchers)
+const fullPaymentSettings = {
+  methods: {
+    PIX: { enabled: true },
+    CREDIT_CARD: { enabled: true },
+    DEBIT_CARD: { enabled: true },
+    CASH: { enabled: true },
+    MEAL_VOUCHER: { enabled: true },
+    FOOD_VOUCHER: { enabled: true },
+  },
+  defaultMethod: 'PIX',
+};
+
 // Lista de empresas com IDs fixos
 const companiesList = [
   {
@@ -202,6 +254,8 @@ const companiesList = [
     longitude: -49.2733,
     tax: 1000, // 10%
     isOpen: true,
+    operatingHours: operatingHours24h,
+    paymentSettings: fullPaymentSettings,
   },
   {
     id: 'a2b3c4d5-e6f7-4a5b-0c1d-2e3f4a5b6c7d',
@@ -221,6 +275,8 @@ const companiesList = [
     longitude: -49.2789,
     tax: 1200, // 12%
     isOpen: true,
+    operatingHours: defaultOperatingHours,
+    paymentSettings: defaultPaymentSettings,
   },
   {
     id: 'b3c4d5e6-f7a8-4b5c-1d2e-3f4a5b6c7d8e',
@@ -240,6 +296,51 @@ const companiesList = [
     longitude: -49.2567,
     tax: 800, // 8%
     isOpen: true,
+    operatingHours: defaultOperatingHours,
+    paymentSettings: defaultPaymentSettings,
+  },
+];
+
+// Lista de storefronts com IDs fixos
+const storefrontsList = [
+  {
+    id: 'd1e2f3a4-b5c6-4d5e-9f0a-1b2c3d4e5f6a',
+    domain: 'localhost:3000',
+    slug: 'brew-center',
+    companyId: 'f1a2b3c4-d5e6-4f5a-9b0c-1d2e3f4a5b6c', // BREW
+    theme: {
+      name: 'Brew Center',
+      primaryColor: '#FF6B00',
+      secondaryColor: '#1A1A1A',
+      backgroundColor: '#FFFFFF',
+      textColor: '#333333',
+    },
+  },
+  {
+    id: 'e2f3a4b5-c6d7-4e5f-0a1b-2c3d4e5f6a7b',
+    domain: null,
+    slug: 'adega-premium',
+    companyId: 'a2b3c4d5-e6f7-4a5b-0c1d-2e3f4a5b6c7d', // ADAGA
+    theme: {
+      name: 'Adega Premium',
+      primaryColor: '#8B0000',
+      secondaryColor: '#2F2F2F',
+      backgroundColor: '#F5F5F5',
+      textColor: '#1A1A1A',
+    },
+  },
+  {
+    id: 'f3a4b5c6-d7e8-4f5a-1b2c-3d4e5f6a7b8c',
+    domain: null,
+    slug: 'express-drinks',
+    companyId: 'b3c4d5e6-f7a8-4b5c-1d2e-3f4a5b6c7d8e', // EXPR
+    theme: {
+      name: 'Express Drinks',
+      primaryColor: '#00AA00',
+      secondaryColor: '#333333',
+      backgroundColor: '#FFFFFF',
+      textColor: '#222222',
+    },
   },
 ];
 
@@ -318,6 +419,8 @@ async function main() {
         longitude: company.longitude,
         tax: company.tax,
         is_open: company.isOpen,
+        operating_hours: company.operatingHours,
+        payment_settings: company.paymentSettings,
       },
       create: {
         id: company.id,
@@ -337,6 +440,29 @@ async function main() {
         longitude: company.longitude,
         tax: company.tax,
         is_open: company.isOpen,
+        operating_hours: company.operatingHours,
+        payment_settings: company.paymentSettings,
+      },
+    });
+  }
+
+  // Processar storefronts
+  for (const storefront of storefrontsList) {
+    await prisma.storefront.upsert({
+      where: { id: storefront.id },
+      update: {
+        domain: storefront.domain,
+        slug: storefront.slug,
+        theme: storefront.theme,
+        company_id: storefront.companyId,
+      },
+      create: {
+        id: storefront.id,
+        domain: storefront.domain,
+        slug: storefront.slug,
+        theme: storefront.theme,
+        company_id: storefront.companyId,
+        multi_store_enabled: false,
       },
     });
   }
@@ -395,6 +521,30 @@ async function main() {
         sequence: product.sequence,
       },
     });
+  }
+
+  // Ativar produtos para todas as empresas (ProductProduct)
+  for (const company of companiesList) {
+    for (const product of productsList) {
+      await prisma.productProduct.upsert({
+        where: {
+          company_id_product_id: {
+            company_id: company.id,
+            product_id: product.id,
+          },
+        },
+        update: {
+          active: true,
+          price: product.standardPrice,
+        },
+        create: {
+          company_id: company.id,
+          product_id: product.id,
+          active: true,
+          price: product.standardPrice,
+        },
+      });
+    }
   }
 
   // Processar configuração de freight global

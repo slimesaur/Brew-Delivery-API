@@ -31,4 +31,4 @@ export * from './freight';
 export * from './integration';
 export * from './metadata';
 export * from './sequence';
-export * from './menu';
+export * from './storefront';

@@ -4,4 +4,7 @@ export * from './fetch-nearby-companies.controller';
 export * from './toggle-company.controller';
 export * from './toggle-status-company.controller';
 export * from './edit-company.controller';
+export * from './update-company-operating-hours.controller';
+export * from './update-company-payment-settings.controller';
+export * from './get-company-settings.controller';
 export * from './integrations';
