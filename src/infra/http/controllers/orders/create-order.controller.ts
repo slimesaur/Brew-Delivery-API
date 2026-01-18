@@ -1,6 +1,5 @@
 import { RegisterOrderUseCase } from '@/domain/application/use-cases';
 import { CouponType } from '@/domain/enterprise/entities';
-import { Roles } from '@/infra/auth/roles';
 import { CurrentUser, UserPayload } from '@/infra/http/decorators';
 import { ZodValidationPipe } from '@/infra/http/pipes';
 import { Body, Controller, HttpCode, Post } from '@nestjs/common';
@@ -85,7 +84,6 @@ const bodyValidationPipe = new ZodValidationPipe(bodySchema);
 type BodySchema = z.infer<typeof bodySchema>;
 
 @Controller('/orders')
-@Roles(['employee'])
 export class RegisterOrderController {
   constructor(private registerOrderUseCase: RegisterOrderUseCase) {}
 
@@ -100,7 +98,7 @@ export class RegisterOrderController {
     const result = await this.registerOrderUseCase.execute({
       ...order,
       createdBy: user.sub,
-      companyId: order.company_id || user.company_id,
+      companyId: order.company_id,
       latitude: order.latitude,
       longitude: order.longitude,
       provider: order.provider,
