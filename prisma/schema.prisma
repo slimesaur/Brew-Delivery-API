@@ -25,6 +25,8 @@ model User {
   total_orders       Int       @default(0)
   average_ticket     Int       @default(0)
 
+  default_address_id String?
+
   // jsonb used to store additional user data.
   // For example, the user ids of external systems.
   meta Json?
@@ -45,6 +47,8 @@ model User {
   OrderCoupon     OrderCoupon[]
   metrics         CompanyUserMetrics[]
   identifiers     EntityIdentifier[]
+  addresses       Address[]
+  defaultAddress  Address?             @relation("DefaultAddress", fields: [default_address_id], references: [id], onDelete: SetNull)
 
   @@index([phone])
   @@index([company_id])
@@ -681,4 +685,29 @@ model CompanyUserMetrics {
   @@index([user_id])
   @@index([company_id])
   @@map("company_user_metrics")
+}
+
+model Address {
+  id           String   @id @default(uuid())
+  name         String
+  address      String
+  address_num  String
+  neighborhood String
+  city         String
+  state        String
+  country      String
+  postal_code  String
+  complement   String?
+  instructions String?
+  latitude     Decimal
+  longitude    Decimal
+  user_id      String
+  created_at   DateTime @default(now())
+  updated_at   DateTime @default(now()) @updatedAt
+
+  user            User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  usersAsDefault  User[] @relation("DefaultAddress")
+
+  @@index([user_id])
+  @@map("addresses")
 }

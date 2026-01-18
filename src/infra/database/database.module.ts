@@ -6,6 +6,7 @@ import { PrismaService } from './prisma/prisma.service';
 import * as P from './prisma/repositories';
 
 const providers: ClassProvider[] = [
+  { provide: R.AddressesRepository, useClass: P.PrismaAddressesRepository },
   { provide: R.UsersRepository, useClass: P.PrismaUsersRepository },
   {
     provide: R.NotificationsRepository,

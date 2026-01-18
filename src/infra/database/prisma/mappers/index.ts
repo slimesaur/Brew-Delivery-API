@@ -1,3 +1,4 @@
+export * from './prisma-address.mapper';
 export * from './prisma-attachment.mapper';
 export * from './prisma-ban.mapper';
 export * from './prisma-banner.mapper';

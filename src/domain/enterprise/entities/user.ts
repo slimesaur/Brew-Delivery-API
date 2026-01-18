@@ -23,6 +23,7 @@ export interface UserProps {
   isEmployee?: boolean | null;
   isBlocked?: boolean | null;
   companyMetrics?: CompanyUserMetrics | null;
+  defaultAddressId?: UniqueEntityID | null;
 }
 
 export class User extends Entity<UserProps> {
@@ -101,6 +102,15 @@ export class User extends Entity<UserProps> {
 
   get companyMetrics() {
     return this.props.companyMetrics;
+  }
+
+  get defaultAddressId() {
+    return this.props.defaultAddressId ?? null;
+  }
+
+  set defaultAddressId(defaultAddressId: UniqueEntityID | null) {
+    this.props.defaultAddressId = defaultAddressId;
+    this.touch();
   }
 
   public updateGlobalMetrics(

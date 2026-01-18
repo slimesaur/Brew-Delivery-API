@@ -1,4 +1,5 @@
 export * from './value-objects';
+export * from './address';
 export * from './attachment';
 export * from './ban';
 export * from './banner';

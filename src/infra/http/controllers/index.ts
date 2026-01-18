@@ -1,4 +1,5 @@
 export * from './accounts';
+export * from './addresses';
 export * from './attachments';
 export * from './banners';
 export * from './bans';
