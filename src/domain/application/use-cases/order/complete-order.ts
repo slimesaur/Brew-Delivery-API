@@ -6,6 +6,7 @@ import {
 } from '@/core/errors';
 import { Injectable } from '@nestjs/common';
 
+import { OrderChannelIntegration } from '../../integrations';
 import { OrdersRepository, UsersRepository } from '../../repositories';
 
 interface CompleteOrderUseCaseRequest {
@@ -23,6 +24,7 @@ export class CompleteOrderUseCase {
   constructor(
     private usersRepository: UsersRepository,
     private ordersRepository: OrdersRepository,
+    private orderChannel: OrderChannelIntegration,
   ) {}
 
   async execute({
@@ -65,6 +67,15 @@ export class CompleteOrderUseCase {
         completedAt: new Date().toISOString(),
       },
     });
+
+    const result = await this.orderChannel.markOrderDelivered(
+      order.get('provider'),
+      order,
+    );
+
+    if (result.isLeft()) {
+      return left(result.value);
+    }
 
     order.finish();
 

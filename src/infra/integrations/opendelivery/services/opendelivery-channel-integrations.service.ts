@@ -101,7 +101,7 @@ export class OpenDeliveryChannelIntegrations extends OrderChannelIntegration {
 
     try {
       const api = await this.getApiForOrder(order);
-      await api.post(uri);
+      await api.post(uri, {});
     } catch (error) {
       // Ignorar erros - endpoint pode nao estar disponivel
       this.logger.debug(
@@ -185,15 +185,9 @@ export class OpenDeliveryChannelIntegrations extends OrderChannelIntegration {
   /**
    * Mark order as delivered
    * POST /v1/orders/{orderId}/delivered
-   * Only for MERCHANT delivery when sendDelivered is true
    */
   async markOrderDelivered(_: string, order: Order): Promise<Result> {
     const metadata = order.get('metadata') || {};
-
-    // Only call if sendDelivered flag is set
-    if (!metadata.sendDelivered) {
-      return right(null);
-    }
 
     const deliveryBy = metadata.deliveryBy || DeliveryBy.MERCHANT;
 
@@ -208,7 +202,7 @@ export class OpenDeliveryChannelIntegrations extends OrderChannelIntegration {
 
     try {
       const api = await this.getApiForOrder(order);
-      await api.post(uri);
+      await api.post(uri, {});
 
       return right(null);
     } catch (error) {
@@ -290,7 +284,7 @@ export class OpenDeliveryChannelIntegrations extends OrderChannelIntegration {
 
     try {
       const api = await this.getApiForOrder(order);
-      await api.post(uri);
+      await api.post(uri, {});
 
       return right(null);
     } catch (error) {

@@ -199,6 +199,10 @@ export class IFoodChannelIntegrations extends OrderChannelIntegration {
     }
   }
 
+  async markOrderDelivered(_: string, _order: Order): Promise<Result> {
+    return right(null);
+  }
+
   async listCancellationReasons(
     _: string,
     order: Order,

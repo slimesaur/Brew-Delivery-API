@@ -40,6 +40,12 @@ export class LocalChannelIntegration extends OrderChannelIntegration {
     return right(null);
   }
 
+  async markOrderDelivered(_: string, order: Order): Promise<Result> {
+    this.logger.log(`Mark order delivered - Order: ${order.id.toString()}`);
+
+    return right(null);
+  }
+
   async listCancellationReasons(
     _: string,
     order: Order,

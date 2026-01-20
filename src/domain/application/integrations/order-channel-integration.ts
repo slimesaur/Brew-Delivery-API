@@ -26,6 +26,8 @@ export abstract class OrderChannelIntegration {
 
   abstract dispatchOrder(provider: string, order: Order): Promise<Result>;
 
+  abstract markOrderDelivered(provider: string, order: Order): Promise<Result>;
+
   abstract listCancellationReasons(
     provider: string,
     order: Order,
