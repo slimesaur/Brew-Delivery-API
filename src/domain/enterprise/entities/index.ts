@@ -1,4 +1,5 @@
 export * from './value-objects';
+export * from './address';
 export * from './attachment';
 export * from './ban';
 export * from './banner';
@@ -31,4 +32,4 @@ export * from './freight';
 export * from './integration';
 export * from './metadata';
 export * from './sequence';
-export * from './menu';
+export * from './storefront';

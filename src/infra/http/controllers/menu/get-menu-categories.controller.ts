@@ -1,15 +1,17 @@
-import { GetMenuCategoriesUseCase } from '@/domain/application/use-cases';
+import { GetStorefrontCategoriesUseCase } from '@/domain/application/use-cases';
 import { Public } from '@/infra/auth/public';
 import { Controller, Get } from '@nestjs/common';
 
 @Controller('/menu/categories')
 @Public()
-export class GetMenuCategoriesController {
-  constructor(private getMenuCategories: GetMenuCategoriesUseCase) {}
+export class GetStorefrontCategoriesController {
+  constructor(
+    private getStorefrontCategories: GetStorefrontCategoriesUseCase,
+  ) {}
 
   @Get()
   async handle() {
-    const result = await this.getMenuCategories.execute();
+    const result = await this.getStorefrontCategories.execute();
 
     if (result.isLeft()) {
       throw result.value;
@@ -20,9 +22,9 @@ export class GetMenuCategoriesController {
       name: category.props.name,
       description: category.props.description,
       sequence: category.props.sequence,
-      parentId: category.props.parentId?.toString() ?? null,
-      imageUrl: category.props.imageUrl ?? null,
-      selectedImageUrl: category.props.selectedImageUrl ?? null,
+      parent_id: category.props.parentId?.toString() ?? null,
+      image_url: category.props.imageUrl ?? null,
+      selected_image_url: category.props.selectedImageUrl ?? null,
     }));
   }
 }

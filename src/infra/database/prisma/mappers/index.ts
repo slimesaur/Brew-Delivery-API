@@ -1,3 +1,4 @@
+export * from './prisma-address.mapper';
 export * from './prisma-attachment.mapper';
 export * from './prisma-ban.mapper';
 export * from './prisma-banner.mapper';
@@ -22,5 +23,5 @@ export * from './prisma-metadata.mapper';
 export * from './prisma-sequence.mapper';
 export * from './prisma-coupon-detail.mapper';
 export * from './prisma-integration.mapper';
-export * from './prisma-menu.mapper';
-export * from './prisma-menu-details.mapper';
+export * from './prisma-storefront.mapper';
+export * from './prisma-storefront-details.mapper';

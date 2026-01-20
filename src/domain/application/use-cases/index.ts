@@ -1,3 +1,4 @@
+export * from './address';
 export * from './auth';
 export * from './user';
 export * from './entity-identifier';
@@ -15,4 +16,5 @@ export * from './order';
 export * from './order-event';
 export * from './order-line';
 export * from './coupon';
-export * from './menu';
+export * from './storefront';
+export * from '../services';

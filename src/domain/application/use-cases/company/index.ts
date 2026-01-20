@@ -4,4 +4,7 @@ export { EditCompanyUseCase } from './edit-company';
 export { GetCompaniesUseCase } from './get-companies';
 export { ToggleCompanyUseCase } from './toggle-company';
 export { ToggleStatusCompanyUseCase } from './toggle-status-company';
+export { UpdateCompanyOperatingHoursUseCase } from './update-company-operating-hours';
+export { UpdateCompanyPaymentSettingsUseCase } from './update-company-payment-settings';
+export { GetCompanySettingsUseCase } from './get-company-settings';
 export * from './integration';

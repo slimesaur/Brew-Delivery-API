@@ -58,6 +58,10 @@ export class IntegrationsService extends OrderChannelIntegration {
     return this.getIntegration(provider).dispatchOrder(provider, order);
   }
 
+  async markOrderDelivered(provider: string, order: Order) {
+    return this.getIntegration(provider).markOrderDelivered(provider, order);
+  }
+
   async listCancellationReasons(provider: string, order: Order) {
     return this.getIntegration(provider).listCancellationReasons(
       provider,

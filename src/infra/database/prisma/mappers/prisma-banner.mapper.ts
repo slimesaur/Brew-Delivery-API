@@ -1,9 +1,17 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Banner, BannerProps } from '@/domain/enterprise/entities';
 import { resolveValue } from '@/utils/resolve-value';
-import { Banner as PrismaBanner, Prisma } from '@prisma/client';
+import {
+  Banner as PrismaBanner,
+  Prisma,
+  Attachment as PrismaAttachment,
+} from '@prisma/client';
 
 import { FieldMapping, Mapper } from './mapper';
+
+type PrismaBannerWithAttachment = PrismaBanner & {
+  attachment?: PrismaAttachment | null;
+};
 
 export class PrismaBannerMapper extends Mapper<
   Banner,
@@ -38,12 +46,14 @@ export class PrismaBannerMapper extends Mapper<
     { domainKey: 'deletedAt', prismaKey: 'deleted_at' },
   ];
 
-  toDomain(raw: PrismaBanner): Banner {
+  toDomain(raw: PrismaBannerWithAttachment): Banner {
     const props = {} as BannerProps;
 
     for (const field of this.fieldMappings) {
       props[field.domainKey] = this.parseField(raw, field);
     }
+
+    props.attachmentUrl = raw.attachment?.url ?? null;
 
     return Banner.create(props, new UniqueEntityID(raw.id));
   }

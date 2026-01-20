@@ -2,7 +2,7 @@ import { Entity } from '@/core/entities/entity';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
 
-export interface MenuTheme {
+export interface StorefrontTheme {
   name?: string;
   primaryColor?: string;
   secondaryColor?: string;
@@ -15,10 +15,11 @@ export interface MenuTheme {
   [key: string]: unknown;
 }
 
-export interface MenuProps {
+export interface StorefrontProps {
   domain?: string | null;
   slug: string;
-  theme: MenuTheme;
+  theme: StorefrontTheme;
+  multiStoreEnabled?: boolean;
   companyId?: UniqueEntityID | null;
   logoId?: UniqueEntityID | null;
   smallLogoId?: UniqueEntityID | null;
@@ -28,7 +29,7 @@ export interface MenuProps {
   deletedAt?: Date | null;
 }
 
-export class Menu extends Entity<MenuProps> {
+export class Storefront extends Entity<StorefrontProps> {
   get isDeleted() {
     return !!this.props.deletedAt;
   }
@@ -39,10 +40,10 @@ export class Menu extends Entity<MenuProps> {
   }
 
   static create(
-    props: Optional<MenuProps, 'createdAt'>,
+    props: Optional<StorefrontProps, 'createdAt'>,
     id?: UniqueEntityID,
-  ): Menu {
-    const menu = new Menu(
+  ): Storefront {
+    const storefront = new Storefront(
       {
         ...props,
         createdAt: props.createdAt ?? new Date(),
@@ -50,6 +51,6 @@ export class Menu extends Entity<MenuProps> {
       id,
     );
 
-    return menu;
+    return storefront;
   }
 }

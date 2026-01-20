@@ -1,4 +1,4 @@
-import { GetMenuProductsUseCase } from '@/domain/application/use-cases';
+import { GetStorefrontProductsUseCase } from '@/domain/application/use-cases';
 import { Public } from '@/infra/auth/public';
 import {
   Controller,
@@ -10,15 +10,15 @@ import {
 
 @Controller('/menu/:companyId/products')
 @Public()
-export class GetMenuProductsController {
-  constructor(private getMenuProducts: GetMenuProductsUseCase) {}
+export class GetStorefrontProductsController {
+  constructor(private getStorefrontProducts: GetStorefrontProductsUseCase) {}
 
   @Get()
   async handle(
     @Param('companyId') companyId: string,
     @Query('categoryId') categoryId?: string,
   ) {
-    const result = await this.getMenuProducts.execute({
+    const result = await this.getStorefrontProducts.execute({
       companyId,
       categoryId,
     });
@@ -33,10 +33,10 @@ export class GetMenuProductsController {
       description: product.props.description,
       sku: product.props.sku,
       price: product.currentPrice.float,
-      standardPrice: product.props.standardPrice.float,
+      standard_price: product.props.standardPrice.float,
       sequence: product.props.sequence,
-      categoryId: product.props.categoryId?.toString() ?? null,
-      imageUrl: product.props.attachmentUrl ?? null,
+      category_id: product.props.categoryId?.toString() ?? null,
+      image_url: product.props.attachmentUrl ?? null,
     }));
   }
 }

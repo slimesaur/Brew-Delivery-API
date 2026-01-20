@@ -1,3 +1,4 @@
+export * from './prisma-addresses-repository';
 export * from './prisma-notifications-repository';
 export * from './prisma-users-repository';
 export * from './prisma-entity-identifiers-repository';
@@ -16,4 +17,4 @@ export * from './prisma-sequences-repository';
 export * from './prisma-coupons-repository';
 export * from './prisma-company-user-metrics-repository';
 export * from './prisma-integration-repository';
-export * from './prisma-menus-repository';
+export * from './prisma-storefronts-repository';

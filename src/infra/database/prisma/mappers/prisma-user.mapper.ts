@@ -49,6 +49,12 @@ export class PrismaUserMapper extends Mapper<
       prismaKey: 'average_ticket',
       parserDomain: (value) => new Amount({ amount: value, isInteger: true }),
     },
+    {
+      domainKey: 'defaultAddressId',
+      prismaKey: 'default_address_id',
+      parserDomain: (value) =>
+        resolveValue(value, null, (v) => new UniqueEntityID(v)),
+    },
   ];
 
   toDomain(raw: PrismaUser & { metrics?: PrismaCompanyUserMetrics[] }): User {

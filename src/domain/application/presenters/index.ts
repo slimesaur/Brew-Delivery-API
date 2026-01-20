@@ -1,3 +1,4 @@
+export * from './address.presenter';
 export * from './attachment.presenter';
 export * from './ban.presenter';
 export * from './banner.presenter';

@@ -1,4 +1,4 @@
-import { IdentifyMenuUseCase } from '@/domain/application/use-cases';
+import { IdentifyStorefrontUseCase } from '@/domain/application/use-cases';
 import { Public } from '@/infra/auth/public';
 import {
   Controller,
@@ -8,27 +8,40 @@ import {
   Query,
 } from '@nestjs/common';
 
+function extractHost(origin?: string): string | undefined {
+  if (!origin) return undefined;
+
+  try {
+    const url = new URL(origin);
+    return url.host;
+  } catch {
+    return origin.replace(/^https?:\/\//, '').split('/')[0];
+  }
+}
+
 @Controller('/menu/identify')
 @Public()
-export class IdentifyMenuController {
-  constructor(private identifyMenu: IdentifyMenuUseCase) {}
+export class IdentifyStorefrontController {
+  constructor(private identifyStorefront: IdentifyStorefrontUseCase) {}
 
   @Get()
   async handle(
     @Headers('origin') origin?: string,
     @Query('slug') slug?: string,
     @Query('domain') domain?: string,
+    @Query('company_id') companyId?: string,
   ) {
-    const result = await this.identifyMenu.execute({
+    const result = await this.identifyStorefront.execute({
       slug,
-      domain,
-      origin,
+      domain: extractHost(domain),
+      origin: extractHost(origin),
+      companyId,
     });
 
     if (result.isLeft()) {
-      throw new NotFoundException('Menu configuration not found');
+      throw new NotFoundException('Storefront configuration not found');
     }
 
-    return result.value.menu;
+    return result.value.storefront.toResponse();
   }
 }

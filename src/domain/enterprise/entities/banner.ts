@@ -6,6 +6,7 @@ export interface BannerProps {
   name: string;
   sequence: number;
   attachmentId?: UniqueEntityID | null;
+  attachmentUrl?: string | null;
   categoryId?: UniqueEntityID | null;
   subCategoryId?: UniqueEntityID | null;
   createdAt: Date;

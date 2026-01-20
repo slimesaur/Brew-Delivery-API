@@ -23,6 +23,8 @@ class Presenter {
       updated_at: company.get('updatedAt') || undefined,
       deleted_at: company.get('deletedAt') || undefined,
       is_open: company.get('isOpen'),
+      operating_hours: company.get('operatingHours')?.toJSON(),
+      payment_settings: company.get('paymentSettings')?.toJSON(),
     };
   }
 }

@@ -26,8 +26,39 @@ export class OpenDeliveryOrderValidatorService {
     // if (integrationCode === 'keeta') { ... }
   }
 
+  private parseExtraInfo(extraInfo: string): Map<string, string> {
+    const result = new Map<string, string>();
+    if (!extraInfo) return result;
+
+    const pairs = extraInfo.split(';');
+    for (const pair of pairs) {
+      const trimmed = pair.trim();
+      const colonIndex = trimmed.indexOf(':');
+      if (colonIndex > 0) {
+        const key = trimmed.substring(0, colonIndex).trim().toLowerCase();
+        const value = trimmed.substring(colonIndex + 1).trim();
+        result.set(key, value);
+      }
+    }
+    return result;
+  }
+
   private apply99FoodRules(order: Order, orderDetails: IOrderDetails): void {
     const deliveryBy = orderDetails.delivery?.deliveredBy;
+
+    if (orderDetails.extraInfo) {
+      const extraInfoMap = this.parseExtraInfo(orderDetails.extraInfo);
+      const localizador = extraInfoMap.get('localizador');
+
+      if (localizador) {
+        this.logger.log(
+          `99 Food - setting localizer to ${localizador} for order ${order.id}`,
+        );
+        const metadata = order.get('metadata') || {};
+        metadata.localizer = localizador;
+        order.update({ localizer: localizador, metadata });
+      }
+    }
 
     if (deliveryBy === DeliveryBy.MARKETPLACE) {
       this.logger.log(

@@ -2,6 +2,7 @@ import { Either, left, right } from '@/core/either';
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import {
+  BadError,
   ResourceNotFoundError,
   StoreClosedError,
   UserBlockedError,
@@ -86,7 +87,7 @@ interface RegisterOrderUseCaseRequest {
 }
 
 type RegisterOrderUseCaseResponse = Either<
-  ResourceNotFoundError | UserWithoutPermissionError,
+  ResourceNotFoundError | UserWithoutPermissionError | BadError,
   {
     order: Order;
   }
@@ -140,6 +141,16 @@ export class RegisterOrderUseCase {
       return left(new ResourceNotFoundError('created_by', createdBy));
     }
 
+    const isEndUser = !user.isEmployee;
+
+    let effectiveClientId = clientId;
+    let effectiveClientName = clientName;
+
+    if (isEndUser) {
+      effectiveClientId = createdBy;
+      effectiveClientName = user.get('name');
+    }
+
     const currentCompany = companyId || user.get('companyId')?.toString();
 
     if (!currentCompany)
@@ -155,16 +166,19 @@ export class RegisterOrderUseCase {
       return left(new StoreClosedError());
     }
 
-    if (clientId) {
-      const customer = await this.usersRepository.findById(clientId);
+    if (effectiveClientId) {
+      const customer =
+        user.id.toString() === effectiveClientId
+          ? user
+          : await this.usersRepository.findById(effectiveClientId);
 
       if (!customer)
-        return left(new ResourceNotFoundError('client_id', clientId));
+        return left(new ResourceNotFoundError('client_id', effectiveClientId));
 
       if (customer.get('isBlocked')) return left(new UserBlockedError());
     }
 
-    if (!user.isAdmin && !user.companyId?.equals(company.id)) {
+    if (!isEndUser && !user.isAdmin && !user.companyId?.equals(company.id)) {
       return left(new UserWithoutPermissionError());
     }
 
@@ -175,13 +189,18 @@ export class RegisterOrderUseCase {
       uid.push('#');
     }
 
-    if (displayId) {
+    if (displayId && !isEndUser) {
       uid.push(displayId);
     }
 
     let status: OrderStatus = 'DRAFT';
 
-    if (user.isEmployee && deliveryType && deliveryType !== 'DELIVERY') {
+    if (
+      !isEndUser &&
+      user.isEmployee &&
+      deliveryType &&
+      deliveryType !== 'DELIVERY'
+    ) {
       status = 'APPROVED';
     }
 
@@ -192,8 +211,10 @@ export class RegisterOrderUseCase {
       status: status,
       createdAt: new Date(),
       createdBy: new UniqueEntityID(createdBy),
-      companyId: new UniqueEntityID(companyId),
-      clientId: clientId ? new UniqueEntityID(clientId) : null,
+      companyId: new UniqueEntityID(currentCompany),
+      clientId: effectiveClientId
+        ? new UniqueEntityID(effectiveClientId)
+        : null,
       latitude,
       longitude,
       deliveryAddress,
@@ -203,7 +224,7 @@ export class RegisterOrderUseCase {
       deliveryState,
       deliveryCountry,
       deliveryPostalCode,
-      clientName,
+      clientName: effectiveClientName,
       contactPhone,
       recipientName,
       recipientPhone,

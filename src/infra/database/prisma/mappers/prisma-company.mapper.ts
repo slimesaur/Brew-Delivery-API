@@ -1,6 +1,10 @@
 import { Amount } from '@/core/entities/amount';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Company, CompanyProps } from '@/domain/enterprise/entities/company';
+import {
+  OperatingHours,
+  PaymentSettings,
+} from '@/domain/enterprise/entities/value-objects';
 import { Company as PrismaCompany, Prisma } from '@prisma/client';
 
 import { FieldMapping, Mapper } from './mapper';
@@ -58,6 +62,22 @@ export class PrismaCompanyMapper extends Mapper<
       defaultDomain: undefined,
     },
     { domainKey: 'isOpen', prismaKey: 'is_open' },
+    {
+      domainKey: 'operatingHours',
+      prismaKey: 'operating_hours',
+      defaultDomain: null,
+      parserDomain: (value) => OperatingHours.fromJSON(value),
+      parserPrisma: (value: OperatingHours | null | undefined) =>
+        value?.toJSON() ?? null,
+    },
+    {
+      domainKey: 'paymentSettings',
+      prismaKey: 'payment_settings',
+      defaultDomain: null,
+      parserDomain: (value) => PaymentSettings.fromJSON(value),
+      parserPrisma: (value: PaymentSettings | null | undefined) =>
+        value?.toJSON() ?? null,
+    },
   ];
 
   toDomain(raw: PrismaCompany): Company {

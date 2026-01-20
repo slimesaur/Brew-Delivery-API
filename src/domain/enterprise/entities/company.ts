@@ -3,6 +3,9 @@ import { Entity } from '@/core/entities/entity';
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
 import { Optional } from '@/core/types/optional';
 
+import { OperatingHours } from './value-objects/operating-hours';
+import { PaymentSettings } from './value-objects/payment-settings';
+
 export interface CompanyProps {
   name: string;
   shortName?: string;
@@ -20,6 +23,8 @@ export interface CompanyProps {
   longitude: number;
   tax: Amount;
   isOpen?: boolean;
+  operatingHours?: OperatingHours | null;
+  paymentSettings?: PaymentSettings | null;
   createdAt: Date;
   updatedAt?: Date | null;
   deletedAt?: Date | null;

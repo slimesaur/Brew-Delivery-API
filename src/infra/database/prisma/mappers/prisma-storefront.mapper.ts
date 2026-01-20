@@ -1,14 +1,18 @@
 import { UniqueEntityID } from '@/core/entities/unique-entity-id';
-import { Menu, MenuProps, MenuTheme } from '@/domain/enterprise/entities';
+import {
+  Storefront,
+  StorefrontProps,
+  StorefrontTheme,
+} from '@/domain/enterprise/entities';
 import { resolveValue } from '@/utils/resolve-value';
-import { Menu as PrismaMenu, Prisma } from '@prisma/client';
+import { Storefront as PrismaStorefront, Prisma } from '@prisma/client';
 
 import { FieldMapping, Mapper } from './mapper';
 
-export class PrismaMenuMapper extends Mapper<
-  Menu,
-  PrismaMenu,
-  Prisma.MenuUncheckedCreateInput
+export class PrismaStorefrontMapper extends Mapper<
+  Storefront,
+  PrismaStorefront,
+  Prisma.StorefrontUncheckedCreateInput
 > {
   protected fieldMappings: FieldMapping[] = [
     { domainKey: 'domain', prismaKey: 'domain', defaultPrisma: null },
@@ -16,7 +20,12 @@ export class PrismaMenuMapper extends Mapper<
     {
       domainKey: 'theme',
       prismaKey: 'theme',
-      parserDomain: (value) => (value as MenuTheme) ?? {},
+      parserDomain: (value) => (value as StorefrontTheme) ?? {},
+    },
+    {
+      domainKey: 'multiStoreEnabled',
+      prismaKey: 'multi_store_enabled',
+      defaultDomain: false,
     },
     {
       domainKey: 'companyId',
@@ -51,13 +60,13 @@ export class PrismaMenuMapper extends Mapper<
     { domainKey: 'deletedAt', prismaKey: 'deleted_at' },
   ];
 
-  toDomain(raw: PrismaMenu): Menu {
-    const props = {} as MenuProps;
+  toDomain(raw: PrismaStorefront): Storefront {
+    const props = {} as StorefrontProps;
 
     for (const field of this.fieldMappings) {
       props[field.domainKey] = this.parseField(raw, field);
     }
 
-    return Menu.create(props, new UniqueEntityID(raw.id));
+    return Storefront.create(props, new UniqueEntityID(raw.id));
   }
 }

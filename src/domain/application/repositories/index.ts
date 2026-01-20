@@ -1,3 +1,4 @@
+export * from './addresses-repository';
 export * from './notifications-repository';
 export * from './users-repository';
 export * from './companies-repository';
@@ -18,4 +19,4 @@ export * from './coupons-repository';
 export * from './company-user-metrics-repository';
 export * from './entity-identifiers-repository';
 export * from './integration-repository';
-export * from './menus-repository';
+export * from './storefronts-repository';

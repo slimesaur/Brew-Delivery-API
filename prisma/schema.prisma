@@ -25,6 +25,8 @@ model User {
   total_orders       Int       @default(0)
   average_ticket     Int       @default(0)
 
+  default_address_id String?
+
   // jsonb used to store additional user data.
   // For example, the user ids of external systems.
   meta Json?
@@ -45,6 +47,8 @@ model User {
   OrderCoupon     OrderCoupon[]
   metrics         CompanyUserMetrics[]
   identifiers     EntityIdentifier[]
+  addresses       Address[]
+  defaultAddress  Address?             @relation("DefaultAddress", fields: [default_address_id], references: [id], onDelete: SetNull)
 
   @@index([phone])
   @@index([company_id])
@@ -95,6 +99,9 @@ model Company {
   tax          Int     @default(1000)
   is_open      Boolean @default(true)
 
+  operating_hours  Json?
+  payment_settings Json?
+
   created_at DateTime  @default(now())
   updated_at DateTime  @default(now()) @updatedAt
   deleted_at DateTime?
@@ -114,7 +121,7 @@ model Company {
   identifiers  EntityIdentifier[]
   coupons      Coupon[]
   integrations Integration[]
-  menus        Menu[]
+  storefronts  Storefront[]
 
   @@index([city, state, country])
   @@index([latitude, longitude])
@@ -181,9 +188,9 @@ model Attachment {
   products                   ProductTemplate[]
   categories_images          Category[]        @relation("ImageToAttachmnt")
   categories_selected_images Category[]        @relation("SelectedImageToAttachment")
-  menu_logos                 Menu[]            @relation("LogoToMenu")
-  menu_small_logos           Menu[]            @relation("SmallLogoToMenu")
-  menu_favicons              Menu[]            @relation("FaviconToMenu")
+  storefront_logos           Storefront[]      @relation("LogoToStorefront")
+  storefront_small_logos     Storefront[]      @relation("SmallLogoToStorefront")
+  storefront_favicons        Storefront[]      @relation("FaviconToStorefront")
 
   @@map("attachments")
 }
@@ -619,28 +626,29 @@ model Integration {
   @@map("integrations")
 }
 
-model Menu {
-  id            String    @id @default(uuid())
-  domain        String?   @unique
-  slug          String    @unique
-  theme         Json
-  company_id    String?
-  logo_id       String?
-  small_logo_id String?
-  favicon_id    String?
-  created_at    DateTime  @default(now())
-  updated_at    DateTime  @default(now()) @updatedAt
-  deleted_at    DateTime?
+model Storefront {
+  id                  String    @id @default(uuid())
+  domain              String?   @unique
+  slug                String    @unique
+  theme               Json
+  multi_store_enabled Boolean   @default(false)
+  company_id          String?
+  logo_id             String?
+  small_logo_id       String?
+  favicon_id          String?
+  created_at          DateTime  @default(now())
+  updated_at          DateTime  @default(now()) @updatedAt
+  deleted_at          DateTime?
 
   company   Company?    @relation(fields: [company_id], references: [id])
-  logo      Attachment? @relation("LogoToMenu", fields: [logo_id], references: [id])
-  smallLogo Attachment? @relation("SmallLogoToMenu", fields: [small_logo_id], references: [id])
-  favicon   Attachment? @relation("FaviconToMenu", fields: [favicon_id], references: [id])
+  logo      Attachment? @relation("LogoToStorefront", fields: [logo_id], references: [id])
+  smallLogo Attachment? @relation("SmallLogoToStorefront", fields: [small_logo_id], references: [id])
+  favicon   Attachment? @relation("FaviconToStorefront", fields: [favicon_id], references: [id])
 
   @@index([company_id])
   @@index([slug])
   @@index([domain])
-  @@map("menus")
+  @@map("storefronts")
 }
 
 model Event {
@@ -677,4 +685,29 @@ model CompanyUserMetrics {
   @@index([user_id])
   @@index([company_id])
   @@map("company_user_metrics")
+}
+
+model Address {
+  id           String   @id @default(uuid())
+  name         String
+  address      String
+  address_num  String
+  neighborhood String
+  city         String
+  state        String
+  country      String
+  postal_code  String
+  complement   String?
+  instructions String?
+  latitude     Decimal
+  longitude    Decimal
+  user_id      String
+  created_at   DateTime @default(now())
+  updated_at   DateTime @default(now()) @updatedAt
+
+  user            User   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  usersAsDefault  User[] @relation("DefaultAddress")
+
+  @@index([user_id])
+  @@map("addresses")
 }
