@@ -48,7 +48,10 @@ export class OpenDeliveryOrderValidatorService {
 
     if (orderDetails.extraInfo) {
       const extraInfoMap = this.parseExtraInfo(orderDetails.extraInfo);
-      const localizador = extraInfoMap.get('localizador');
+      const raw = extraInfoMap.get('localizador');
+      const localizador = raw?.includes(';')
+        ? raw.split(';')[0].trim()
+        : raw ?? undefined;
 
       if (localizador) {
         this.logger.log(
