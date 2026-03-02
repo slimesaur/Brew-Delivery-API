@@ -138,8 +138,15 @@ export class OpenDeliveryOrderService {
         delivery?.deliveryAddress?.country || company.get('country'),
       deliveryPostalCode:
         delivery?.deliveryAddress?.postalCode || company.get('postalCode'),
-      deliveryComplement: delivery?.deliveryAddress?.complement,
-      deliveryInstructions: delivery?.deliveryAddress?.reference,
+      deliveryComplement:
+        integrationInfo?.code === '99'
+          ? (delivery?.deliveryAddress?.reference ??
+            delivery?.deliveryAddress?.complement)
+          : delivery?.deliveryAddress?.complement,
+      deliveryInstructions:
+        integrationInfo?.code === '99'
+          ? (delivery?.deliveryAddress?.complement ?? '')
+          : delivery?.deliveryAddress?.reference,
       deliveryId:
         withoutDelivery || delivery?.deliveredBy === DeliveryBy.MARKETPLACE
           ? orderDetails.id
